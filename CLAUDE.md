@@ -14,7 +14,8 @@ Student-loan repayment and refinancing modeller. Work on branch `migration/next-
 - **Database**: `MONGODB_URI` is required; there is no localhost fallback. DB failure returns 503 (`/api/health` stays up). Connection is cached for serverless.
 - **Production URLs**: `FRONTEND_URL` and `GOOGLE_CALLBACK_URL` must be https and not localhost in production (`backend/src/config/urls.ts`).
 - **Secrets**: `.env`, `*.env` and `client_secret_*.json` are git-ignored. Never print, log, commit or paste secret values. Only `.env.example` files hold placeholders.
-- **UI**: warm ivory canvas, forest green / marigold / coral accents, Bricolage Grotesque headings. Reuse `cp-*` classes in `globals.css`. Keep WCAG 2.2 AA (labels, focus, contrast, 24px targets). Font is fetched from Google at build.
+- **UI**: deep forest green (#0f3d32) foundation, light lime (#d8f2a7) accent, warm off-white canvas, Bricolage Grotesque headings, self-hosted Geist for the interface. Reuse `cp-*` classes in `globals.css`. Keep WCAG 2.2 AA (labels, focus, contrast, 24px targets). Bricolage is fetched from Google at build.
+- **Plans**: Free = loans, repayment planner, basic refinancing, federal plan comparison. Pro (`plan`/`proUntil` on the user, enforced by `requirePro` on the server) = saved plans and comparison, reminders, rule-change alerts, PDF reports. No payment provider exists; Pro is granted by an admin. Planner, windfall, programs and actions modules are deferred: hidden by `frontend/src/middleware.ts`, code and data kept.
 - Smallest diff; fix confirmed defects only; no new dependencies without need (`ponytail skill.md`).
 
 ## Commands

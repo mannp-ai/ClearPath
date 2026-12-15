@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fraunces, Inter } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import Navigation from "./navigation";
 import { Logo, LogoMark } from "@/components/logo";
 import { PreferencesProvider } from "@/lib/preferences";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 
 export const metadata: Metadata = {
   title: "ClearPath | Student loan repayment planning",
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`h-full antialiased ${inter.variable} ${fraunces.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`h-full antialiased ${bricolage.variable}`}>
       <body className="min-h-full flex flex-col bg-[#fafbf9] text-[#0b0f1a] antialiased selection:bg-[#d8f2a7] selection:text-[#0b0f1a]">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <PreferencesProvider>

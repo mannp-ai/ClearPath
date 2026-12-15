@@ -11,6 +11,14 @@ import { loanRouter } from './routes/loans';
 import { scenarioRouter } from './routes/scenarios';
 import { refinancingRouter } from './routes/refinancing';
 import { repaymentRouter } from './routes/repayment';
+import { federalRouter } from './routes/federal';
+import { plannerRouter } from './routes/planner';
+import { windfallRouter } from './routes/windfall';
+import { programsRouter } from './routes/programs';
+import { actionsRouter } from './routes/actions';
+import { notificationsRouter } from './routes/notifications';
+import { billingRouter } from './routes/billing';
+import { reportsRouter } from './routes/reports';
 
 const app = express();
 // Behind Render/Vercel's proxy every request would otherwise share the proxy IP, so the auth rate limit
@@ -74,6 +82,22 @@ app.use('/api/v1', repaymentRouter);
 app.use('/api', scenarioRouter);
 app.use('/api', refinancingRouter);
 app.use('/api', repaymentRouter);
+app.use('/api/v1', federalRouter);
+app.use('/api', federalRouter);
+app.use('/api/v1', plannerRouter);
+app.use('/api', plannerRouter);
+app.use('/api/v1', windfallRouter);
+app.use('/api', windfallRouter);
+app.use('/api/v1', programsRouter);
+app.use('/api', programsRouter);
+app.use('/api/v1', actionsRouter);
+app.use('/api', actionsRouter);
+app.use('/api/v1', notificationsRouter);
+app.use('/api', notificationsRouter);
+app.use('/api/v1', billingRouter);
+app.use('/api', billingRouter);
+app.use('/api/v1', reportsRouter);
+app.use('/api', reportsRouter);
 
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Malformed JSON body' });

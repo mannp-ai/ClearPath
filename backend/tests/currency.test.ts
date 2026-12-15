@@ -29,7 +29,7 @@ beforeEach(() => {
   jest.restoreAllMocks();
   jest.clearAllMocks();
   mocked(User.findById).mockReturnValue({
-    select: () => Promise.resolve({ _id: userId, role: 'USER', status: 'active', sessionVersion: 0 }),
+    select: () => Promise.resolve({ _id: userId, role: 'USER', status: 'active', sessionVersion: 0, plan: 'pro' }),
   });
   mocked(User.findByIdAndUpdate).mockImplementation((_id: unknown, update: { $set: Record<string, string> }) => ({
     select: () => Promise.resolve({ _id: userId, preferences: { country: update.$set['preferences.country'], currency: update.$set['preferences.currency'] } }),

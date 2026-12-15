@@ -2,13 +2,36 @@
 
 import { useMemo, useState } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 import { getApiErrorMessage } from '@/lib/api';
+import { useBilling } from '@/lib/billing';
+import { ProBadge } from '@/components/pro';
 import { useCurrencyOptions, useHydrated, usePreferences } from '@/lib/preferences';
 import {
   COUNTRY_CURRENCY,
   defaultCurrencyForCountry,
   formatMoney,
 } from '@/lib/currency';
+
+function PlanSection() {
+  const { status, loading } = useBilling();
+  if (loading) return null;
+  return (
+    <section aria-labelledby="plan-h" className="cp-card p-5 sm:p-6">
+      <h2 id="plan-h" className="font-head text-base font-semibold">Your plan</h2>
+      {!status ? (
+        <p className="mt-2 text-sm text-[#55606e]">Your plan could not be loaded right now. Your Free features are not affected.</p>
+      ) : status.pro ? (
+        <p className="mt-2 text-sm">You have <ProBadge className="align-middle" />{status.proUntil ? ` until ${new Date(status.proUntil).toLocaleDateString('en-US', { dateStyle: 'medium' })}` : ''}. <Link href="/plans" className="font-medium underline">Open saved plans</Link></p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm">You are on the <strong>Free</strong> plan. Planning, comparing and refinancing checks are all included.</p>
+          <p className="mt-1 text-sm text-[#55606e]">{status.requested ? 'We have noted your interest in Pro and will email you when it opens.' : 'Pro is not on sale yet, so there is nothing to buy or cancel.'} <Link href="/pricing" className="font-medium underline">See what Pro includes</Link></p>
+        </>
+      )}
+    </section>
+  );
+}
 
 export default function SettingsPage() {
   const { country: savedCountry, currency: savedCurrency, locale, ready, save } = usePreferences();
@@ -54,7 +77,7 @@ export default function SettingsPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div className="cp-masthead">
         <h1 className="font-head">Settings</h1>
-        <p className="mt-1 text-sm">Choose your country and the currency ClearPath uses for new loans and amounts.</p>
+        <p className="mt-1 text-sm">Your plan, and the country and currency ClearPath uses for new loans and amounts.</p>
       </div>
 
       {error && (
@@ -69,6 +92,8 @@ export default function SettingsPage() {
           <span>{notice}</span>
         </div>
       )}
+
+      <PlanSection />
 
       <form onSubmit={onSave} className="cp-card p-5 sm:p-6 space-y-5">
         <div>

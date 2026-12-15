@@ -19,10 +19,10 @@
 
 /* 2. ClearPath Design System Tokens */
 @theme inline {
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-head: var(--font-inter), system-ui, sans-serif;
-  --font-editorial: var(--font-fraunces), Georgia, serif;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-head: var(--font-bricolage), 'Geist', system-ui, sans-serif;
+  --font-editorial: var(--font-bricolage), 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Surfaces */
@@ -54,13 +54,14 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: var(--font-head);
   letter-spacing: -0.03em;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }

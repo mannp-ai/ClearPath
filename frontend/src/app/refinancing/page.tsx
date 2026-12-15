@@ -19,6 +19,7 @@ import {
   type RefinanceResult,
 } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
+import { EmptyState } from '@/components/empty-state';
 import { currencySymbol, formatMoney, portfolioCurrency } from '@/lib/currency';
 
 export default function RefinancingPage() {
@@ -175,22 +176,15 @@ export default function RefinancingPage() {
           <Link href="/loans" className="cp-btn-secondary mt-4 inline-flex">Review loan currencies</Link>
         </div>
       ) : loans.length === 0 ? (
-        <div className="cp-card p-12 text-center border-dashed">
-          <h2 className="font-display text-base font-bold text-[#0b0f1a]">
-            No loans to refinance
-          </h2>
-          <p className="mt-1 text-sm text-[#55606e] max-w-sm mx-auto">
-            Add your current student loans first so we can evaluate hypothetical refinance scenarios against them.
-          </p>
-          <div className="mt-5 flex justify-center">
-            <Link
-              href="/loans"
-              className="cp-btn-primary"
-            >
-              Add your loans
-            </Link>
-          </div>
-        </div>
+        error ? null : <EmptyState
+          id="refinance-empty-title"
+          title="Check a refinance offer before you take it"
+          actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your loans</Link>}
+        >
+          <p>If a lender has quoted you a rate, type it in here. ClearPath shows the new monthly payment, the total you would repay, and what keeping your current loans would cost at the same monthly payment.</p>
+          <p className="rounded-lg border border-[#f2d58a] bg-[#fffbeb] p-3 text-sm text-[#6b4300]">Refinancing federal loans with a private lender permanently removes their federal protections. ClearPath warns you before it shows any saving.</p>
+          <p className="text-sm text-[#55606e]">To start, add your current loans.</p>
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Form Column: Proposed Terms */}

@@ -12,6 +12,10 @@ export interface IUser extends Document {
   status: 'active' | 'deactivated';
   emailVerified: boolean;
   sessionVersion: number;
+  // Subscription state. No payment provider is connected: Pro is granted by an administrator and expires on proUntil if set.
+  plan: 'free' | 'pro';
+  proUntil?: Date;
+  proRequestedAt?: Date;
   profile: { name?: string; picture?: string };
   preferences?: { country?: string; currency?: string };
   createdAt: Date;
@@ -27,6 +31,9 @@ const UserSchema = new Schema<IUser>({
   status: { type: String, enum: ['active', 'deactivated'], default: 'active' },
   emailVerified: { type: Boolean, default: false },
   sessionVersion: { type: Number, default: 0 },
+  plan: { type: String, enum: ['free', 'pro'], default: 'free' },
+  proUntil: Date,
+  proRequestedAt: Date,
   profile: {
     name: { type: String, trim: true },
     picture: { type: String, trim: true },

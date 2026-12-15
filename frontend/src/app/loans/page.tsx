@@ -8,7 +8,6 @@ import {
   Pencil,
   Trash2,
   AlertCircle,
-  Layers,
   CheckCircle2,
 } from 'lucide-react';
 import {
@@ -23,6 +22,9 @@ import {
 import { useCurrencyOptions, usePreferences } from '@/lib/preferences';
 import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 
+import { EmptyState } from '@/components/empty-state';
+import { estimateMinimumPayment } from '@/lib/loan-help';
+
 const SHARE_COLORS = ['#0f3d32', '#8fbf3f', '#3b82f6', '#0b0f1a', '#2f8f9d', '#9aa3af'];
 
 export default function LoansPage() {
@@ -31,6 +33,8 @@ export default function LoansPage() {
   const [balance, setBalance] = useState('');
   const [rate, setRate] = useState('');
   const [minPay, setMinPay] = useState('');
+  // The value the Estimate button put in the field. The "estimate" label stays only while the field still holds it.
+  const [estimatedPay, setEstimatedPay] = useState<string | null>(null);
   const [type, setType] = useState<LoanInput['type']>('Federal');
   const { currency: prefCurrency, locale } = usePreferences();
   const [loanCurrency, setLoanCurrency] = useState<string | null>(null);
@@ -131,6 +135,8 @@ export default function LoansPage() {
     }
   };
 
+  const estimateOfMinimum = balance && rate ? estimateMinimumPayment(Number(balance), Number(rate)) : null;
+
   const beginEdit = (loan: LoanRecord) => {
     setEditingId(loan._id);
     setName(loan.name);
@@ -177,7 +183,7 @@ export default function LoansPage() {
             Your loans
           </h1>
           <p className="mt-1 text-sm text-[#55606e]">
-            Add, edit or remove each student loan.
+            {loans.length === 0 && !loading ? 'Add your first loan to get started. You can add more at any time.' : 'Add, edit or remove each student loan.'}
           </p>
         </div>
 
@@ -308,12 +314,13 @@ export default function LoansPage() {
         >
           <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0f6b53] mt-0.5" />
           <span>{successNotice}</span>
+          {successNotice.startsWith('Added') && <Link href="/repayment" className="ml-2 font-semibold underline underline-offset-2">Compare repayment options</Link>}
         </div>
       )}
 
       {/* Add / Edit Form Card */}
       {/* With loans on file the list comes first; editing brings the form back up. */}
-      <section className={`cp-card p-5 sm:p-6 mb-10 ${loans.length > 0 && !editingId ? 'order-last mt-6' : ''}`}>
+      <section className={`cp-card scroll-mt-20 p-5 sm:p-6 mb-10 ${loans.length > 0 && !editingId ? 'order-last mt-6' : ''}`} id="add-loan">
         <div className="flex items-center justify-between pb-4 border-b border-[#eef0ec] mb-5">
           <h2 className="font-display text-base font-bold text-[#0b0f1a]">
             {editingId ? 'Edit loan' : 'Add a loan'}
@@ -354,8 +361,9 @@ export default function LoansPage() {
               >
                 <option value="Federal">Federal (Direct/PLUS)</option>
                 <option value="Private">Private lender</option>
-                <option value="Unknown">Unknown / Other</option>
+                <option value="Unknown">Not sure</option>
               </select>
+              <p className="mt-1 text-xs text-[#55606e]">Federal loans come from the U.S. government. Private loans come from a bank or lender.</p>
             </div>
 
             {/* Field: Currency (per loan; never converts amounts) */}
@@ -388,7 +396,7 @@ export default function LoansPage() {
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e] select-none pointer-events-none">{symbol}</span>
-                <input id="loans-field-3"
+                <input id="loans-field-3" aria-describedby="loans-help-3"
                   className="cp-input pl-[34px] tabular-nums font-mono"
                   type="number"
                   min="0.01"
@@ -398,6 +406,7 @@ export default function LoansPage() {
                   onChange={(e) => setBalance(e.target.value)}
                 />
               </div>
+              <p id="loans-help-3" className="mt-1 text-xs text-[#55606e]">From your latest statement or servicer account. A rounded figure is fine; you can update it later.</p>
             </div>
 
             {/* Field: Rate */}
@@ -406,7 +415,7 @@ export default function LoansPage() {
                 Annual interest rate (%)
               </label>
               <div className="relative">
-                <input id="loans-field-4"
+                <input id="loans-field-4" aria-describedby="loans-help-4"
                   className="cp-input pr-7 tabular-nums font-mono"
                   type="number"
                   min="0"
@@ -418,6 +427,7 @@ export default function LoansPage() {
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e]">%</span>
               </div>
+              <p id="loans-help-4" className="mt-1 text-xs text-[#55606e]">Also called APR. It is listed with each loan at your servicer or lender, and federal loans also show it on studentaid.gov.</p>
             </div>
 
             {/* Field: Minimum Payment */}
@@ -427,7 +437,7 @@ export default function LoansPage() {
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e] select-none pointer-events-none">{symbol}</span>
-                <input id="loans-field-5"
+                <input id="loans-field-5" aria-describedby="loans-help-5"
                   className="cp-input pl-[34px] tabular-nums font-mono"
                   type="number"
                   min="0.01"
@@ -437,6 +447,32 @@ export default function LoansPage() {
                   onChange={(e) => setMinPay(e.target.value)}
                 />
               </div>
+              <p id="loans-help-5" className="mt-1 text-xs text-[#55606e]">
+                {estimatedPay !== null && minPay === estimatedPay ? (
+                  <strong className="font-semibold text-[#9a3412]">Estimate, not from your lender. Check your statement and correct it if you can.</strong>
+                ) : (
+                  'Your required monthly amount.'
+                )}
+                {estimatedPay === null || minPay !== estimatedPay ? (
+                  <>
+                    {' '}Can&rsquo;t find it?{' '}
+                    <button
+                      type="button"
+                      disabled={estimateOfMinimum === null}
+                      onClick={() => {
+                        if (estimateOfMinimum === null) return;
+                        setMinPay(String(estimateOfMinimum));
+                        setEstimatedPay(String(estimateOfMinimum));
+                      }}
+                      className="font-semibold text-[#0f3d32] underline underline-offset-2 disabled:cursor-not-allowed disabled:text-[#55606e] disabled:no-underline"
+                      title={estimateOfMinimum === null ? 'Enter the balance and rate first' : 'Fill in a standard 10-year payment'}
+                    >
+                      Estimate it
+                    </button>
+                    {estimateOfMinimum === null ? ' (enter the balance and rate first)' : ''}
+                  </>
+                ) : null}
+              </p>
             </div>
 
             {/* Actions */}
@@ -479,7 +515,7 @@ export default function LoansPage() {
       <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-lg font-bold text-[#0b0f1a]">
-            Loans on file ({loans.length})
+            Loans on file{loans.length > 0 ? ` (${loans.length})` : ''}
           </h2>
           {loans.length > 0 && (
             <span className="text-xs text-[#55606e]">
@@ -494,17 +530,14 @@ export default function LoansPage() {
             <p>Loading your loans…</p>
           </div>
         ) : loans.length === 0 ? (
-          <div className="cp-card p-10 sm:p-14 text-center border-dashed">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef8dc] text-[#0f3d32] mb-4">
-              <Layers className="h-6 w-6" />
-            </div>
-            <h2 className="font-display text-base font-bold text-[#0b0f1a]">
-              No loans entered yet
-            </h2>
-            <p className="mt-1 text-sm text-[#55606e] max-w-sm mx-auto">
-              Add your student loan accounts using the form above to begin modeling repayment strategies.
-            </p>
-          </div>
+          <EmptyState id="find-details-title" title="Where to find your loan details">
+            <ul className="list-disc space-y-2 pl-5">
+              <li><strong>Federal loans:</strong> sign in to your servicer&rsquo;s website, or to studentaid.gov, to see each loan&rsquo;s balance, rate and minimum payment.</li>
+              <li><strong>Private loans:</strong> look at your latest statement or your lender&rsquo;s website.</li>
+              <li><strong>No minimum payment to hand?</strong> Enter the balance and rate, then choose Estimate it. ClearPath labels it as an estimate so you can correct it later.</li>
+              <li><strong>Not sure whether a loan is federal or private?</strong> Choose Not sure.</li>
+            </ul>
+          </EmptyState>
         ) : (
           <>
             {/* Desktop Table View (md and up) */}

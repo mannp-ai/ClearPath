@@ -3,18 +3,21 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings } from 'lucide-react';
+import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, Landmark, BookmarkCheck } from 'lucide-react';
+import { ProBadge } from '@/components/pro';
 import { fetchCurrentUser, getApiErrorMessage, logout, type SessionUser } from '@/lib/api';
 import { Logo } from '@/components/logo';
 
 // Routes behind the route guard get the sidebar shell; everything else gets the public header.
-const APP_ROUTES = ['/overview', '/loans', '/repayment', '/refinancing', '/settings', '/admin'];
+const APP_ROUTES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/settings', '/admin'];
 
-const APP_LINKS = [
+const APP_LINKS: Array<{ href: string; label: string; icon: typeof LayoutGrid; pro?: boolean }> = [
   { href: '/overview', label: 'Overview', icon: LayoutGrid },
   { href: '/loans', label: 'Loans', icon: Layers },
   { href: '/repayment', label: 'Repayment', icon: ChartColumn },
   { href: '/refinancing', label: 'Refinance', icon: RefreshCw },
+  { href: '/federal', label: 'Federal plans', icon: Landmark },
+  { href: '/plans', label: 'Saved plans', icon: BookmarkCheck, pro: true },
 ];
 
 // Account-level pages sit apart from the everyday tasks, next to who is signed in.
@@ -25,6 +28,7 @@ const PUBLIC_LINKS = [
   { href: '/#features', label: 'What you get' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/#questions', label: 'Questions' },
+  { href: '/pricing', label: 'Pricing' },
 ];
 
 export default function Navigation() {
@@ -96,9 +100,9 @@ export default function Navigation() {
     </button>
   );
 
-  const linkList = (links: typeof APP_LINKS) => (
+  const linkList = (links: ReadonlyArray<{ href: string; label: string; icon: typeof LayoutGrid; pro?: boolean }>) => (
     <ul className="space-y-0.5">
-      {links.map(({ href, label, icon: Icon }) => {
+      {links.map(({ href, label, icon: Icon, pro }) => {
         const active = pathname.startsWith(href);
         return (
           <li key={href}>
@@ -112,12 +116,15 @@ export default function Navigation() {
             >
               <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
               {label}
+              {pro && <ProBadge className="ml-auto" />}
             </Link>
           </li>
         );
       })}
     </ul>
   );
+
+  const mainLinks = linkList(APP_LINKS);
 
   const account = (
     <div className="space-y-3">
@@ -147,7 +154,7 @@ export default function Navigation() {
             <Logo />
           </Link>
           <nav aria-label="Main" className="flex-1">
-            {linkList(APP_LINKS)}
+            {mainLinks}
           </nav>
           {account}
         </aside>
@@ -160,7 +167,7 @@ export default function Navigation() {
           </div>
           {open && (
             <div className="space-y-6 border-t border-white/15 px-3 pb-4 pt-3">
-              <nav aria-label="Mobile">{linkList(APP_LINKS)}</nav>
+              <nav aria-label="Mobile">{mainLinks}</nav>
               {account}
             </div>
           )}

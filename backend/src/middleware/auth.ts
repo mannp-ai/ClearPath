@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 import { User } from '../models/User';
 import type { Role } from '../models/User';
+import { isPro } from './entitlements';
 
 function accessSecret(): string {
   const secret = process.env.JWT_ACCESS_SECRET;
@@ -49,7 +50,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
   }
 
   try {
-    const user = await User.findById(payload.sub).select('_id role status sessionVersion');
+    const user = await User.findById(payload.sub).select('_id role status sessionVersion plan proUntil');
     if (
       !user ||
       user.status !== 'active' ||
@@ -57,7 +58,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     ) {
       return res.status(401).json({ error: 'Invalid or expired token' });
     }
-    req.user = { id: String(user._id), role: user.role };
+    req.user = { id: String(user._id), role: user.role, pro: isPro(user) };
     return next();
   } catch (error) {
     return next(error);

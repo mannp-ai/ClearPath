@@ -14,16 +14,104 @@ import {
   type ScenarioRecord,
 } from '@/lib/api';
 import { BalanceChart } from '@/components/balance-chart';
+import { EmptyState } from '@/components/empty-state';
+import { GettingStarted } from '@/components/getting-started';
 import { DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
+import { useOnboarding } from '@/lib/onboarding';
 import { usePreferences } from '@/lib/preferences';
 
 const EXTRA = 100; // illustrative extra monthly payment shown in "Your path"
 
 const month = (date?: string) => date || 'Not reached';
 
+const NEEDS = [
+  ['Current balance', 'On your latest statement or in your servicer account.'],
+  ['Interest rate', 'Also called APR. Your servicer or lender lists it for each loan, and federal loans also appear on studentaid.gov.'],
+  ['Minimum monthly payment', 'The least you must pay each month. If you cannot find it, you can estimate it while adding the loan, and ClearPath labels it as an estimate.'],
+];
+
+const GOALS = [
+  ['I am a student with loans so far', 'Add the loans you have today. Use the balance and rate from your latest statement, and update them when repayment starts.', 'Add a loan'],
+  ['I have graduated and am repaying', 'Add each loan with today\u2019s balance to see your debt-free date and what paying extra changes.', 'Add a loan'],
+  ['I am not sure about my loan details', 'You can still start. Mark a loan Not sure, estimate the payment, and ClearPath labels every estimate.', 'Add a loan'],
+];
+
+const SEE = ['Your total balance and monthly minimum', 'Your estimated debt-free date', 'How much interest paying extra could save', 'Whether a refinance offer is really cheaper'];
+
+// What someone sees before they have entered a loan: what ClearPath is for, what to do first, and what they need.
+function FirstRun() {
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">
+      <div className="cp-masthead mb-8">
+        <h1>Welcome to ClearPath</h1>
+        <p className="mt-1 text-sm">Let&rsquo;s work out when you could be debt-free.</p>
+      </div>
+      {/* On phones the two columns flatten into one list so the checklist follows the first action. */}
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        <div className="contents lg:block lg:space-y-6">
+          <EmptyState
+            className="order-1 lg:order-none"
+            id="first-loan-title"
+            title="Start with one loan"
+            actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your first loan</Link>}
+          >
+            <p>ClearPath turns your loan details into a plan: when you could be debt-free, how much interest you would pay, and what paying a little extra changes.</p>
+            <p className="text-sm text-[#55606e]">No bank linking, no credit check and no Social Security number. You type in the numbers yourself.</p>
+          </EmptyState>
+
+          <section className="cp-card order-3 p-6 sm:p-8 lg:order-none" aria-labelledby="need-title">
+            <h2 id="need-title" className="text-lg font-semibold">What you need for each loan</h2>
+            <dl className="mt-3 divide-y divide-[#eef0ec]">
+              {NEEDS.map(([term, detail]) => (
+                <div key={term} className="py-3 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-6">
+                  <dt className="font-medium">{term}</dt>
+                  <dd className="mt-1 text-sm text-[#55606e] sm:mt-0">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="cp-card order-4 p-6 sm:p-8 lg:order-none" aria-labelledby="stage-title">
+            <h2 id="stage-title" className="text-lg font-semibold">Where are you with your loans?</h2>
+            <ul className="mt-3 divide-y divide-[#eef0ec]">
+              {GOALS.map(([label, detail, action]) => (
+                <li key={label} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{label}</p>
+                    <p className="mt-0.5 text-sm text-[#55606e]">{detail}</p>
+                  </div>
+                  <Link href="/loans#add-loan" className="cp-btn-secondary">{action}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="contents lg:block lg:space-y-6">
+          <div className="order-2 lg:order-none">
+            <GettingStarted loansCount={0} scenariosCount={0} />
+          </div>
+          <section className="cp-card order-5 p-6 lg:order-none" aria-labelledby="see-title">
+            <h2 id="see-title" className="text-base font-semibold">Once you add a loan, you will see</h2>
+            <ul className="mt-3 space-y-2 text-sm text-[#2b3140]">
+              {SEE.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f3d32]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function OverviewPage() {
   const router = useRouter();
-  const { locale } = usePreferences();
+  const { locale, userId } = usePreferences();
+  const { update: updateOnboarding } = useOnboarding(userId);
   const [loans, setLoans] = useState<LoanRecord[] | null>(null);
   const [plan, setPlan] = useState<RepaymentComparison | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
@@ -55,6 +143,11 @@ export default function OverviewPage() {
     };
   }, [router]);
 
+  // The overview counts as reviewed once it has actually shown the person's own figures.
+  useEffect(() => {
+    if (plan) updateOnboarding({ overview: true });
+  }, [plan, updateOnboarding]);
+
   const currency = loans?.length ? portfolioCurrency(loans) : DEFAULT_CURRENCY;
   const money = (value: number | string | null | undefined) => formatMoney(value, currency === 'MIXED' ? DEFAULT_CURRENCY : currency, locale, 0);
 
@@ -81,7 +174,7 @@ export default function OverviewPage() {
     );
 
   if (error) return shell(<div role="alert" className="cp-card p-6 text-sm text-[#b91c1c]">{error} Reload the page to try again.</div>);
-  if (loans?.length === 0) return notice('Add your first loan', 'Enter a balance, interest rate and minimum payment to see when you could be debt-free.', '/loans', 'Add a loan');
+  if (loans?.length === 0) return <FirstRun />;
   if (loans && currency === 'MIXED') return notice('Your loans use more than one currency', 'ClearPath does not convert currencies, so it cannot add these loans together.', '/loans', 'Review your loans');
   if (!loans || !plan) {
     return shell(
@@ -103,6 +196,7 @@ export default function OverviewPage() {
 
   return shell(
     <div className="space-y-4">
+      <GettingStarted loansCount={loans.length} scenariosCount={scenarios.length} />
       <dl className="cp-stats grid grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="cp-card p-4 sm:p-5">
@@ -169,7 +263,7 @@ export default function OverviewPage() {
         <section className="cp-card min-w-0 p-5" aria-labelledby="saved-title">
           <h2 id="saved-title" className="text-base font-semibold">Saved scenarios</h2>
           {scenarios.length === 0 ? (
-            <p className="mt-3 text-sm text-[#55606e]">Nothing saved yet. Save a repayment plan to find it here.</p>
+            <p className="mt-3 text-sm text-[#55606e]">Nothing saved yet. On the repayment page, choose an extra amount, name the plan and press Save scenario to keep it here.</p>
           ) : (
             <ul className="mt-2 divide-y divide-[#e5e8ee]">
               {scenarios.slice(0, 4).map((scenario) => (

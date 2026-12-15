@@ -188,3 +188,14 @@ export async function sendSecurityNotification(email: string, message: string): 
     html,
   });
 }
+
+// Plain-text notification (reminders). Throws when mail is not configured; callers record the failure.
+export async function sendReminderEmail(email: string, subject: string, body: string): Promise<void> {
+  const transport = createTransport();
+  await transport.sendMail({
+    from: process.env.EMAIL_FROM || 'noreply@clearpath.local',
+    to: email,
+    subject: `ClearPath: ${subject}`.slice(0, 200),
+    text: `${body}\n\nYou are receiving this because you turned on email notifications in ClearPath. You can turn them off in your notification settings.`,
+  });
+}

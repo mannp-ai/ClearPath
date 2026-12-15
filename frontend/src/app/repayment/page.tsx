@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Sparkles,
-  Layers,
   ChevronDown,
   ChevronUp,
   Trash2,
@@ -26,6 +25,10 @@ import {
   type ScenarioRecord,
 } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
+import { useBilling } from '@/lib/billing';
+import { PlanCheckFailed, ProLock } from '@/components/pro';
+import { EmptyState } from '@/components/empty-state';
+import { useOnboarding } from '@/lib/onboarding';
 import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { BalanceChart } from '@/components/balance-chart';
 
@@ -165,6 +168,13 @@ export default function RepaymentPage() {
   const [loans, setLoans] = useState<LoanRecord[]>([]);
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
   const [results, setResults] = useState<RepaymentComparison | null>(null);
+  const { userId } = usePreferences();
+  const { pro, loading: billingLoading, error: billingError, retry: retryBilling } = useBilling();
+  const { update: updateOnboarding } = useOnboarding(userId);
+  // The comparison counts as seen once it has shown results for the person's own loans.
+  useEffect(() => {
+    if (results && loans.length > 0) updateOnboarding({ compared: true });
+  }, [results, loans.length, updateOnboarding]);
   const [extraPayment, setExtraPayment] = useState('100');
   const [scenarioName, setScenarioName] = useState('');
   const [activeStrategy, setActiveStrategy] = useState<Strategy>('avalanche');
@@ -346,25 +356,15 @@ export default function RepaymentPage() {
           <Link href="/loans" className="cp-btn-secondary mt-4 inline-flex">Review loan currencies</Link>
         </div>
       ) : loans.length === 0 ? (
-        <div className="cp-card p-12 text-center border-dashed">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef8dc] text-[#0f3d32] mb-4">
-            <Layers className="h-6 w-6" />
-          </div>
-          <h2 className="font-display text-lg font-bold text-[#0b0f1a]">
-            You need active loans to compare repayment strategies
-          </h2>
-          <p className="mt-1 text-sm text-[#55606e] max-w-md mx-auto">
-            Add your loan balances, interest rates, and required minimums to simulate accelerated payoff.
-          </p>
-          <div className="mt-6 flex justify-center gap-3">
-            <Link
-              href="/loans"
-              className="cp-btn-primary"
-            >
-              Add your loans
-            </Link>
-          </div>
-        </div>
+        error ? null : <EmptyState
+          id="repayment-empty-title"
+          title="See when you could be debt-free"
+          actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your loans</Link>}
+        >
+          <p>This page compares paying only the minimums with two ways of paying extra: Avalanche, which targets the highest interest rate first, and Snowball, which targets the smallest balance first.</p>
+          <p>You see the finish date, the total interest and a month-by-month schedule for each, so you can tell which one saves the most.</p>
+          <p className="text-sm text-[#55606e]">To start, add at least one loan.</p>
+        </EmptyState>
       ) : (
         <>
           {/* Accelerator Monthly Payment Control Card */}
@@ -617,8 +617,16 @@ export default function RepaymentPage() {
                 </div>
               </div>
 
+              {/* Saving is part of Pro; the calculator above stays free. */}
+              {billingError && <PlanCheckFailed retry={retryBilling} />}
+              {!billingLoading && !billingError && !pro && (
+                <ProLock id="save-scenario-lock" title="Keep this plan">
+                  <p>Save it to come back later, compare it side by side with other plans and download a PDF report. These are part of ClearPath Pro.</p>
+                </ProLock>
+              )}
+
               {/* Save Scenario Form */}
-              <section className="cp-card p-5 sm:p-6">
+              {pro && <section id="save-scenario" className="cp-card scroll-mt-20 p-5 sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h3 className="font-display text-base font-bold text-[#0b0f1a]">
@@ -661,7 +669,7 @@ export default function RepaymentPage() {
                     </button>
                   </div>
                 </div>
-              </section>
+              </section>}
 
               {/* schedule Table */}
               {selectedSummary && (
@@ -762,7 +770,8 @@ export default function RepaymentPage() {
             </section>
           )}
 
-          {/* Saved Scenarios Archive */}
+          {/* Saved Scenarios Archive: plans saved before Pro stay visible to everyone */}
+          {(pro || scenarios.length > 0) && (
           <section className="pt-4 border-t border-[#e5e8ee]">
             <h2 className="font-display text-lg font-bold text-[#0b0f1a] mb-3">
               Saved scenarios ({scenarios.length})
@@ -770,7 +779,7 @@ export default function RepaymentPage() {
 
             {scenarios.length === 0 ? (
               <p className="text-sm text-[#55606e]">
-                You haven&apos;t saved any customized repayment scenarios yet.
+                Nothing saved yet. Choose an extra amount above, name the plan and press Save scenario to keep it, so you can compare it with other plans later.
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -825,6 +834,7 @@ export default function RepaymentPage() {
               </div>
             )}
           </section>
+          )}
         </>
       )}
     </main>

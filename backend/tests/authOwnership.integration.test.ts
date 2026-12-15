@@ -96,6 +96,7 @@ function userFixture(id: string, role: 'USER' | 'ADMIN' | 'SUPER_ADMIN' = 'USER'
     passwordHash: '',
     role,
     status: 'active',
+    plan: 'pro',
     emailVerified: true,
     sessionVersion: 0,
   };

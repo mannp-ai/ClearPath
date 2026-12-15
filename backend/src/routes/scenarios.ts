@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Scenario } from '../models/Scenario';
 import { authMiddleware } from '../middleware/auth';
+import { requirePro } from '../middleware/entitlements';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { isIsoCurrency } from '../utils/currency';
 
@@ -36,14 +37,15 @@ router.get('/scenarios/:id', authMiddleware, asyncHandler(async (req, res) => {
   return res.json({ scenario });
 }));
 
-router.post('/scenarios', authMiddleware, asyncHandler(async (req, res) => {
+// Saving a new plan is Pro. Plans people already saved stay readable and deletable.
+router.post('/scenarios', authMiddleware, requirePro, asyncHandler(async (req, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   const scenario = await Scenario.create({ ...parsed.data, userId: req.user!.id });
   return res.status(201).json({ scenario });
 }));
 
-router.put('/scenarios/:id', authMiddleware, asyncHandler(async (req, res) => {
+router.put('/scenarios/:id', authMiddleware, requirePro, asyncHandler(async (req, res) => {
   if (!mongoId.test(req.params.id)) return res.status(404).json({ error: 'Not found' });
   const parsed = updateSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
