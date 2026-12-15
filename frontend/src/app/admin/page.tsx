@@ -7,6 +7,7 @@ import {
   fetchCurrentUser,
   getApiErrorMessage,
   updateUserRole,
+  updateUserPlan,
   updateUserStatus,
   type AdminUser,
   type SessionUser,
@@ -58,6 +59,20 @@ export default function AdminPage() {
       setUsers((current) => current.map((item) => (item._id === user._id ? updated : item)));
     } catch (updateError: unknown) {
       setError(getApiErrorMessage(updateError));
+    } finally {
+      setUpdatingId('');
+    }
+  };
+
+  const [until, setUntil] = useState<Record<string, string>>({});
+  const setPlan = async (user: AdminUser, plan: 'free' | 'pro') => {
+    setUpdatingId(user._id);
+    setError('');
+    try {
+      const updated = await updateUserPlan(user._id, plan, plan === 'pro' ? until[user._id] : undefined);
+      setUsers((current) => current.map((item) => (item._id === user._id ? { ...item, plan: updated.plan, proUntil: updated.proUntil } : item)));
+    } catch (planError) {
+      setError(getApiErrorMessage(planError));
     } finally {
       setUpdatingId('');
     }
@@ -122,6 +137,7 @@ export default function AdminPage() {
                   <th scope="col" className="py-3.5 px-4 sm:px-6">User Account</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6">Role Entitlement</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6">Account Status</th>
+                  <th scope="col" className="py-3.5 px-4 sm:px-6">Plan</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">Access Controls</th>
                 </tr>
               </thead>
@@ -178,6 +194,28 @@ export default function AdminPage() {
                           />
                           <span className="capitalize">{user.status}</span>
                         </span>
+                      </td>
+                      <td className="py-3.5 px-4 sm:px-6">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium">{user.plan === 'pro' ? `Pro${user.proUntil ? ` until ${new Date(user.proUntil).toLocaleDateString('en-US', { dateStyle: 'medium' })}` : ''}` : 'Free'}</span>
+                          {user.plan !== 'pro' && (
+                            <input
+                              type="date"
+                              aria-label={`Pro end date for ${user.email} (optional)`}
+                              className="cp-input h-8 w-36 text-xs"
+                              value={until[user._id] ?? ''}
+                              onChange={(event) => setUntil((current) => ({ ...current, [user._id]: event.target.value }))}
+                            />
+                          )}
+                          <button
+                            type="button"
+                            className="rounded px-3 py-2 text-xs font-medium text-[#0f6b53] hover:bg-[#ecfdf5]"
+                            disabled={updatingId === user._id}
+                            onClick={() => setPlan(user, user.plan === 'pro' ? 'free' : 'pro')}
+                          >
+                            {user.plan === 'pro' ? 'Remove Pro' : 'Grant Pro'}
+                          </button>
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 sm:px-6 text-right">
                         {canManageAccount ? (
