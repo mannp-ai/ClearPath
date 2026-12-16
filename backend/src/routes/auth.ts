@@ -40,6 +40,15 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Counted per email address as well, because behind the proxies the visitor's IP is not reliable.
+// shortcut: in memory and per instance, and someone can lock an address out for one window; add a shared store and CAPTCHA if abused.
+const emailLimiter = (windowMs: number, max: number, counts: { skipSuccessfulRequests?: boolean; skipFailedRequests?: boolean }) => {
+  const email = (req: import('express').Request) => String(req.body?.email ?? '').trim().toLowerCase().slice(0, 254);
+  return rateLimit({ windowMs, max, standardHeaders: false, legacyHeaders: false, keyGenerator: email, skip: (req) => !email(req), ...counts });
+};
+const loginAccountLimiter = emailLimiter(15 * 60 * 1000, 10, { skipSuccessfulRequests: true });
+const emailSendLimiter = emailLimiter(60 * 60 * 1000, 5, { skipFailedRequests: true });
+
 function asyncHandler(
   handler: (req: import('express').Request, res: import('express').Response) => Promise<unknown>,
 ) {
@@ -97,7 +106,7 @@ const registerSchema = z.object({
   name: z.string().min(1).max(100).optional(),
 });
 
-router.post('/auth/register', authLimiter, asyncHandler(async (req, res) => {
+router.post('/auth/register', authLimiter, emailSendLimiter, asyncHandler(async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   const { email, password, name } = parsed.data;
@@ -145,7 +154,7 @@ router.post('/auth/verify-email', authLimiter, asyncHandler(async (req, res) => 
 
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1) });
 
-router.post('/auth/login', authLimiter, asyncHandler(async (req, res) => {
+router.post('/auth/login', authLimiter, loginAccountLimiter, asyncHandler(async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   const { email, password } = parsed.data;
@@ -326,7 +335,7 @@ router.post('/auth/logout', asyncHandler(async (req, res) => {
   return res.status(204).end();
 }));
 
-router.post('/auth/password-reset/request', authLimiter, asyncHandler(async (req, res) => {
+router.post('/auth/password-reset/request', authLimiter, emailSendLimiter, asyncHandler(async (req, res) => {
   const parsed = z.object({ email: emailSchema }).safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed' });
   const user = await User.findOne({ email: parsed.data.email, status: 'active' });

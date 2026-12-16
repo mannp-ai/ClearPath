@@ -4,13 +4,16 @@ import bcrypt from 'bcryptjs';
 import app from '../src/server';
 import { User } from '../src/models/User';
 import { Loan } from '../src/models/Loan';
+import { Scenario } from '../src/models/Scenario';
 
 jest.mock('../src/models/User', () => ({ User: { findOne: jest.fn(), findById: jest.fn() } }));
 jest.mock('../src/models/Loan', () => ({ Loan: { create: jest.fn(), findOne: jest.fn(), countDocuments: jest.fn() } }));
+jest.mock('../src/models/Scenario', () => ({ Scenario: { create: jest.fn(), countDocuments: jest.fn() } }));
 jest.mock('../src/models/RefreshToken', () => ({ RefreshToken: { create: jest.fn() } }));
 
 const SECRET = 'test-access-secret-that-is-long-enough-123456';
 process.env.JWT_ACCESS_SECRET = SECRET;
+app.set('trust proxy', 1);
 const mocked = (fn: unknown) => fn as jest.Mock;
 const userId = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const cookie = `access_token=${jwt.sign({ sub: userId, ver: 0 }, SECRET, { algorithm: 'HS256', expiresIn: '5m' })}`;
@@ -56,6 +59,28 @@ describe('security regressions', () => {
     expect(res.body.error).toBe('Invalid credentials');
     expect(compare).toHaveBeenCalledTimes(1);
     compare.mockRestore();
+  });
+
+  it('blocks repeated failed logins for one email, whatever address they come from', async () => {
+    mocked(User.findOne).mockResolvedValue(null);
+    const attempt = (i: number, email: string) => request(app).post('/api/v1/auth/login').set('X-Forwarded-For', `203.0.113.${i}`).send({ email, password: 'wrong-password' });
+    for (let i = 0; i < 10; i++) expect((await attempt(i, 'target@example.com')).status).toBe(401);
+    expect((await attempt(10, ' Target@Example.com ')).status).toBe(429);
+    expect((await attempt(11, 'other@example.com')).status).toBe(401);
+  });
+
+  it('limits password-reset emails to one address', async () => {
+    mocked(User.findOne).mockResolvedValue(null);
+    const ask = (i: number) => request(app).post('/api/v1/auth/password-reset/request').set('X-Forwarded-For', `198.51.100.${i}`).send({ email: 'victim@example.com' });
+    for (let i = 0; i < 5; i++) expect((await ask(i)).status).toBe(202);
+    expect((await ask(5)).status).toBe(429);
+  });
+
+  it('refuses to save a plan once the account holds 50', async () => {
+    mocked(Scenario.countDocuments).mockResolvedValue(50);
+    const res = await request(app).post('/api/v1/scenarios').set('Cookie', cookie).send({ name: 'S', strategy: 'avalanche' });
+    expect(res.status).toBe(409);
+    expect(Scenario.create).not.toHaveBeenCalled();
   });
 
   it('answers malformed JSON with 400, not a server error', async () => {

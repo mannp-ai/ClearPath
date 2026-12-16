@@ -91,6 +91,7 @@ describe('per-loan currency', () => {
   });
   it('keeps each loan currency in saved scenario snapshots', async () => {
     const create = jest.spyOn(Scenario, 'create').mockResolvedValue({ _id: 's' } as never);
+    jest.spyOn(Scenario, 'countDocuments').mockResolvedValue(0 as never);
     const snap = [{ name: 'A', type: 'Private', currency: 'INR', balance: 10, interest_rate: 1, minimum_payment: 1 }];
     expect((await request(app).post('/api/v1/scenarios').set(auth()).send({ name: 'S', strategy: 'avalanche', loanSnapshot: snap })).status).toBe(201);
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ loanSnapshot: snap }));

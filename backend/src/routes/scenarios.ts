@@ -24,6 +24,8 @@ const schema = z.object({
 });
 const updateSchema = schema.partial().refine((value) => Object.keys(value).length > 0);
 const mongoId = /^[a-f\d]{24}$/i;
+// Each saved plan can be up to the 1 MB body limit, so the count has to be bounded.
+const MAX_SAVED = 50;
 
 router.get('/scenarios', authMiddleware, asyncHandler(async (req, res) => {
   const scenarios = await Scenario.find({ userId: req.user!.id }).sort({ createdAt: -1 });
@@ -41,6 +43,7 @@ router.get('/scenarios/:id', authMiddleware, asyncHandler(async (req, res) => {
 router.post('/scenarios', authMiddleware, requirePro, asyncHandler(async (req, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
+  if (await Scenario.countDocuments({ userId: req.user!.id }) >= MAX_SAVED) return res.status(409).json({ error: `You can save at most ${MAX_SAVED} plans. Delete one first.` });
   const scenario = await Scenario.create({ ...parsed.data, userId: req.user!.id });
   return res.status(201).json({ scenario });
 }));
