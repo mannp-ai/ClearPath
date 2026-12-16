@@ -38,6 +38,19 @@ const GOALS = [
 
 const SEE = ['Your total balance and monthly minimum', 'Your estimated debt-free date', 'How much interest paying extra could save', 'Whether a refinance offer is really cheaper'];
 
+// A suggestion, never a gate.
+function LearnNudge() {
+  return (
+    <aside aria-labelledby="learn-title" className="cp-card flex flex-wrap items-center justify-between gap-3 bg-[#eef8dc] p-5">
+      <div className="min-w-0 flex-1">
+        <h2 id="learn-title" className="text-base font-semibold">Recommended: the five-stage money journey</h2>
+        <p className="mt-1 text-sm text-[#2b3140]">Short lessons from before college to financial independence. Start at whichever stage fits you.</p>
+      </div>
+      <Link href="/learn/roadmap" className="cp-btn-secondary">Take a look</Link>
+    </aside>
+  );
+}
+
 // What someone sees before they have entered a loan: what ClearPath is for, what to do first, and what they need.
 function FirstRun() {
   return (
@@ -104,6 +117,7 @@ function FirstRun() {
           </section>
         </div>
       </div>
+      <div className="mt-6"><LearnNudge /></div>
     </main>
   );
 }
@@ -197,6 +211,7 @@ export default function OverviewPage() {
   return shell(
     <div className="space-y-4">
       <GettingStarted loansCount={loans.length} scenariosCount={scenarios.length} />
+      <LearnNudge />
       <dl className="cp-stats grid grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="cp-card p-4 sm:p-5">
