@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GuessCost, MythOrFact } from '@/components/engage';
 import { LOAD_FAILED, Notice, Picture, SitePage } from '@/components/site';
 import { listContent } from '@/lib/cms';
 
@@ -14,7 +15,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   return (
     <SitePage title="Insights" intro="Plain-language articles about student loans, repayment strategies, refinancing and money basics.">
       {categories.length > 0 && <nav aria-label="Article categories" className="mb-6 flex flex-wrap gap-2">{chip('All', '/insights', !category)}{categories.map((c) => chip(c, `/insights?category=${encodeURIComponent(c)}`, c === category))}</nav>}
-      {all === null ? <Notice>{LOAD_FAILED}</Notice> : posts.length === 0 ? <Notice>No articles have been published yet.</Notice> : (
+      {all === null ? <Notice>{LOAD_FAILED}</Notice> : posts.length === 0 ? <p className="text-[#4a5361]">Articles are on the way. Meanwhile, test what you know below, or <Link href="/learn" className="font-semibold underline">open the learning centre</Link>.</p> : (
         <ul className="grid gap-5 sm:grid-cols-2">
           {posts.map((post) => (
             <li key={post._id} className="cp-card overflow-hidden">
@@ -24,6 +25,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       )}
+      <div className="mt-10 space-y-12"><GuessCost /><MythOrFact /></div>
     </SitePage>
   );
 }
