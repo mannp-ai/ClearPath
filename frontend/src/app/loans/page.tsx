@@ -34,8 +34,6 @@ export default function LoansPage() {
   const [balance, setBalance] = useState('');
   const [rate, setRate] = useState('');
   const [minPay, setMinPay] = useState('');
-  // The value the Estimate button put in the field. The "estimate" label stays only while the field still holds it.
-  const [estimatedPay, setEstimatedPay] = useState<string | null>(null);
   const [type, setType] = useState<LoanInput['type']>('Federal');
   const { currency: prefCurrency, locale } = usePreferences();
   const [loanCurrency, setLoanCurrency] = useState<string | null>(null);
@@ -120,7 +118,8 @@ export default function LoansPage() {
         name: name.trim(),
         balance: Number(balance),
         interest_rate: Number(rate),
-        minimum_payment: Number(minPay),
+        // Students still in college have no minimum yet, so a blank field uses the standard 10-year estimate.
+        minimum_payment: minPay.trim() ? Number(minPay) : (estimateOfMinimum ?? 0),
         type,
         currency: formCurrency,
       };
@@ -134,7 +133,7 @@ export default function LoansPage() {
       } else {
         const created = await createLoan(input);
         setLoans((current) => [...current, created]);
-        setSuccessNotice(`Added “${created.name}” to your portfolio.`);
+        setSuccessNotice(`Added “${created.name}”.${minPay.trim() ? '' : ` We estimated its monthly payment at ${fmt(created.minimum_payment, created.currency)}.`}`);
       }
       setName('');
       setBalance('');
@@ -456,36 +455,13 @@ export default function LoansPage() {
                   type="number"
                   min="0.01"
                   step="0.01"
-                  required
+                  placeholder={estimateOfMinimum === null ? '' : `About ${estimateOfMinimum}`}
                   value={minPay}
                   onChange={(e) => setMinPay(e.target.value)}
                 />
               </div>
               <p id="loans-help-5" className="mt-1 text-xs text-[#55606e]">
-                {estimatedPay !== null && minPay === estimatedPay ? (
-                  <strong className="font-semibold text-[#9a3412]">Estimate, not from your lender. Check your statement and correct it if you can.</strong>
-                ) : (
-                  'Your required monthly amount.'
-                )}
-                {estimatedPay === null || minPay !== estimatedPay ? (
-                  <>
-                    {' '}Can&rsquo;t find it?{' '}
-                    <button
-                      type="button"
-                      disabled={estimateOfMinimum === null}
-                      onClick={() => {
-                        if (estimateOfMinimum === null) return;
-                        setMinPay(String(estimateOfMinimum));
-                        setEstimatedPay(String(estimateOfMinimum));
-                      }}
-                      className="font-semibold text-[#0f3d32] underline underline-offset-2 disabled:cursor-not-allowed disabled:text-[#55606e] disabled:no-underline"
-                      title={estimateOfMinimum === null ? 'Enter the balance and rate first' : 'Fill in a standard 10-year payment'}
-                    >
-                      Estimate it
-                    </button>
-                    {estimateOfMinimum === null ? ' (enter the balance and rate first)' : ''}
-                  </>
-                ) : null}
+                Not paying yet, or can&rsquo;t find it? Leave this blank and we estimate it, based on paying over 10 years.
               </p>
             </div>
 
@@ -548,7 +524,7 @@ export default function LoansPage() {
             <ul className="list-disc space-y-2 pl-5">
               <li><strong>Federal loans:</strong> sign in to your servicer&rsquo;s website, or to studentaid.gov, to see each loan&rsquo;s balance, rate and minimum payment.</li>
               <li><strong>Private loans:</strong> look at your latest statement or your lender&rsquo;s website.</li>
-              <li><strong>No minimum payment to hand?</strong> Enter the balance and rate, then choose Estimate it. ClearPath labels it as an estimate so you can correct it later.</li>
+              <li><strong>No minimum payment to hand?</strong> Leave it blank. ClearPath estimates it, and you can correct it later with Edit.</li>
               <li><strong>Not sure whether a loan is federal or private?</strong> Choose Not sure.</li>
             </ul>
           </EmptyState>

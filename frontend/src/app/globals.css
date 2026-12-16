@@ -136,6 +136,21 @@ h1, h2, h3, h4, h5, h6, .font-display {
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f3d32;
 }
 
+/* Main action on a dark green background */
+.cp-btn-lime {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background-color: #d8f2a7;
+  min-height: 2.75rem;
+  padding: 0.5625rem 1.25rem;
+  font-weight: 600;
+  color: #0a2e25;
+}
+.cp-btn-lime:hover { background-color: #e8f9c8; }
+.cp-btn-lime:focus-visible { outline-color: #d8f2a7; }
+
 /* Secondary Button */
 .cp-btn-secondary {
   display: inline-flex;
@@ -249,6 +264,8 @@ body:has(.cp-sidebar) .cp-site-footer { display: none; }
 .font-head { font-family: var(--font-head); letter-spacing: -0.03em; }
 
 .font-editorial { font-family: var(--font-editorial); letter-spacing: -0.015em; }
+/* Display headings carry the same weight as every other page title. */
+:is(h1, h2, h3).font-editorial { font-weight: 600; letter-spacing: -0.03em; }
 
 /* Brand graphic language: soft ruled curves */
 .cp-lines {
@@ -266,3 +283,16 @@ p { text-wrap: pretty; }
 .cp-progress::-webkit-progress-bar { background: #e3e8da; }
 .cp-progress::-webkit-progress-value { background: #0f3d32; border-radius: 999px; }
 .cp-progress::-moz-progress-bar { background: #0f3d32; }
+
+/* Touch screens: finger-sized targets, and 16px fields so iPhones do not zoom in on focus. */
+@layer base {
+  @media (pointer: coarse) {
+    button, select, summary { min-height: 2.75rem; }
+    button { min-width: 2.75rem; }
+    input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+    label:has(> input[type="checkbox"], > input[type="radio"]) { min-height: 2.75rem; align-items: center; }
+  }
+}
+@media (pointer: coarse) {
+  input, select, textarea { font-size: max(16px, 1em) !important; }
+}

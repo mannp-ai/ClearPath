@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Layers } from 'lucide-react';
@@ -14,8 +14,10 @@ import {
   type ScenarioRecord,
 } from '@/lib/api';
 import { BalanceChart } from '@/components/balance-chart';
+import { fromFirstPayment, monthsLater, useFirstPayment } from '@/lib/first-payment';
 import { EmptyState } from '@/components/empty-state';
 import { GettingStarted } from '@/components/getting-started';
+import { NextPayment } from '@/components/next-payment';
 import { DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { useOnboarding } from '@/lib/onboarding';
 import { usePreferences } from '@/lib/preferences';
@@ -27,16 +29,8 @@ const month = (date?: string) => date || 'Not reached';
 const NEEDS = [
   ['Current balance', 'On your latest statement or in your servicer account.'],
   ['Interest rate', 'Also called APR. Your servicer or lender lists it for each loan, and federal loans also appear on studentaid.gov.'],
-  ['Minimum monthly payment', 'The least you must pay each month. If you cannot find it, you can estimate it while adding the loan, and ClearPath labels it as an estimate.'],
+  ['Minimum monthly payment', 'The least you must pay each month. If you are not paying yet or cannot find it, leave it blank and ClearPath estimates it.'],
 ];
-
-const GOALS = [
-  ['I am a student with loans so far', 'Add the loans you have today. Use the balance and rate from your latest statement, and update them when repayment starts.', 'Add a loan'],
-  ['I have graduated and am repaying', 'Add each loan with today\u2019s balance to see your debt-free date and what paying extra changes.', 'Add a loan'],
-  ['I am not sure about my loan details', 'You can still start. Mark a loan Not sure, estimate the payment, and ClearPath labels every estimate.', 'Add a loan'],
-];
-
-const SEE = ['Your total balance and monthly minimum', 'Your estimated debt-free date', 'How much interest paying extra could save', 'Whether a refinance offer is really cheaper'];
 
 // A suggestion, never a gate.
 function LearnNudge() {
@@ -84,37 +78,12 @@ function FirstRun() {
             </dl>
           </section>
 
-          <section className="cp-card order-4 p-6 sm:p-8 lg:order-none" aria-labelledby="stage-title">
-            <h2 id="stage-title" className="text-lg font-semibold">Where are you with your loans?</h2>
-            <ul className="mt-3 divide-y divide-[#eef0ec]">
-              {GOALS.map(([label, detail, action]) => (
-                <li key={label} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium">{label}</p>
-                    <p className="mt-0.5 text-sm text-[#55606e]">{detail}</p>
-                  </div>
-                  <Link href="/loans#add-loan" className="cp-btn-secondary">{action}</Link>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
 
         <div className="contents lg:block lg:space-y-6">
           <div className="order-2 lg:order-none">
             <GettingStarted loansCount={0} scenariosCount={0} />
           </div>
-          <section className="cp-card order-5 p-6 lg:order-none" aria-labelledby="see-title">
-            <h2 id="see-title" className="text-base font-semibold">Once you add a loan, you will see</h2>
-            <ul className="mt-3 space-y-2 text-sm text-[#2b3140]">
-              {SEE.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f3d32]" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
       </div>
       <div className="mt-6"><LearnNudge /></div>
@@ -127,7 +96,9 @@ export default function OverviewPage() {
   const { locale, userId } = usePreferences();
   const { update: updateOnboarding } = useOnboarding(userId);
   const [loans, setLoans] = useState<LoanRecord[] | null>(null);
-  const [plan, setPlan] = useState<RepaymentComparison | null>(null);
+  const [rawPlan, setPlan] = useState<RepaymentComparison | null>(null);
+  const [firstPayment] = useFirstPayment(userId);
+  const plan = useMemo(() => rawPlan && fromFirstPayment(rawPlan, firstPayment), [rawPlan, firstPayment]);
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
   const [error, setError] = useState('');
 
@@ -167,7 +138,7 @@ export default function OverviewPage() {
 
   const header = (
     <div className="cp-masthead mb-6">
-      <h1>Overview</h1>
+      <h1>Home</h1>
       <p className="mt-1 text-sm">Where your student loans stand today.</p>
     </div>
   );
@@ -192,7 +163,7 @@ export default function OverviewPage() {
   if (loans && currency === 'MIXED') return notice('Your loans use more than one currency', 'ClearPath does not convert currencies, so it cannot add these loans together.', '/loans', 'Review your loans');
   if (!loans || !plan) {
     return shell(
-      <div role="status" aria-label="Loading your overview" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="status" aria-label="Loading your home page" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-28" />)}
       </div>,
     );
@@ -205,13 +176,15 @@ export default function OverviewPage() {
     { label: 'Total balance', value: money(plan.total_debt), note: `${loans.length} ${loans.length === 1 ? 'loan' : 'loans'}` },
     { label: 'Minimum payment', value: money(plan.total_minimum_payment), note: 'Each month' },
     { label: 'Average rate', value: `${Number(plan.weighted_average_interest_rate).toFixed(2)}%`, note: 'Weighted by balance' },
-    { label: 'Estimated payoff', value: month(baseline.estimated_debt_free_date), note: 'At minimum payments' },
+    { label: 'At minimums only', value: month(baseline.estimated_debt_free_date), note: 'Debt-free date' },
   ];
 
   return shell(
     <div className="space-y-4">
-      <GettingStarted loansCount={loans.length} scenariosCount={scenarios.length} />
-      <LearnNudge />
+      <NextPayment loans={loans} plan={plan} extra={EXTRA} money={money}>
+        <Link href="/repayment" className="cp-btn-lime">Change the extra amount</Link>
+      </NextPayment>
+      <p className="text-sm text-[#55606e]">This uses an example of {money(EXTRA)} extra a month.</p>
       <dl className="cp-stats grid grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="cp-card p-4 sm:p-5">
@@ -229,32 +202,18 @@ export default function OverviewPage() {
       )}
 
       {canPlan && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <section className="cp-card min-w-0 p-5 lg:col-span-2" aria-labelledby="balance-title">
-            <h2 id="balance-title" className="mb-3 text-base font-semibold">Projected balance</h2>
-            <BalanceChart
-              start={Number(plan.total_debt)}
-              money={money}
-              series={[
-                { label: 'Minimum payments', color: '#9aa3af', summary: baseline, dashed: true },
-                { label: `Avalanche, ${money(EXTRA)} extra`, color: '#0f3d32', summary: avalanche },
-              ]}
-            />
-          </section>
-          <section className="cp-card flex min-w-0 flex-col bg-[#eef8dc] p-5" aria-labelledby="path-title">
-            <h2 id="path-title" className="text-base font-semibold">Your path</h2>
-            <p className="mt-3 text-sm text-[#2b3140]">
-              At minimum payments you would finish in <strong>{month(baseline.estimated_debt_free_date)}</strong> and pay {money(baseline.total_interest_paid)} in interest.
-            </p>
-            <p className="mt-3 text-sm text-[#2b3140]">
-              With {money(EXTRA)} extra a month on your highest rate first: <strong>{month(avalanche.estimated_debt_free_date)}</strong>, with {money(avalanche.interest_saved_vs_baseline)} less interest.
-            </p>
-            <p className="mt-3 text-xs text-[#55606e]">Estimates, not a guarantee.</p>
-            <Link href="/repayment" className="cp-btn-primary mt-4 lg:mt-auto">
-              Compare strategies
-            </Link>
-          </section>
-        </div>
+        <section className="cp-card min-w-0 p-5" aria-labelledby="balance-title">
+          <h2 id="balance-title" className="mb-3 text-base font-semibold">How your balance falls</h2>
+          <BalanceChart
+            start={Number(plan.total_debt)}
+            startLabel={monthsLater(firstPayment) ? 'First payment' : undefined}
+            money={money}
+            series={[
+              { label: 'Minimum payments', color: '#9aa3af', summary: baseline, dashed: true },
+              { label: `With ${money(EXTRA)} extra`, color: '#0f3d32', summary: avalanche },
+            ]}
+          />
+        </section>
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -276,9 +235,9 @@ export default function OverviewPage() {
           </ul>
         </section>
         <section className="cp-card min-w-0 p-5" aria-labelledby="saved-title">
-          <h2 id="saved-title" className="text-base font-semibold">Saved scenarios</h2>
+          <h2 id="saved-title" className="text-base font-semibold">Saved plans</h2>
           {scenarios.length === 0 ? (
-            <p className="mt-3 text-sm text-[#55606e]">Nothing saved yet. On the repayment page, choose an extra amount, name the plan and press Save scenario to keep it here.</p>
+            <p className="mt-3 text-sm text-[#55606e]">Nothing saved yet. On My plan, choose an extra amount and save it to keep it here.</p>
           ) : (
             <ul className="mt-2 divide-y divide-[#e5e8ee]">
               {scenarios.slice(0, 4).map((scenario) => (
@@ -289,9 +248,11 @@ export default function OverviewPage() {
               ))}
             </ul>
           )}
-          <Link href="/repayment" className="inline-flex min-h-11 items-center text-sm font-medium text-[#0f3d32] underline-offset-4 hover:underline">Go to repayment</Link>
+          <Link href="/repayment" className="inline-flex min-h-11 items-center text-sm font-medium text-[#0f3d32] underline-offset-4 hover:underline">Go to My plan</Link>
         </section>
       </div>
+      <GettingStarted loansCount={loans.length} scenariosCount={scenarios.length} />
+      <LearnNudge />
     </div>,
   );
 }

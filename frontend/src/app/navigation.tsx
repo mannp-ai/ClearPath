@@ -10,15 +10,19 @@ import { Logo } from '@/components/logo';
 // Routes behind the route guard get the sidebar shell; everything else gets the public header.
 const APP_ROUTES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/settings', '/admin'];
 
-const APP_LINKS: Array<{ href: string; label: string; icon: typeof LayoutGrid }> = [
-  { href: '/overview', label: 'Overview', icon: LayoutGrid },
-  { href: '/loans', label: 'Loans', icon: Layers },
-  { href: '/repayment', label: 'Repayment', icon: ChartColumn },
-  { href: '/refinancing', label: 'Refinance', icon: RefreshCw },
-  { href: '/federal', label: 'Federal plans', icon: Landmark },
-  { href: '/plans', label: 'Saved plans', icon: BookmarkCheck },
-  { href: '/planner', label: 'Before you graduate', icon: CalendarClock },
+type AppLink = { href: string; label: string; icon: typeof LayoutGrid };
+// The four things a borrower comes back for; everything else sits under "More tools".
+const APP_LINKS: AppLink[] = [
+  { href: '/overview', label: 'Home', icon: LayoutGrid },
+  { href: '/loans', label: 'My loans', icon: Layers },
+  { href: '/repayment', label: 'My plan', icon: ChartColumn },
   { href: '/learn', label: 'Learn', icon: GraduationCap },
+];
+const MORE_LINKS: AppLink[] = [
+  { href: '/federal', label: 'Federal plans', icon: Landmark },
+  { href: '/refinancing', label: 'Refinance check', icon: RefreshCw },
+  { href: '/planner', label: 'Before you graduate', icon: CalendarClock },
+  { href: '/plans', label: 'Saved and reminders', icon: BookmarkCheck },
 ];
 
 // Account-level pages sit apart from the everyday tasks, next to who is signed in.
@@ -110,7 +114,16 @@ export default function Navigation() {
     </ul>
   );
 
-  const mainLinks = linkList(APP_LINKS);
+  const mainLinks = (
+    <>
+      {linkList(APP_LINKS)}
+      {/* Stays open while you are on one of these pages. */}
+      <details key={pathname} open={MORE_LINKS.some((link) => pathname.startsWith(link.href))} className="group mt-4">
+        <summary className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-[#c9d8d1] hover:bg-white/10">More tools <span aria-hidden="true" className="ml-auto transition-transform group-open:rotate-90">&rsaquo;</span></summary>
+        {linkList(MORE_LINKS)}
+      </details>
+    </>
+  );
 
   const account = (
     <div className="space-y-3">

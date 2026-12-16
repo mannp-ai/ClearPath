@@ -23,7 +23,7 @@ export function LearnPath({ lessons, stages }: { lessons: PathLesson[]; stages: 
           <>
             <p className="font-head mt-2 text-2xl font-semibold sm:text-3xl">{next.title}</p>
             <p className="mt-2 text-sm text-[#d5e2dc]">{current.title} · {next.minutes} min read</p>
-            <Link href={`/learn/${next.slug}`} className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[#d8f2a7] px-5 font-semibold text-[#0a2e25]">{started ? 'Continue' : 'Read the first lesson'}</Link>
+            <Link href={`/learn/${next.slug}`} className="cp-btn-lime mt-5">{started ? 'Continue' : 'Read the first lesson'}</Link>
           </>
         )}
       </section>

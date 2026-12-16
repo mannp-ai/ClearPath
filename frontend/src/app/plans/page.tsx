@@ -95,6 +95,7 @@ export default function PlansPage() {
                     </div>
                   {rows && (
                     <div className="cp-card overflow-x-auto p-2 sm:p-4">
+                      <p className="px-3 py-2 text-xs text-[#55606e] sm:hidden">Swipe sideways to see every column.</p>
                       {notice && <p className="mb-3 rounded-lg border border-[#f2d58a] bg-[#fffbeb] p-3 text-sm text-[#6b4300]">{notice}</p>}
                       <table className="w-full min-w-[32rem] text-sm">
                         <caption className="sr-only">Saved repayment plans side by side</caption>

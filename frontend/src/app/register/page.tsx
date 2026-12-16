@@ -65,10 +65,10 @@ function RegisterForm() {
       <div className="cp-card p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-1">
           <h1 className="font-head text-3xl font-semibold tracking-tight text-[#0b0f1a]">
-            Create ClearPath Account
+            Create your free account
           </h1>
-          <p className="text-xs sm:text-sm text-[#55606e]">
-            Save loan portfolios, custom repayment models, and scenario snapshots.
+          <p className="text-sm text-[#55606e]">
+            Save your loans and see when they will be paid off.
           </p>
         </div>
 
@@ -102,14 +102,14 @@ function RegisterForm() {
               {message}
             </div>
             <p className="text-xs text-[#166534]">
-              Once verified, you can sign in to access your portfolio and saved models.
+              Once verified, you can sign in to add your loans.
             </p>
             <div className="pt-2">
               <Link
                 href={loginUrl}
                 className="cp-btn-primary text-xs w-full"
               >
-                Proceed to Sign In
+                Sign in
               </Link>
             </div>
           </div>
@@ -120,7 +120,7 @@ function RegisterForm() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className=" w-full flex items-center justify-center gap-3 rounded-lg border border-[#e5e8ee] bg-[#ffffff] px-4 py-2.5 text-sm font-medium text-[#0b0f1a] hover:bg-[#f3efe7] hover:border-[#cfd4dc] transition-all"
+                className="cp-btn-secondary w-full"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -153,7 +153,7 @@ function RegisterForm() {
               <div>
                 <label
                   htmlFor="name-input"
-                  className="block text-xs font-medium text-[#2b3140] mb-1.5"
+                  className="block text-sm font-medium text-[#2b3140] mb-1.5"
                 >
                   Full name (optional)
                 </label>
@@ -176,7 +176,7 @@ function RegisterForm() {
               <div>
                 <label
                   htmlFor="register-email"
-                  className="block text-xs font-medium text-[#2b3140] mb-1.5"
+                  className="block text-sm font-medium text-[#2b3140] mb-1.5"
                 >
                   Email address
                 </label>
@@ -200,7 +200,7 @@ function RegisterForm() {
               <div>
                 <label
                   htmlFor="register-password"
-                  className="block text-xs font-medium text-[#2b3140] mb-1.5"
+                  className="block text-sm font-medium text-[#2b3140] mb-1.5"
                 >
                   Password (at least 8 characters)
                 </label>
@@ -242,7 +242,7 @@ function RegisterForm() {
                   </span>
                 ) : (
                   <>
-                    <span>Create Free Account</span>
+                    <span>Create free account</span>
                   </>
                 )}
               </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -29,6 +29,8 @@ import { EmptyState } from '@/components/empty-state';
 import { useOnboarding } from '@/lib/onboarding';
 import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { BalanceChart } from '@/components/balance-chart';
+import { fromFirstPayment, monthsLater, useFirstPayment } from '@/lib/first-payment';
+import { NextPayment } from '@/components/next-payment';
 
 type Strategy = keyof Pick<RepaymentComparison, 'baseline' | 'avalanche' | 'snowball'>;
 
@@ -165,8 +167,11 @@ function StrategyCard({
 export default function RepaymentPage() {
   const [loans, setLoans] = useState<LoanRecord[]>([]);
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
-  const [results, setResults] = useState<RepaymentComparison | null>(null);
+  const [rawResults, setResults] = useState<RepaymentComparison | null>(null);
   const { userId } = usePreferences();
+  const [firstPayment] = useFirstPayment(userId);
+  // Dates on screen follow the first payment month; what gets saved stays as calculated.
+  const results = useMemo(() => rawResults && fromFirstPayment(rawResults, firstPayment), [rawResults, firstPayment]);
   const { update: updateOnboarding } = useOnboarding(userId);
   // The comparison counts as seen once it has shown results for the person's own loans.
   useEffect(() => {
@@ -244,7 +249,7 @@ export default function RepaymentPage() {
   };
 
   const save = async () => {
-    if (!results) return;
+    if (!rawResults) return;
     setSaving(true);
     setError('');
     setNotice('');
@@ -264,7 +269,7 @@ export default function RepaymentPage() {
         strategy: activeStrategy,
         extraPayment: Number(extraPayment),
         loanSnapshot,
-        results,
+        results: rawResults,
       });
       setScenarios((current) => [scenario, ...current]);
       setScenarioName('');
@@ -288,6 +293,7 @@ export default function RepaymentPage() {
     }
   };
 
+  const sameResult = results != null && results.avalanche.total_interest_paid === results.snowball.total_interest_paid && results.avalanche.payoff_months === results.snowball.payoff_months;
   const selectedSummary = results?.[activeStrategy];
   const scheduleData = selectedSummary?.schedule || [];
   const visibleSchedule = scheduleData.slice(0, displayCount);
@@ -298,10 +304,10 @@ export default function RepaymentPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 cp-masthead">
         <div>
           <h1 className="font-head">
-            Repayment plan
+            My plan
           </h1>
           <p className="mt-1 text-sm text-[#55606e]">
-            Choose an extra monthly amount and compare when you would be debt-free.
+            What to pay each month, and when it ends.
           </p>
         </div>
 
@@ -364,16 +370,18 @@ export default function RepaymentPage() {
         </EmptyState>
       ) : (
         <>
+          {results && <NextPayment loans={loans} plan={results} extra={Number(extraPayment) || 0} money={money} />}
+
           {/* Accelerator Monthly Payment Control Card */}
           <section className="cp-card p-5 sm:p-6 bg-gradient-to-br from-white to-[#f3efe7]">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="max-w-xl">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-[#0b0f1a] mt-0.5">
-                  Extra monthly payment
+                  Can you pay extra?
                 </h2>
                 <p className="text-xs sm:text-sm text-[#55606e] mt-1 leading-relaxed">
-                  Every dollar allocated above your combined minimums is concentrated onto one target loan.
-                  When that loan is paid in full, its payment rolls into the next loan automatically.
+                  Pick an amount and your plan updates. When one loan is paid off, keep paying the same total
+                  and it moves to the next loan.
                 </p>
               </div>
 
@@ -439,8 +447,9 @@ export default function RepaymentPage() {
 
           {/* 3 Strategy Comparison Cards */}
           {results && (
-            <section className="space-y-6">
-              <div className="flex items-center justify-between">
+            <details className="space-y-6">
+              <summary className="cp-card cursor-pointer p-4 font-semibold">Compare other ways and see every month</summary>
+              <div className="mt-6 flex items-center justify-between">
                 <h2 className="font-display text-lg font-bold text-[#0b0f1a]">
                   Your three options
                 </h2>
@@ -449,6 +458,7 @@ export default function RepaymentPage() {
                 </span>
               </div>
 
+              {sameResult && <p className="text-sm text-[#2b3140]">With your loans, both ways of paying extra give the same result.</p>}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <StrategyCard
                   title="Minimums only"
@@ -461,8 +471,8 @@ export default function RepaymentPage() {
                 />
 
                 <StrategyCard
-                  title="Avalanche"
-                  subtitle="Highest rate first"
+                  title="Highest rate first"
+                  subtitle="Called Avalanche"
                   summary={results.avalanche}
                   isRecommended={
                     results.avalanche.is_amortizing &&
@@ -477,8 +487,8 @@ export default function RepaymentPage() {
                 />
 
                 <StrategyCard
-                  title="Snowball"
-                  subtitle="Smallest balance first"
+                  title="Smallest loan first"
+                  subtitle="Called Snowball"
                   summary={results.snowball}
                   currency={cur}
                   strategyKey="snowball"
@@ -492,6 +502,7 @@ export default function RepaymentPage() {
                 <h2 id="balance-over-time" className="mb-3 text-base font-semibold text-[#0b0f1a]">Balance over time</h2>
                 <BalanceChart
                   start={Number(results.total_debt)}
+                  startLabel={monthsLater(firstPayment) ? 'First payment' : undefined}
                   money={(value) => money(value)}
                   series={[
                     { label: 'Minimum payments', color: '#9aa3af', summary: results.baseline, dashed: true },
@@ -510,6 +521,7 @@ export default function RepaymentPage() {
                   <span className="text-xs text-[#55606e]">3 scenarios</span>
                 </div>
 
+                <p className="px-3 py-2 text-xs text-[#55606e] sm:hidden">Swipe sideways to see every column.</p>
                 <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Strategy comparison table">
                   <table className="w-full text-left text-xs sm:text-sm">
                     <thead>
@@ -690,6 +702,7 @@ export default function RepaymentPage() {
                     <div className="">
                       {scheduleData.length > 0 ? (
                         <>
+                          <p className="px-3 py-2 text-xs text-[#55606e] sm:hidden">Swipe sideways to see every column.</p>
                           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Monthly schedule table">
                             <table className="w-full text-left text-xs sm:text-sm">
                               <thead>
@@ -755,7 +768,7 @@ export default function RepaymentPage() {
                   )}
                 </section>
               )}
-            </section>
+            </details>
           )}
 
           {/* Saved Scenarios Archive */}

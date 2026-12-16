@@ -4,14 +4,16 @@
 // The server also returns plan payments, which are NOT shown: that part assumes grace-period interest is
 // capitalized, which current federal rules do not do. Restore it only after the engine is corrected.
 import Link from 'next/link';
-import { useState } from 'react';
-import { getApiErrorMessage } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { fetchLoans, getApiErrorMessage } from '@/lib/api';
+import { useFirstPayment } from '@/lib/first-payment';
+import { usePreferences } from '@/lib/preferences';
 import { planner, type PlannerResult } from '@/lib/modules';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorBox, Field, Loading, Notice, PageHeader, day, usd } from '@/components/module-ui';
 
-type Row = { principal: string; rate: string; subsidized: boolean; disbursedOn: string };
-const blank = (): Row => ({ principal: '', rate: '', subsidized: false, disbursedOn: '' });
+type Row = { name: string; principal: string; rate: string; subsidized: boolean; disbursedOn: string };
+const blank = (): Row => ({ name: '', principal: '', rate: '', subsidized: false, disbursedOn: '' });
 
 const PREPARE = [
   'Log in to StudentAid.gov and list every federal loan and its servicer.',
@@ -35,6 +37,23 @@ export default function PlannerPage() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<PlannerResult['grace'] | null>(null);
+  const [filled, setFilled] = useState(false);
+  const { userId } = usePreferences();
+  const [, setFirstPayment] = useFirstPayment(userId);
+  const [used, setUsed] = useState(false);
+  // Loans already added are filled in, so nobody types them twice. Anything typed meanwhile is left alone.
+  useEffect(() => {
+    let active = true;
+    fetchLoans()
+      .then((loans) => {
+        const federal = loans.filter((l) => l.type !== 'Private' && (l.currency ?? 'USD') === 'USD').slice(0, 20);
+        if (!active || federal.length === 0) return;
+        setRows((current) => (current.some((r) => r.principal || r.rate || r.disbursedOn) ? current : federal.map((l) => ({ ...blank(), name: l.name, principal: String(l.balance), rate: String(l.interest_rate) }))));
+        setFilled(true);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const run = async (e: React.FormEvent) => {
@@ -51,7 +70,7 @@ export default function PlannerPage() {
       const response = await planner.run({
         graduationDate: graduation,
         graceMonths: months,
-        loans: rows.map((r, i) => ({ name: `Loan ${i + 1}`, principal: Number(r.principal), rate: Number(r.rate), subsidized: r.subsidized, disbursedOn: r.disbursedOn })),
+        loans: rows.map((r, i) => ({ name: r.name || `Loan ${i + 1}`, principal: Number(r.principal), rate: Number(r.rate), subsidized: r.subsidized, disbursedOn: r.disbursedOn })),
         futureBorrowing: [],
         // Required by the API; only used for the plan payments this page does not show.
         salary: { startingAnnual: 0 },
@@ -68,7 +87,7 @@ export default function PlannerPage() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-8">
       <PageHeader title="Before you graduate">
-        See what you could owe when payments start. Include loans you have and loans you expect to take. Nothing you type here is saved.
+        See what you could owe when payments start. {filled ? 'Your saved federal loans are filled in: add the date each was paid out, and tick the subsidized ones.' : 'Include loans you have and loans you expect to take.'} Nothing you type here changes your saved loans.
       </PageHeader>
       <ErrorBox message={error} />
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -77,7 +96,7 @@ export default function PlannerPage() {
           <Field id="grace" label="Grace period (months)" hint="Six for most federal Direct loans. Check yours."><input id="grace" className="cp-input" type="number" min="0" max="24" step="1" value={grace} onChange={(e) => setGrace(e.target.value)} aria-describedby="grace-hint" /></Field>
           {rows.map((r, i) => (
             <fieldset key={i} className="space-y-3 rounded-lg border border-[#e5e8ee] p-3">
-              <legend className="px-1 text-sm font-semibold">Loan {i + 1}</legend>
+              <legend className="px-1 text-sm font-semibold">{r.name || `Loan ${i + 1}`}</legend>
               <div className="grid grid-cols-2 gap-3">
                 <Field id={`p-${i}`} label="Amount ($)"><input id={`p-${i}`} className="cp-input font-mono" type="number" min="0.01" step="0.01" value={r.principal} onChange={(e) => set(i, { principal: e.target.value })} /></Field>
                 <Field id={`r-${i}`} label="Interest rate (%)"><input id={`r-${i}`} className="cp-input font-mono" type="number" min="0" max="100" step="0.001" value={r.rate} onChange={(e) => set(i, { rate: e.target.value })} /></Field>
@@ -104,6 +123,10 @@ export default function PlannerPage() {
                 </dl>
                 <ul className="space-y-1 text-xs">{result.loans.map((l) => <li key={l.id}>{l.name}: {usd(l.principal)} + {usd(l.interestAccrued)} interest = {usd(l.balanceAtRepayment)}</li>)}</ul>
               </section>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className="cp-btn-primary" onClick={() => { const d = new Date(`${result.graceEnd.slice(0, 10)}T12:00:00`); d.setDate(1); d.setMonth(d.getMonth() + 1); setFirstPayment(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); setUsed(true); }}>Use this start date in my plan</button>
+                <p role="status" className="text-sm">{used && <>Saved. <Link href="/overview" className="font-semibold underline">See your plan</Link></>}</p>
+              </div>
               <p className="text-sm">To compare what each repayment plan could ask for, add your loans and open <Link href="/federal" className="font-semibold underline">Federal plans</Link>.</p>
             </>
           ) : (

@@ -64,8 +64,8 @@ function LoginForm() {
           <h1 className="font-head text-3xl font-semibold tracking-tight text-[#0b0f1a]">
             Welcome back
           </h1>
-          <p className="text-xs sm:text-sm text-[#55606e]">
-            Sign in to access your saved loans and repayment scenarios.
+          <p className="text-sm text-[#55606e]">
+            Sign in to see your saved loans and payoff date.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ function LoginForm() {
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            className=" w-full flex items-center justify-center gap-3 rounded-lg border border-[#e5e8ee] bg-[#ffffff] px-4 py-2.5 text-sm font-medium text-[#0b0f1a] hover:bg-[#f3efe7] hover:border-[#cfd4dc] transition-all"
+            className="cp-btn-secondary w-full"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -134,7 +134,7 @@ function LoginForm() {
           <div>
             <label
               htmlFor="email-input"
-              className="block text-xs font-medium text-[#2b3140] mb-1.5"
+              className="block text-sm font-medium text-[#2b3140] mb-1.5"
             >
               Email address
             </label>
@@ -159,7 +159,7 @@ function LoginForm() {
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="password-input"
-                className="text-xs font-medium text-[#2b3140]"
+                className="text-sm font-medium text-[#2b3140]"
               >
                 Password
               </label>

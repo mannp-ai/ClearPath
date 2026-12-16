@@ -10,10 +10,12 @@ export function BalanceChart({
   start,
   series,
   money,
+  startLabel = 'Today',
 }: {
   start: number;
   series: ChartSeries[];
   money: (value: number) => string;
+  startLabel?: string;
 }) {
   const months = Math.max(...series.map((s) => s.summary.schedule.length), 1);
   const top = Math.max(start, 1);
@@ -53,7 +55,7 @@ export function BalanceChart({
         </svg>
       </div>
       <figcaption className="mt-2 flex justify-between pl-14 text-xs text-[#55606e]">
-        <span>Today</span>
+        <span>{startLabel}</span>
         <span>{(months / 12).toFixed(1)} years</span>
       </figcaption>
     </figure>
