@@ -6,6 +6,7 @@ import { deleteScenario, fetchScenarios, getApiErrorMessage, type ScenarioRecord
 import { federal, savedPlans, type CompareRow, type SavedRow } from '@/lib/modules';
 import { EmptyState } from '@/components/empty-state';
 import { RemindersPanel } from '@/components/reminders-panel';
+import { STRATEGY_NAMES } from '@/lib/strategy';
 import { ErrorBox, Loading, Notice, PageHeader, day, usd, years } from '@/components/module-ui';
 
 export default function PlansPage() {
@@ -18,6 +19,7 @@ export default function PlansPage() {
   const [rows, setRows] = useState<CompareRow[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState('');
+  const [tab, setTab] = useState(() => (typeof window === 'undefined' ? '' : window.location.hash.slice(1)) || 'repayment-plans');
 
   useEffect(() => {
     let active = true;
@@ -58,19 +60,19 @@ export default function PlansPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-8">
-      <PageHeader title="Saved plans">Keep your plans, compare them side by side, get a report to keep, and be reminded of the dates that matter.</PageHeader>
+      <PageHeader title="Saved and reminders">Your saved plans and comparisons, and the dates you want to be reminded of.</PageHeader>
       <ErrorBox message={error} />
       {message && <Notice>{message}</Notice>}
 
       {loading ? <Loading label="Loading your plans…" /> : (
         <>
-          <nav aria-label="On this page" className="flex flex-wrap gap-2">{nav.map(([id, label]) => (<a key={id} href={`#${id}`} className="cp-btn-secondary">{label}</a>))}</nav>
+          <div role="group" aria-label="Show" className="flex flex-wrap gap-2">{nav.map(([id, label]) => (<button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={tab === id ? 'cp-btn-primary' : 'cp-btn-secondary'}>{label}</button>))}</div>
 
-                      <section id="repayment-plans" aria-labelledby="rp-h" className="scroll-mt-20 space-y-4">
+                      <section id="repayment-plans" hidden={tab !== 'repayment-plans'} aria-labelledby="rp-h" className="scroll-mt-20 space-y-4">
               <h2 id="rp-h" className="font-head text-xl font-semibold">Repayment plans</h2>
               {scenarios.length === 0 ? (
-                <EmptyState id="rp-empty" title="No saved plans yet" actions={<Link href="/repayment" className="cp-btn-primary">Open the repayment planner</Link>}>
-                  <p>Work out a plan in the repayment planner, name it and save it. It will be kept here, so you can compare it with other plans later.</p>
+                <EmptyState id="rp-empty" title="No saved plans yet" actions={<Link href="/repayment" className="cp-btn-primary">Open My plan</Link>}>
+                  <p>Work out a plan on My plan, name it and save it. It will be kept here, so you can compare it with other plans later.</p>
                 </EmptyState>
               ) : (
                 <>
@@ -80,7 +82,7 @@ export default function PlansPage() {
                         <input type="checkbox" className="h-6 w-6" checked={picked.includes(s._id)} onChange={() => toggle(s._id)} disabled={!picked.includes(s._id) && picked.length >= 4} aria-label={`Compare ${s.name}`} />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{s.name}</p>
-                          <p className="text-xs text-[#55606e]">{s.strategy} · {s.loanSnapshot?.length ?? 0} {s.loanSnapshot?.length === 1 ? 'loan' : 'loans'} · {usd(s.extraPayment)} a month extra</p>
+                          <p className="text-xs text-[#55606e]">{STRATEGY_NAMES[s.strategy] ?? s.strategy} · {s.loanSnapshot?.length ?? 0} {s.loanSnapshot?.length === 1 ? 'loan' : 'loans'} · {usd(s.extraPayment)} a month extra</p>
                         </div>
                         <div className="flex gap-2">
                           <button type="button" className="cp-btn-secondary" disabled={!!busy} onClick={() => guarded(`pdf-${s._id}`, () => savedPlans.download('scenarios', s._id))}>{busy === `pdf-${s._id}` ? 'Preparing…' : 'Download PDF'}</button>
@@ -102,7 +104,7 @@ export default function PlansPage() {
                         <thead><tr className="text-left"><th scope="col" className="p-2"><span className="sr-only">Measure</span></th>{rows.map((r) => <th key={r.id} scope="col" className="p-2 font-head font-semibold">{r.name}</th>)}</tr></thead>
                         <tbody>
                           {([
-                            ['Strategy', (r: CompareRow) => r.strategy],
+                            ['Extra goes to', (r: CompareRow) => STRATEGY_NAMES[r.strategy] ?? r.strategy],
                             ['Extra each month', (r: CompareRow) => usd(r.extraPayment)],
                             ['Total owed when saved', (r: CompareRow) => usd(r.totalDebt)],
                             ['Debt-free', (r: CompareRow) => (r.amortizing ? `${r.debtFreeDate ?? 'n/a'} (${years(r.payoffMonths)})` : 'Payments do not cover the interest')],
@@ -122,7 +124,7 @@ export default function PlansPage() {
               )}
             </section>
 
-                      <section id="federal-saved" aria-labelledby="fs-h" className="scroll-mt-20 space-y-4">
+                      <section id="federal-saved" hidden={tab !== 'federal-saved'} aria-labelledby="fs-h" className="scroll-mt-20 space-y-4">
               <h2 id="fs-h" className="font-head text-xl font-semibold">Federal comparisons</h2>
               {analyses.length === 0 ? (
                 <EmptyState id="fs-empty" title="No saved federal comparisons" actions={<Link href="/federal" className="cp-btn-primary">Compare federal plans</Link>}>
@@ -143,7 +145,7 @@ export default function PlansPage() {
               )}
             </section>
 
-                      <section id="reminders" aria-labelledby="rm-h" className="scroll-mt-20 space-y-4">
+                      <section id="reminders" hidden={tab !== 'reminders'} aria-labelledby="rm-h" className="scroll-mt-20 space-y-4">
               <h2 id="rm-h" className="font-head text-xl font-semibold">Reminders and alerts</h2>
               <RemindersPanel />
             </section>

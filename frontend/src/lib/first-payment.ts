@@ -3,20 +3,25 @@
 import { useSyncExternalStore } from 'react';
 import type { RepaymentComparison, RepaymentSummary } from '@/lib/api';
 
-// When payments start, as 'YYYY-MM'. Display only: it moves the dates, never the amounts.
-// shortcut: kept in this browser; store it on the profile when people need it on a second device.
+// Plan choices remembered for display: the first payment month and the extra amount.
+// shortcut: kept in this browser; store them on the profile when people need them on a second device.
 const EVENT = 'clearpath-first-payment';
 const subscribe = (notify: () => void) => { window.addEventListener(EVENT, notify); window.addEventListener('storage', notify); return () => { window.removeEventListener(EVENT, notify); window.removeEventListener('storage', notify); }; };
-const read = (key: string) => { try { return localStorage.getItem(key) ?? ''; } catch { return ''; } };
+export const readStored = (name: string, userId?: string | null) => { try { return localStorage.getItem(`${name}:${userId ?? ''}`) ?? ''; } catch { return ''; } };
 
-export function useFirstPayment(userId?: string | null): [string, (value: string) => void] {
-  const key = `${EVENT}:${userId ?? ''}`;
-  const value = useSyncExternalStore(subscribe, () => read(key), () => '');
+export function useStored(name: string, userId?: string | null): [string, (value: string) => void] {
+  const value = useSyncExternalStore(subscribe, () => readStored(name, userId), () => '');
   return [value, (next) => {
-    try { localStorage.setItem(key, next); } catch {}
+    try { localStorage.setItem(`${name}:${userId ?? ''}`, next); } catch {}
     window.dispatchEvent(new Event(EVENT));
   }];
 }
+
+export const useFirstPayment = (userId?: string | null) => useStored(EVENT, userId);
+
+// The extra monthly amount someone picked on My plan; $100 is only the example until they do.
+export const EXTRA_KEY = 'clearpath-extra';
+export const extraFrom = (stored: string) => (stored !== '' && Number(stored) >= 0 ? Number(stored) : 100);
 
 // Months between "next month" (what the calculation assumes) and the chosen first payment. Never negative.
 export function monthsLater(first: string, today = new Date()): number {

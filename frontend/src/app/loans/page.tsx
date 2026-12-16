@@ -227,7 +227,7 @@ export default function LoansPage() {
               Total balance
             </span>
             <div className="mt-1 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#0b0f1a]">
-              {fmt(totalBalance, pCur)}
+              {formatMoney(totalBalance, pCur ?? DEFAULT_CURRENCY, locale, 0)}
             </div>
             <span className="mt-1 text-xs text-[#55606e]">Across {loans.length} accounts</span>
           </div>
@@ -237,7 +237,7 @@ export default function LoansPage() {
               Minimum payment
             </span>
             <div className="mt-1 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#0b0f1a]">
-              {fmt(totalMinPayment, pCur)}
+              {formatMoney(totalMinPayment, pCur ?? DEFAULT_CURRENCY, locale, 0)}
               <span className="text-xs font-normal text-[#55606e]">/mo</span>
             </div>
             <span className="mt-1 text-xs text-[#55606e]">Each month</span>
@@ -250,7 +250,7 @@ export default function LoansPage() {
             <div className="mt-1 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#0f3d32]">
               {weightedAverageRate.toFixed(2)}%
             </div>
-            <span className="mt-1 text-xs text-[#55606e]">Weighted by balance</span>
+            <span className="mt-1 text-xs text-[#55606e]">Bigger loans count more</span>
           </div>
 
           <div className="cp-card p-4 sm:p-5">
@@ -650,7 +650,7 @@ export default function LoansPage() {
                       </strong>
                     </div>
                     <div>
-                      <span className="text-[#55606e] block">APR</span>
+                      <span className="text-[#55606e] block">Rate</span>
                       <strong className="font-display font-semibold tabular-nums text-sm text-[#2b3140]">
                         {loan.interest_rate.toFixed(2)}%
                       </strong>

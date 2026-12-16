@@ -14,9 +14,9 @@ export function GettingStarted({ loansCount, scenariosCount }: { loansCount: num
 
   const steps = [
     { title: 'Add your loans', hint: 'A balance, rate and minimum payment for each.', href: '/loans#add-loan', done: loansCount > 0 },
-    { title: 'Review your debt overview', hint: 'Your totals and estimated payoff date.', href: '/overview', done: Boolean(state.overview) && loansCount > 0 },
-    { title: 'Compare repayment strategies', hint: 'Minimums, Avalanche and Snowball side by side.', href: '/repayment', done: Boolean(state.compared) && loansCount > 0 },
-    { title: 'Save your first scenario', hint: 'Keep a plan so you can come back to it.', href: '/repayment#save-scenario', done: scenariosCount > 0 },
+    { title: 'See your totals', hint: 'Your totals and estimated payoff date.', href: '/overview', done: Boolean(state.overview) && loansCount > 0 },
+    { title: 'See your plan', hint: 'What to pay each month, and when it ends.', href: '/repayment', done: Boolean(state.compared) && loansCount > 0 },
+    { title: 'Save your first plan', hint: 'Keep a plan so you can come back to it.', href: '/repayment#save-scenario', done: scenariosCount > 0 },
   ];
   const finished = steps.filter((step) => step.done).length;
   if (finished === steps.length) return null;

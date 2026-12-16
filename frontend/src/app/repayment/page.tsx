@@ -29,8 +29,9 @@ import { EmptyState } from '@/components/empty-state';
 import { useOnboarding } from '@/lib/onboarding';
 import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { BalanceChart } from '@/components/balance-chart';
-import { fromFirstPayment, monthsLater, useFirstPayment } from '@/lib/first-payment';
+import { EXTRA_KEY, extraFrom, fromFirstPayment, monthsLater, readStored, useFirstPayment, useStored } from '@/lib/first-payment';
 import { NextPayment } from '@/components/next-payment';
+import { STRATEGY_NAMES } from '@/lib/strategy';
 
 type Strategy = keyof Pick<RepaymentComparison, 'baseline' | 'avalanche' | 'snowball'>;
 
@@ -170,6 +171,7 @@ export default function RepaymentPage() {
   const [rawResults, setResults] = useState<RepaymentComparison | null>(null);
   const { userId } = usePreferences();
   const [firstPayment] = useFirstPayment(userId);
+  const [, rememberExtra] = useStored(EXTRA_KEY, userId);
   // Dates on screen follow the first payment month; what gets saved stays as calculated.
   const results = useMemo(() => rawResults && fromFirstPayment(rawResults, firstPayment), [rawResults, firstPayment]);
   const { update: updateOnboarding } = useOnboarding(userId);
@@ -202,7 +204,9 @@ export default function RepaymentPage() {
         setLoans(currentLoans);
         setScenarios(savedScenarios);
         if (currentLoans.length > 0 && portfolioCurrency(currentLoans) !== 'MIXED') {
-          calculateRepayment(currentLoans, 100)
+          const extra = extraFrom(readStored(EXTRA_KEY, userId));
+          setExtraPayment(String(extra));
+          calculateRepayment(currentLoans, extra)
             .then((comparison) => {
               if (active) setResults(comparison);
             })
@@ -226,7 +230,7 @@ export default function RepaymentPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, userId]);
 
   const calculate = async (overrideExtra?: number) => {
     const extraVal = overrideExtra !== undefined ? overrideExtra : Number(extraPayment);
@@ -236,6 +240,7 @@ export default function RepaymentPage() {
     try {
       const comparison = await calculateRepayment(loans, extraVal);
       setResults(comparison);
+      rememberExtra(String(extraVal));
     } catch (calculationError: unknown) {
       setError(getApiErrorMessage(calculationError));
     } finally {
@@ -273,7 +278,7 @@ export default function RepaymentPage() {
       });
       setScenarios((current) => [scenario, ...current]);
       setScenarioName('');
-      setNotice(`Scenario “${scenario.name}” saved to your account.`);
+      setNotice(`Plan “${scenario.name}” saved to your account.`);
     } catch (saveError: unknown) {
       setError(getApiErrorMessage(saveError));
     } finally {
@@ -282,12 +287,12 @@ export default function RepaymentPage() {
   };
 
   const removeScenario = async (scenario: ScenarioRecord) => {
-    if (!window.confirm(`Delete scenario “${scenario.name}”?`)) return;
+    if (!window.confirm(`Delete plan “${scenario.name}”?`)) return;
     setError('');
     try {
       await deleteScenario(scenario._id);
       setScenarios((current) => current.filter((item) => item._id !== scenario._id));
-      setNotice('Scenario deleted.');
+      setNotice('Plan deleted.');
     } catch (deleteError: unknown) {
       setError(getApiErrorMessage(deleteError));
     }
@@ -348,7 +353,7 @@ export default function RepaymentPage() {
       {loading ? (
         <div className="cp-card p-12 text-center text-sm text-[#55606e]">
           <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-[#0f3d32] border-t-transparent mb-3" />
-          <p>Loading your loans and amortization models…</p>
+          <p>Loading your plan…</p>
         </div>
       ) : mixed ? (
         <div role="status" className="cp-card p-8 text-center">
@@ -364,7 +369,7 @@ export default function RepaymentPage() {
           title="See when you could be debt-free"
           actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your loans</Link>}
         >
-          <p>This page compares paying only the minimums with two ways of paying extra: Avalanche, which targets the highest interest rate first, and Snowball, which targets the smallest balance first.</p>
+          <p>This page tells you what to pay each month, and compares putting extra money on your highest rate first or your smallest loan first.</p>
           <p>You see the finish date, the total interest and a month-by-month schedule for each, so you can tell which one saves the most.</p>
           <p className="text-sm text-[#55606e]">To start, add at least one loan.</p>
         </EmptyState>
@@ -506,8 +511,8 @@ export default function RepaymentPage() {
                   money={(value) => money(value)}
                   series={[
                     { label: 'Minimum payments', color: '#9aa3af', summary: results.baseline, dashed: true },
-                    { label: 'Avalanche', color: '#0f3d32', summary: results.avalanche },
-                    { label: 'Snowball', color: '#3b82f6', summary: results.snowball },
+                    { label: STRATEGY_NAMES.avalanche, color: '#0f3d32', summary: results.avalanche },
+                    { label: STRATEGY_NAMES.snowball, color: '#3b82f6', summary: results.snowball },
                   ]}
                 />
               </section>
@@ -518,7 +523,7 @@ export default function RepaymentPage() {
                   <h3 className="font-display text-sm font-bold text-[#0b0f1a]">
                     Side by side
                   </h3>
-                  <span className="text-xs text-[#55606e]">3 scenarios</span>
+                  <span className="text-xs text-[#55606e]">3 ways</span>
                 </div>
 
                 <p className="px-3 py-2 text-xs text-[#55606e] sm:hidden">Swipe sideways to see every column.</p>
@@ -529,10 +534,10 @@ export default function RepaymentPage() {
                         <th className="py-3 px-4 sm:px-5">Measure</th>
                         <th className="py-3 px-4 sm:px-5">1. Minimums only</th>
                         <th className="py-3 px-4 sm:px-5 text-[#0f3d32] bg-[#eef8dc]/40">
-                          2. Avalanche
+                          2. Highest rate first
                         </th>
                         <th className="py-3 px-4 sm:px-5 text-[#2563a8] bg-[#eaf1fa]/40">
-                          3. Snowball
+                          3. Smallest loan first
                         </th>
                       </tr>
                     </thead>
@@ -630,7 +635,7 @@ export default function RepaymentPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h3 className="font-display text-base font-bold text-[#0b0f1a]">
-                      Save this scenario
+                      Save this plan
                     </h3>
                     <p className="text-xs text-[#55606e] mt-0.5">
                       Preserve this snapshot of {loans.length} loans with {money(extraPayment)}/mo extra budget.
@@ -639,11 +644,11 @@ export default function RepaymentPage() {
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <input
-                      aria-label="Scenario name"
+                      aria-label="Plan name"
                       className="cp-input max-w-xs text-sm"
                       required
                       maxLength={100}
-                      placeholder="e.g. 2026 Aggressive Payoff"
+                      placeholder="e.g. Plan for after college"
                       value={scenarioName}
                       onChange={(event) => setScenarioName(event.target.value)}
                     />
@@ -654,8 +659,8 @@ export default function RepaymentPage() {
                       value={activeStrategy}
                       onChange={(e) => setActiveStrategy(e.target.value as Strategy)}
                     >
-                      <option value="avalanche">Avalanche</option>
-                      <option value="snowball">Snowball</option>
+                      <option value="avalanche">Highest rate first</option>
+                      <option value="snowball">Smallest loan first</option>
                       <option value="baseline">Minimums only</option>
                     </select>
 
@@ -665,7 +670,7 @@ export default function RepaymentPage() {
                       onClick={save}
                       className="cp-btn-primary text-xs"
                     >
-                      {saving ? 'Saving…' : 'Save scenario'}
+                      {saving ? 'Saving…' : 'Save plan'}
                     </button>
                   </div>
                 </div>
@@ -680,13 +685,13 @@ export default function RepaymentPage() {
                   >
                     <div>
                       <h3 className="font-display text-base font-bold text-[#0b0f1a] capitalize flex items-center gap-2">
-                        <span>{activeStrategy} schedule</span>
+                        <span className="normal-case">{STRATEGY_NAMES[activeStrategy]}: month by month</span>
                         <span className="rounded-full bg-[#ffffff] border border-[#e5e8ee] px-2 py-0.5 text-xs font-semibold text-[#55606e]">
                           {scheduleData.length} months
                         </span>
                       </h3>
                       <p className="text-xs text-[#55606e] mt-0.5">
-                        Month-by-month principal reduction and interest charges.
+                        What each payment covers.
                       </p>
                     </div>
 
@@ -774,12 +779,12 @@ export default function RepaymentPage() {
           {/* Saved Scenarios Archive */}
           <section className="pt-4 border-t border-[#e5e8ee]">
             <h2 className="font-display text-lg font-bold text-[#0b0f1a] mb-3">
-              Saved scenarios ({scenarios.length})
+              Saved plans ({scenarios.length})
             </h2>
 
             {scenarios.length === 0 ? (
               <p className="text-sm text-[#55606e]">
-                Nothing saved yet. Choose an extra amount above, name the plan and press Save scenario to keep it, so you can compare it with other plans later.
+                Nothing saved yet. Choose an extra amount above, name the plan and press Save plan to keep it, so you can compare it with other plans later.
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -793,8 +798,8 @@ export default function RepaymentPage() {
                         <strong className="font-display font-bold text-sm text-[#0b0f1a]">
                           {scenario.name}
                         </strong>
-                        <span className="rounded-full bg-[#eef8dc] px-2 py-0.5 text-xs font-medium text-[#0f3d32] capitalize">
-                          {scenario.strategy}
+                        <span className="rounded-full bg-[#eef8dc] px-2 py-0.5 text-xs font-medium text-[#0f3d32] ">
+                          {STRATEGY_NAMES[scenario.strategy] ?? scenario.strategy}
                         </span>
                       </div>
                       <p className="text-xs text-[#55606e] mt-1">
@@ -817,7 +822,7 @@ export default function RepaymentPage() {
                         }}
                         className=" font-semibold text-[#0f3d32] hover:underline"
                       >
-                        Load scenario
+                        Open this plan
                       </button>
 
                       <button

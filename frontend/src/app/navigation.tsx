@@ -8,7 +8,7 @@ import { fetchCurrentUser, getApiErrorMessage, logout, type SessionUser } from '
 import { Logo } from '@/components/logo';
 
 // Routes behind the route guard get the sidebar shell; everything else gets the public header.
-const APP_ROUTES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/settings', '/admin'];
+const APP_ROUTES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/planner', '/settings', '/admin'];
 
 type AppLink = { href: string; label: string; icon: typeof LayoutGrid };
 // The four things a borrower comes back for; everything else sits under "More tools".

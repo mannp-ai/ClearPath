@@ -14,23 +14,16 @@ import {
   type ScenarioRecord,
 } from '@/lib/api';
 import { BalanceChart } from '@/components/balance-chart';
-import { fromFirstPayment, monthsLater, useFirstPayment } from '@/lib/first-payment';
+import { EXTRA_KEY, extraFrom, fromFirstPayment, monthsLater, useFirstPayment, useStored } from '@/lib/first-payment';
 import { EmptyState } from '@/components/empty-state';
 import { GettingStarted } from '@/components/getting-started';
 import { NextPayment } from '@/components/next-payment';
+import { STRATEGY_NAMES } from '@/lib/strategy';
 import { DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { useOnboarding } from '@/lib/onboarding';
 import { usePreferences } from '@/lib/preferences';
 
-const EXTRA = 100; // illustrative extra monthly payment shown in "Your path"
-
 const month = (date?: string) => date || 'Not reached';
-
-const NEEDS = [
-  ['Current balance', 'On your latest statement or in your servicer account.'],
-  ['Interest rate', 'Also called APR. Your servicer or lender lists it for each loan, and federal loans also appear on studentaid.gov.'],
-  ['Minimum monthly payment', 'The least you must pay each month. If you are not paying yet or cannot find it, leave it blank and ClearPath estimates it.'],
-];
 
 // A suggestion, never a gate.
 function LearnNudge() {
@@ -45,48 +38,19 @@ function LearnNudge() {
   );
 }
 
-// What someone sees before they have entered a loan: what ClearPath is for, what to do first, and what they need.
+// What someone sees before they have entered a loan: one thing to do.
 function FirstRun() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">
-      <div className="cp-masthead mb-8">
+    <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-8">
+      <div className="cp-masthead">
         <h1>Welcome to ClearPath</h1>
         <p className="mt-1 text-sm">Let&rsquo;s work out when you could be debt-free.</p>
       </div>
-      {/* On phones the two columns flatten into one list so the checklist follows the first action. */}
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
-        <div className="contents lg:block lg:space-y-6">
-          <EmptyState
-            className="order-1 lg:order-none"
-            id="first-loan-title"
-            title="Start with one loan"
-            actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your first loan</Link>}
-          >
-            <p>ClearPath turns your loan details into a plan: when you could be debt-free, how much interest you would pay, and what paying a little extra changes.</p>
-            <p className="text-sm text-[#55606e]">No bank linking, no credit check and no Social Security number. You type in the numbers yourself.</p>
-          </EmptyState>
-
-          <section className="cp-card order-3 p-6 sm:p-8 lg:order-none" aria-labelledby="need-title">
-            <h2 id="need-title" className="text-lg font-semibold">What you need for each loan</h2>
-            <dl className="mt-3 divide-y divide-[#eef0ec]">
-              {NEEDS.map(([term, detail]) => (
-                <div key={term} className="py-3 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-6">
-                  <dt className="font-medium">{term}</dt>
-                  <dd className="mt-1 text-sm text-[#55606e] sm:mt-0">{detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-        </div>
-
-        <div className="contents lg:block lg:space-y-6">
-          <div className="order-2 lg:order-none">
-            <GettingStarted loansCount={0} scenariosCount={0} />
-          </div>
-        </div>
-      </div>
-      <div className="mt-6"><LearnNudge /></div>
+      <EmptyState id="first-loan-title" title="Start with one loan" actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your first loan</Link>}>
+        <p>You need its balance and interest rate, from your statement or studentaid.gov. ClearPath then tells you what to pay and when it ends.</p>
+        <p className="text-sm text-[#55606e]">No bank linking, no credit check and no Social Security number.</p>
+      </EmptyState>
+      <LearnNudge />
     </main>
   );
 }
@@ -98,6 +62,8 @@ export default function OverviewPage() {
   const [loans, setLoans] = useState<LoanRecord[] | null>(null);
   const [rawPlan, setPlan] = useState<RepaymentComparison | null>(null);
   const [firstPayment] = useFirstPayment(userId);
+  const [storedExtra] = useStored(EXTRA_KEY, userId);
+  const extra = extraFrom(storedExtra);
   const plan = useMemo(() => rawPlan && fromFirstPayment(rawPlan, firstPayment), [rawPlan, firstPayment]);
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
   const [error, setError] = useState('');
@@ -110,7 +76,7 @@ export default function OverviewPage() {
         if (!active) return;
         setLoans(current);
         if (current.length === 0 || portfolioCurrency(current) === 'MIXED') return;
-        const [comparison, saved] = await Promise.all([calculateRepayment(current, EXTRA), fetchScenarios()]);
+        const [comparison, saved] = await Promise.all([calculateRepayment(current, extra), fetchScenarios()]);
         if (!active) return;
         setPlan(comparison);
         setScenarios(saved);
@@ -126,7 +92,7 @@ export default function OverviewPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, extra]);
 
   // The overview counts as reviewed once it has actually shown the person's own figures.
   useEffect(() => {
@@ -175,16 +141,16 @@ export default function OverviewPage() {
   const stats = [
     { label: 'Total balance', value: money(plan.total_debt), note: `${loans.length} ${loans.length === 1 ? 'loan' : 'loans'}` },
     { label: 'Minimum payment', value: money(plan.total_minimum_payment), note: 'Each month' },
-    { label: 'Average rate', value: `${Number(plan.weighted_average_interest_rate).toFixed(2)}%`, note: 'Weighted by balance' },
+    { label: 'Average rate', value: `${Number(plan.weighted_average_interest_rate).toFixed(2)}%`, note: 'Bigger loans count more' },
     { label: 'At minimums only', value: month(baseline.estimated_debt_free_date), note: 'Debt-free date' },
   ];
 
   return shell(
     <div className="space-y-4">
-      <NextPayment loans={loans} plan={plan} extra={EXTRA} money={money}>
+      <NextPayment loans={loans} plan={plan} extra={extra} money={money}>
         <Link href="/repayment" className="cp-btn-lime">Change the extra amount</Link>
       </NextPayment>
-      <p className="text-sm text-[#55606e]">This uses an example of {money(EXTRA)} extra a month.</p>
+      <p className="text-sm text-[#55606e]">{storedExtra === '' ? `${money(extra)} extra a month is only an example. Choose your own amount on My plan.` : 'This uses the extra amount you chose on My plan.'}</p>
       <dl className="cp-stats grid grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="cp-card p-4 sm:p-5">
@@ -210,7 +176,7 @@ export default function OverviewPage() {
             money={money}
             series={[
               { label: 'Minimum payments', color: '#9aa3af', summary: baseline, dashed: true },
-              { label: `With ${money(EXTRA)} extra`, color: '#0f3d32', summary: avalanche },
+              { label: `With ${money(extra)} extra`, color: '#0f3d32', summary: avalanche },
             ]}
           />
         </section>
@@ -243,7 +209,7 @@ export default function OverviewPage() {
               {scenarios.slice(0, 4).map((scenario) => (
                 <li key={scenario._id} className="py-3 text-sm">
                   <span className="block truncate font-medium">{scenario.name}</span>
-                  <span className="text-xs text-[#55606e]"><span className="capitalize">{scenario.strategy}</span> with {money(scenario.extraPayment)} extra</span>
+                  <span className="text-xs text-[#55606e]"><span>{STRATEGY_NAMES[scenario.strategy] ?? scenario.strategy}</span> with {money(scenario.extraPayment)} extra</span>
                 </li>
               ))}
             </ul>
