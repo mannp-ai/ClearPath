@@ -8,6 +8,7 @@ import { asyncHandler } from '../middleware/asyncHandler';
 import { AuditLog } from '../models/AuditLog';
 import { Application, CONTENT_TYPES, Content, Enquiry, Media, type ContentType } from '../models/Cms';
 import type { Role } from '../models/User';
+import { STARTER_LESSONS } from '../services/learn/starter';
 import { ID_PARAM_ERROR, httpsUrl, mongoId } from './shared';
 
 const router = Router();
@@ -58,7 +59,7 @@ async function removeFile(media: { _id: unknown; fileId: mongoose.Types.ObjectId
 }
 
 // ---------- public: published content only
-const PUBLIC_FIELDS = 'type slug title summary body category image url location employmentType authorName order publishedAt updatedAt seoTitle seoDescription';
+const PUBLIC_FIELDS = 'type slug title summary body category image url location employmentType authorName order stage minutes takeaways related tool sources reviewedAt publishedAt updatedAt seoTitle seoDescription';
 const typeSchema = z.enum(CONTENT_TYPES);
 
 router.get('/cms/public/content', asyncHandler(async (req, res) => {
@@ -121,6 +122,10 @@ const contentSchema = z.object({
   consent: z.boolean().default(false), verified: z.boolean().default(false),
   order: z.number().int().min(0).max(9999).default(0),
   status: z.enum(['draft', 'published']).default('draft'),
+  stage: z.number().int().min(0).max(5).default(0),
+  minutes: z.number().int().min(0).max(120).default(0),
+  takeaways: text(2000), related: text(500), tool: text(30), sources: text(3000),
+  reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default(''),
   seoTitle: text(70), seoDescription: text(170),
 }).strict();
 
@@ -129,6 +134,8 @@ const publishBlocker = (c: z.infer<typeof contentSchema>) => {
   if (c.status !== 'published') return null;
   if (c.type === 'testimonial' && !(c.consent && c.authorName)) return 'A testimonial needs the person’s name and their permission before it can be published.';
   if (c.type === 'partner' && !c.verified) return 'Confirm the partnership is verified before publishing it.';
+  // Learning content is policy-sensitive: a person has to check it against its sources first.
+  if (c.type === 'lesson' && !(c.verified && c.reviewedAt && /https:\/\//.test(c.sources))) return 'Before publishing a lesson, add its sources and a review date, and confirm the facts were checked.';
   return null;
 };
 
@@ -177,6 +184,15 @@ router.delete('/cms/admin/content/:id', ...admin(STAFF), asyncHandler(async (req
   await item.deleteOne();
   await audit(req, 'delete', `${item.type}/${item.slug}`);
   return res.status(204).end();
+}));
+
+// Starter lessons arrive as unreviewed drafts; existing lessons are never overwritten.
+router.post('/cms/admin/learn/starter', ...admin(CONTENT), asyncHandler(async (req, res) => {
+  const have = new Set((await Content.find({ type: 'lesson' }).select('slug')).map((c) => c.slug));
+  const fresh = STARTER_LESSONS.filter((l) => !have.has(l.slug));
+  await Content.insertMany(fresh.map((l) => ({ ...l, type: 'lesson', status: 'draft', updatedBy: req.user!.id })));
+  await audit(req, 'starter-lessons', `${fresh.length} drafts`);
+  return res.status(201).json({ added: fresh.length });
 }));
 
 router.get('/cms/admin/media', ...admin(CONTENT), asyncHandler(async (_req, res) => {

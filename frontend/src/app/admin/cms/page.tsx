@@ -5,20 +5,22 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { mediaUrl, type Content, type ContentType } from '@/lib/cms';
 import { RichText } from '@/components/site';
+import { STAGES, TOOL_NAMES, TOPICS } from '@/lib/learn';
 
 const V = '/api/v1/cms';
 type Summary = { role: string; can: { types: ContentType[]; media: boolean; enquiries: boolean; applications: boolean; activity: boolean }; content: { type: ContentType; status: string; count: number }[]; newEnquiries: number | null; newApplications: number | null };
 type MediaItem = { _id: string; key: string; filename: string; mime: string; size: number };
 type Row = { _id: string; name?: string; email?: string; subject?: string; message?: string; jobTitle?: string; status?: string; action?: string; target?: string; actorId?: { email?: string }; createdAt: string };
 
-const LABELS: Record<ContentType, string> = { page: 'Pages', post: 'Articles', job: 'Jobs', partner: 'Partners', testimonial: 'Testimonials', faq: 'FAQs' };
+const LABELS: Record<ContentType, string> = { page: 'Pages', post: 'Articles', job: 'Jobs', partner: 'Partners', testimonial: 'Testimonials', faq: 'FAQs', lesson: 'Lessons' };
 // Which optional fields each kind of content uses.
 const FIELDS: Record<ContentType, string[]> = {
   page: ['summary', 'body', 'image', 'seo'], post: ['summary', 'body', 'category', 'image', 'seo'], job: ['summary', 'body', 'location', 'employmentType', 'seo'],
   partner: ['summary', 'url', 'image', 'order', 'verified'], testimonial: ['body', 'authorName', 'order', 'consent'], faq: ['body', 'category', 'order'],
+  lesson: ['summary', 'body', 'category', 'image', 'order', 'lesson', 'verified', 'seo'],
 };
 const PAGE_SLUGS = 'Page addresses the website uses: home, about, product, privacy, terms.';
-const EMPTY = { title: '', slug: '', summary: '', body: '', category: '', image: '', url: '', location: '', employmentType: '', authorName: '', consent: false, verified: false, order: 0, seoTitle: '', seoDescription: '' };
+const EMPTY = { title: '', slug: '', summary: '', body: '', category: '', image: '', url: '', location: '', employmentType: '', authorName: '', consent: false, verified: false, order: 0, seoTitle: '', seoDescription: '', stage: 0, minutes: 0, takeaways: '', related: '', tool: '', sources: '', reviewedAt: '' };
 type Draft = typeof EMPTY & { _id?: string; status: 'draft' | 'published' };
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
@@ -130,12 +132,13 @@ export default function CmsAdminPage() {
       {type && !draft && (
         <section className="space-y-4" aria-label={LABELS[type]}>
           <button type="button" className="cp-btn-primary" onClick={() => { setDraft({ ...EMPTY, status: 'draft' }); setPreview(false); setMessage(''); }}>New</button>
+          {type === 'lesson' && <button type="button" className="cp-btn-secondary ml-2" disabled={busy} onClick={() => run(() => api.post(`${V}/admin/learn/starter`), 'Starter lessons added as drafts. Check each one before publishing.')}>Load starter lessons</button>}
           {type === 'page' && <p className="text-sm text-[#55606e]">{PAGE_SLUGS}</p>}
           {items.length === 0 ? <p className="cp-card p-6 text-sm">Nothing here yet.</p> : (
             <ul className="cp-card divide-y divide-[#eef0ec]">
               {items.map((item) => (
                 <li key={item._id} className="flex flex-wrap items-center gap-3 p-4">
-                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.title}</p><p className="text-xs text-[#55606e]">{item.status === 'published' ? 'Published' : 'Draft'} · {item.slug} · updated {day(item.updatedAt)}</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.title}</p><p className="text-xs text-[#55606e]">{item.status === 'published' ? 'Published' : 'Draft'}{type === 'lesson' && !item.verified && ' · needs fact check'} · {item.slug} · updated {day(item.updatedAt)}</p></div>
                   <button type="button" className="cp-btn-secondary" onClick={() => { setDraft({ ...EMPTY, ...item }); setPreview(false); setMessage(''); }} aria-label={`Edit ${item.title}`}>Edit</button>
                   <button type="button" className="cp-btn-secondary" disabled={busy} aria-label={`Delete ${item.title}`} onClick={() => window.confirm(`Delete “${item.title}”? This cannot be undone.`) && run(() => api.delete(`${V}/admin/content/${item._id}`), 'Deleted.')}>Delete</button>
                 </li>
@@ -152,7 +155,16 @@ export default function CmsAdminPage() {
           {has('authorName') && field('authorName', 'Person’s name', { max: 100 })}
           {has('summary') && field('summary', 'Short summary', { max: 500 })}
           {has('body') && field('body', type === 'faq' ? 'Answer' : type === 'testimonial' ? 'Their words' : 'Text', { area: true, hint: 'Leave a blank line between paragraphs. “## ” starts a heading and “- ” a list item.' })}
-          {has('category') && field('category', 'Category', { max: 60 })}
+          {has('category') && field('category', 'Category', { max: 60, hint: type === 'lesson' ? `Use one of: ${TOPICS.join(', ')}. A new name creates a new category.` : undefined })}
+          {has('lesson') && (<>
+            <label className="block text-sm font-medium">Roadmap stage<select className="cp-input mt-1 w-full" value={draft.stage} onChange={(e) => setDraft({ ...draft, stage: Number(e.target.value) })}><option value={0}>Not on the roadmap</option>{STAGES.map((s, i) => <option key={s.title} value={i + 1}>{i + 1}. {s.title}</option>)}</select></label>
+            <label className="block text-sm font-medium">Reading minutes (0 works it out)<input type="number" min={0} max={120} className="cp-input mt-1 w-32" value={draft.minutes} onChange={(e) => setDraft({ ...draft, minutes: Number(e.target.value) })} /></label>
+            {field('takeaways', 'Key takeaways', { area: true, hint: 'One per line.' })}
+            <label className="block text-sm font-medium">Interactive tool<select className="cp-input mt-1 w-full" value={draft.tool} onChange={(e) => setDraft({ ...draft, tool: e.target.value })}><option value="">None</option>{Object.entries(TOOL_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+            {field('related', 'Related lessons', { hint: 'Web addresses, separated by commas.', max: 500 })}
+            {field('sources', 'Sources', { area: true, hint: 'One per line: Name | https://address' })}
+            <label className="block text-sm font-medium">Facts last checked on<input type="date" className="cp-input mt-1 w-48" value={draft.reviewedAt} onChange={(e) => setDraft({ ...draft, reviewedAt: e.target.value })} /></label>
+          </>)}
           {has('location') && field('location', 'Location', { max: 100 })}
           {has('employmentType') && field('employmentType', 'Employment type', { max: 60 })}
           {has('url') && field('url', 'Website (https://)', { max: 500 })}
@@ -167,7 +179,7 @@ export default function CmsAdminPage() {
             </label>
           )}
           {has('consent') && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-6 w-6" checked={draft.consent} onChange={(e) => setDraft({ ...draft, consent: e.target.checked })} />This person gave permission to publish their words and name.</label>}
-          {has('verified') && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-6 w-6" checked={draft.verified} onChange={(e) => setDraft({ ...draft, verified: e.target.checked })} />I have confirmed this partnership is real and approved.</label>}
+          {has('verified') && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-6 w-6" checked={draft.verified} onChange={(e) => setDraft({ ...draft, verified: e.target.checked })} />{type === 'lesson' ? 'I checked every fact, number and date against the sources.' : 'I have confirmed this partnership is real and approved.'}</label>}
           {has('seo') && (<fieldset className="space-y-4"><legend className="font-head font-semibold">Search and sharing</legend>{field('seoTitle', 'Page title for search engines', { max: 70 })}{field('seoDescription', 'Description', { max: 170 })}</fieldset>)}
           {preview && (<section aria-label="Preview" className="rounded-xl border border-dashed border-[#d5ded9] p-5"><p className="mb-3 text-xs font-semibold uppercase text-[#55606e]">Preview, not public</p><h2 className="font-head mb-4 text-3xl font-semibold">{draft.title}</h2>{draft.summary && <p className="mb-4 text-lg text-[#4a5361]">{draft.summary}</p>}{draft.image && <img src={mediaUrl(draft.image)} alt="" className="mb-4 w-full rounded-xl" />}<RichText source={draft.body} /></section>)}
           <div className="flex flex-wrap gap-2">

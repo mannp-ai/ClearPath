@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 
-export const CONTENT_TYPES = ['page', 'post', 'job', 'partner', 'testimonial', 'faq'] as const;
+export const CONTENT_TYPES = ['page', 'post', 'job', 'partner', 'testimonial', 'faq', 'lesson'] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
 // One collection for everything an administrator writes; `type` says which fields matter.
@@ -19,6 +19,14 @@ const ContentSchema = new Schema({
   consent: { type: Boolean, default: false }, // testimonial: the person agreed to publication
   verified: { type: Boolean, default: false }, // partner: the relationship has been confirmed
   order: { type: Number, default: 0 },
+  // Learn lessons
+  stage: { type: Number, default: 0 }, // roadmap stage 1-5; 0 = not on the roadmap
+  minutes: { type: Number, default: 0 },
+  takeaways: { type: String, default: '' },
+  related: { type: String, default: '' }, // lesson slugs, comma separated
+  tool: { type: String, default: '' }, // interactive tool shown with the lesson
+  sources: { type: String, default: '' }, // one "Label | https://…" per line
+  reviewedAt: { type: String, default: '' }, // YYYY-MM-DD a person last checked the facts
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
   publishedAt: Date,
   seoTitle: { type: String, default: '' },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, Landmark, BookmarkCheck } from 'lucide-react';
+import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, Landmark, BookmarkCheck, GraduationCap } from 'lucide-react';
 import { fetchCurrentUser, getApiErrorMessage, logout, type SessionUser } from '@/lib/api';
 import { Logo } from '@/components/logo';
 
@@ -17,6 +17,7 @@ const APP_LINKS: Array<{ href: string; label: string; icon: typeof LayoutGrid }>
   { href: '/refinancing', label: 'Refinance', icon: RefreshCw },
   { href: '/federal', label: 'Federal plans', icon: Landmark },
   { href: '/plans', label: 'Saved plans', icon: BookmarkCheck },
+  { href: '/learn', label: 'Learn', icon: GraduationCap },
 ];
 
 // Account-level pages sit apart from the everyday tasks, next to who is signed in.
@@ -27,6 +28,7 @@ const PUBLIC_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
   { href: '/product', label: 'Product' },
+  { href: '/learn', label: 'Learn' },
   { href: '/insights', label: 'Insights' },
   { href: '/careers', label: 'Careers' },
   { href: '/contact', label: 'Contact' },

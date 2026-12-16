@@ -1,12 +1,13 @@
 import { connection } from 'next/server';
 
 // Shared CMS types and the server-side reader for published content.
-export type ContentType = 'page' | 'post' | 'job' | 'partner' | 'testimonial' | 'faq';
+export type ContentType = 'page' | 'post' | 'job' | 'partner' | 'testimonial' | 'faq' | 'lesson';
 
 export type Content = {
   _id: string; type: ContentType; slug: string; title: string; summary: string; body: string; category: string; image: string; url: string;
   location: string; employmentType: string; authorName: string; consent: boolean; verified: boolean; order: number;
   status: 'draft' | 'published'; publishedAt?: string; updatedAt: string; seoTitle: string; seoDescription: string;
+  stage: number; minutes: number; takeaways: string; related: string; tool: string; sources: string; reviewedAt: string;
 };
 
 export const mediaUrl = (key: string) => `/api/v1/cms/public/media/${key}`;
