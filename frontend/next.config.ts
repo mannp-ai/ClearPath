@@ -3,7 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    return [{ source: '/pricing', destination: '/product', permanent: false }];
+    return [{ source: '/pricing', destination: '/product', permanent: false },
+      // Insights now lives in Learn; article addresses (/insights/<slug>) are unchanged.
+      { source: '/insights', destination: '/learn#updates', permanent: false }];
   },
   async headers() {
     return [{

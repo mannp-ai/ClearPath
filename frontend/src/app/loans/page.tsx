@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { CARRY_KEY } from '@/lib/calculator';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -53,7 +54,20 @@ export default function LoansPage() {
     let active = true;
     fetchLoans()
       .then((result) => {
-        if (active) setLoans(result);
+        if (!active) return;
+        setLoans(result);
+        // Figures carried over from the public calculator fill the form once. The person still saves them.
+        try {
+          const carried = JSON.parse(localStorage.getItem(CARRY_KEY) ?? 'null');
+          if (carried) {
+            setBalance(String(carried.balance));
+            setRate(String(carried.rate));
+            setMinPay(String(carried.payment));
+            setLoanCurrency('USD'); // the calculator works in dollars
+            setSuccessNotice('Your calculator figures are in the Add a loan form. Give the loan a name and save it.');
+            localStorage.removeItem(CARRY_KEY);
+          }
+        } catch {}
       })
       .catch((loadError: unknown) => {
         if (!active) return;

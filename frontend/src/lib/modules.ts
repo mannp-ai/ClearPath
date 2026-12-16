@@ -46,7 +46,7 @@ export type FederalResult = { ruleVersionId: string; plans: PlanResult[]; differ
 export type SavedRow = { _id: string; name: string; ruleVersionId: string; createdAt: string; usesCurrentRules?: boolean };
 
 export type GraceLoanInput = { name: string; principal: number; rate: number; subsidized: boolean; disbursedOn: string };
-export type PlannerInput = {
+export type PlannerInput = { graceMonths?: number;
   graduationDate: string;
   loans: GraceLoanInput[];
   futureBorrowing: GraceLoanInput[];

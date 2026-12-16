@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // Protected routes that strictly require authentication
-const PROTECTED_PREFIXES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/settings', '/admin'];
+const PROTECTED_PREFIXES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/planner', '/settings', '/admin'];
 
 // Modules set aside for now. Their code and any saved data are kept; they are just not reachable from the app.
-const DEFERRED: Record<string, string> = { '/planner': '/overview', '/windfall': '/overview', '/programs': '/overview', '/actions': '/overview', '/reminders': '/plans' };
+const DEFERRED: Record<string, string> = { '/windfall': '/overview', '/programs': '/overview', '/actions': '/overview', '/reminders': '/plans' };
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

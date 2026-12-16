@@ -1,0 +1,16 @@
+import { estimate } from '../../frontend/src/lib/calculator';
+
+describe('public loan calculator', () => {
+  it('estimates a level payment', () => {
+    const r = estimate('10000', '6', '10');
+    expect(r).toMatchObject({ months: 120 });
+    expect((r as { monthly: number }).monthly).toBeCloseTo(111.03, 2);
+    expect((estimate('1200', '0', '1') as { total: number }).total).toBeCloseTo(1200, 2);
+  });
+
+  it('rejects bad input', () => {
+    for (const [a, r, y] of [['', '6', '10'], ['-5', '6', '10'], ['1000', '', '10'], ['1000', '99', '10'], ['1000', '6', '0'], ['abc', '6', '10']]) {
+      expect(estimate(a, r, y)).toHaveProperty('error');
+    }
+  });
+});

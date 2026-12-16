@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GuessCost, MythOrFact } from '@/components/engage';
 import { LessonList } from '@/components/learn-list';
 import { Progress } from '@/components/learn-progress';
 import { LOAD_FAILED, Notice, SitePage } from '@/components/site';
@@ -12,7 +13,7 @@ const TIPS = ['Know the balance, rate and due date of every loan.', 'Borrow only
 
 export default async function LearnPage({ searchParams }: { searchParams: Promise<{ q?: string; topic?: string }> }) {
   const { q = '', topic = '' } = await searchParams;
-  const all = await listContent('lesson');
+  const [all, posts] = await Promise.all([listContent('lesson'), listContent('post')]);
   const lessons = all ?? [];
   const categories = [...new Set([...TOPICS, ...lessons.map((l) => l.category)])].filter((c) => lessons.some((l) => l.category === c));
   const needle = q.trim().toLowerCase();
@@ -68,6 +69,13 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
           ))}
         </div>
       )}
+      <section id="updates" aria-labelledby="updates-title" className="mt-12 scroll-mt-20">
+        <h2 id="updates-title" className="font-head text-2xl font-semibold">Guides and updates</h2>
+        {(posts?.length ?? 0) === 0 ? <p className="mt-2 text-sm text-[#4a5361]">Timely guides and rule changes will appear here.</p> : (
+          <ul className="cp-card mt-4 divide-y divide-[#eef0ec]">{posts!.map((p) => <li key={p.slug} className="p-4"><Link href={`/insights/${p.slug}`} className="min-h-6 font-semibold underline-offset-4 hover:underline">{p.title}</Link><p className="mt-1 text-sm text-[#4a5361]">{p.summary}</p>{p.category && <p className="mt-1 text-xs text-[#55606e]">{p.category}</p>}</li>)}</ul>
+        )}
+      </section>
+      <div className="mt-12 space-y-12"><GuessCost /><MythOrFact /></div>
       <section aria-labelledby="tips" className="mt-12">
         <h2 id="tips" className="font-head text-2xl font-semibold">Practical tips</h2>
         <ul className="mt-3 list-disc space-y-1 pl-6">{TIPS.map((t) => <li key={t}>{t}</li>)}</ul>

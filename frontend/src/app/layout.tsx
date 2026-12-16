@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 };
 
 const FOOTER: [string, [string, string][]][] = [
-  ['Company', [['/about', 'About'], ['/careers', 'Careers'], ['/partners', 'Partners'], ['/testimonials', 'Testimonials']]],
+  ['Company', [['/about', 'About']]],
   ['Product', [['/product', 'What it does'], ['/#how-it-works', 'How it works']]],
-  ['Resources', [['/learn', 'Learning centre'], ['/insights', 'Insights'], ['/faqs', 'FAQs']]],
+  ['Resources', [['/learn', 'Learning centre'], ['/calculator', 'Loan calculator'], ['/faqs', 'FAQs']]],
   ['Support', [['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
 ];
 

@@ -52,7 +52,7 @@ const LESSONS = [
   lesson('how-student-loan-interest-works', 1, 'Understanding Interest & Debt', 'What is student loan interest?', 'Interest is the price of borrowing, and it adds up daily.', [
     'Interest is what a lender charges you for using their money. The yearly price is the interest rate. The amount you borrowed is the principal.',
     'Interest decides how much more than the amount borrowed you will pay back. A longer repayment usually means more interest.',
-    'Federal student loan interest builds up daily on your balance. Each payment covers the interest first and the rest reduces what you owe. Unpaid interest is sometimes added to the principal, which is called capitalization, and then interest is charged on a larger amount.',
+    'Federal student loan interest builds up daily on your balance. Each payment covers the interest first and the rest reduces what you owe. Sometimes unpaid interest is added to the principal, which is called capitalization, and then interest is charged on a larger amount. For federal Direct Loans this can happen after a deferment on an unsubsidized loan, or when you leave income-based repayment. Ending your grace period does not capitalize it.',
     'Borrow $10,000 at an example rate of 6% and repay it over 10 years: the payment is about $111 a month and you pay about $13,322 in total, so about $3,322 is interest.',
     ['Looking only at the monthly payment', 'Believing no interest builds while you are not paying', 'Assuming every loan has the same rate'],
     ['Check the rate on each loan', 'Paying a little extra reduces principal sooner and lowers total interest', 'Ask your servicer how to direct extra payments'],
@@ -115,7 +115,7 @@ const LESSONS = [
   lesson('grace-period-and-servicer', 3, 'Repayment & Loan Management', 'Your grace period and loan servicer', 'Get organised before the first bill.', [
     'A grace period is the time after you leave school, or drop below half-time, before payments are due. Your loan servicer is the company that manages your loan and takes payments.',
     'The servicer sends your bills and is who you contact for help or to change plan.',
-    'Most federal Direct Loans have a six-month grace period. Some loans, including many PLUS and private loans, work differently. Find your federal loans and servicer in your StudentAid.gov account.',
+    'Most federal Direct Loans have a six-month grace period. Some loans, including many PLUS and private loans, work differently: parent PLUS loans have no grace period, and graduate PLUS loans made before that program ended on July 1, 2026 have a six-month deferment instead. Find your federal loans and servicer in your StudentAid.gov account.',
     'You graduate in May. With a six-month grace period, your first payment is due around December. Unsubsidized interest keeps building in between.',
     ['Waiting for a bill before checking who your servicer is', 'Not updating your address and email', 'Losing track of private loans'],
     ['List every loan with balance, rate and due date', 'Check your credit report for loans you forgot', 'Ask about automatic payments'],
@@ -124,7 +124,7 @@ const LESSONS = [
   lesson('repayment-plans', 3, 'Repayment & Loan Management', 'Federal repayment options', 'Fixed payments or payments tied to income.', [
     'A repayment plan sets how much you pay each month and for how long.',
     'The plan changes both your monthly payment and the total you pay.',
-    'For loans first paid out on or after July 1, 2026, the choices are the Tiered Standard Plan, with fixed payments over 10 to 25 years depending on the balance, and the Repayment Assistance Plan (RAP), which is based on income. Borrowers with only older loans may have other plans, some of which are being phased out. If you do not choose, your servicer places you in a plan.',
+    'If any of your federal Direct Loans was first paid out on or after July 1, 2026, including a new consolidation loan, all your Direct Loans are repaid under one of two plans: the Tiered Standard Plan, with fixed payments over 10 to 25 years depending on the balance, or the Repayment Assistance Plan (RAP), which is based on income. Parent PLUS loans can use only the Tiered Standard Plan. If all your loans are older, you may have other options. The SAVE plan has ended, and PAYE and ICR end no later than July 1, 2028. If you do not choose, your servicer places you in a plan.',
     'A lower payment can help this month but keep you paying for longer and add interest. Compare both figures before choosing.',
     ['Choosing by the monthly payment alone', 'Ignoring letters about plan changes'],
     ['Check which plans your loans qualify for on StudentAid.gov', 'Review your choice when your income changes'],
@@ -142,7 +142,7 @@ const LESSONS = [
   lesson('when-you-cannot-pay', 4, 'Financial Mistakes to Avoid', 'If you cannot afford a payment', 'Act early: there are options before default.', [
     'A loan is delinquent from the day after a missed payment. Default is a longer failure to pay; for most federal Direct Loans it happens after 270 days.',
     'Delinquency can damage your credit. Default can lead to the whole balance falling due, collection from wages or tax refunds, and loss of further federal aid.',
-    'Contact your servicer before the due date. Ask about an income-based plan, deferment or forbearance. Interest may still build while payments are paused. Private loans follow the lender’s own rules and can default much sooner.',
+    'Contact your servicer before the due date. Ask about an income-based plan, deferment or forbearance. Interest may still build while payments are paused. Unemployment and economic hardship deferments are not available for loans made on or after July 1, 2027. A servicer reports a federal loan to the credit bureaus once it is 90 days late. Private loans follow the lender’s own rules and can default much sooner.',
     'Your hours are cut in March. Calling before the April due date gives you time to change plan before anything is missed.',
     ['Ignoring letters and calls', 'Paying a company to do what your servicer does for free', 'Pausing payments without asking about the interest'],
     ['Call your servicer first', 'Write down who you spoke to and what was agreed'],
@@ -151,7 +151,7 @@ const LESSONS = [
   lesson('refinancing-and-consolidation', 4, 'Refinancing & Consolidation', 'Refinancing and consolidation', 'They sound alike and are very different.', [
     'A federal Direct Consolidation Loan combines federal loans into one federal loan. Refinancing replaces loans with a new private loan.',
     'Refinancing federal loans permanently gives up federal protections. Consolidation keeps them federal but can change benefits.',
-    'Consolidation sets a rate from a weighted average of your old rates, so it does not lower them. Refinancing offers a new rate based on your credit and income.',
+    'Consolidation sets a fixed rate from the weighted average of your old rates, rounded up to the next one-eighth of a percent, so it does not lower them. Unpaid interest becomes part of the new balance. A consolidation loan taken out on or after July 1, 2026 can only use the Tiered Standard Plan or RAP. Refinancing offers a new rate based on your credit and income.',
     'Refinancing might cut a rate from 8% to 6%, but if you later lose your job you can no longer use federal income-based plans.',
     ['Refinancing federal loans without reading what is lost', 'Choosing a much longer term for a smaller payment', 'Consolidating during the grace period without checking the effect'],
     ['Compare total cost as well as the payment', 'Refinancing only private loans is an option'],
