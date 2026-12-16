@@ -35,6 +35,13 @@ import { STRATEGY_NAMES } from '@/lib/strategy';
 
 type Strategy = keyof Pick<RepaymentComparison, 'baseline' | 'avalanche' | 'snowball'>;
 
+// The per-loan breakdown inside each month is not shown or reported anywhere, and with it a saved plan with several
+// loans is larger than the server accepts.
+function withoutLoanDetail(comparison: RepaymentComparison): RepaymentComparison {
+  const trim = (s: RepaymentComparison[Strategy]) => ({ ...s, schedule: s.schedule.map((m) => ({ ...m, loans_detail: [] })) });
+  return { ...comparison, baseline: trim(comparison.baseline), avalanche: trim(comparison.avalanche), snowball: trim(comparison.snowball) };
+}
+
 function useMoney(cur: string) {
   const { locale } = usePreferences();
   return {
@@ -274,7 +281,7 @@ export default function RepaymentPage() {
         strategy: activeStrategy,
         extraPayment: Number(extraPayment),
         loanSnapshot,
-        results: rawResults,
+        results: withoutLoanDetail(rawResults),
       });
       setScenarios((current) => [scenario, ...current]);
       setScenarioName('');
