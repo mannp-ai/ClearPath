@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 const KEY = 'clearpath-learned';
 const subscribe = (notify: () => void) => { window.addEventListener('storage', notify); window.addEventListener(KEY, notify); return () => { window.removeEventListener('storage', notify); window.removeEventListener(KEY, notify); }; };
 const read = () => { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } };
-function useLearned() {
+export function useLearned() {
   return new Set(useSyncExternalStore(subscribe, read, () => '').split(',').filter(Boolean));
 }
 
@@ -34,7 +34,7 @@ export function Progress({ slugs, label }: { slugs: string[]; label: string }) {
   const count = slugs.filter((s) => done.has(s)).length;
   return (
     <label className="block text-sm text-[#2b3140]">{label}: {count} of {slugs.length} lessons completed
-      <progress className="mt-1 block h-2 w-full accent-[#0f3d32]" max={slugs.length || 1} value={count} />
+      <progress className="cp-progress mt-1" max={slugs.length || 1} value={count} />
     </label>
   );
 }
