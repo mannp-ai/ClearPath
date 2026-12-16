@@ -63,8 +63,6 @@ export type AdminUser = {
   email: string;
   role: 'USER' | 'ADMIN' | 'SUPER_ADMIN';
   status: 'active' | 'deactivated';
-  plan?: 'free' | 'pro';
-  proUntil?: string | null;
 };
 
 export type Preferences = { country?: string; currency?: string };
@@ -229,12 +227,6 @@ export async function updateUserStatus(id: string, status: AdminUser['status']):
 
 export async function updateUserRole(id: string, role: AdminUser['role']): Promise<AdminUser> {
   const { data } = await api.patch<{ user: AdminUser }>(`/api/v1/admin/users/${id}/role`, { role });
-  return data.user;
-}
-
-// Pro is switched on by an administrator (there is no payment provider). proUntil is an optional YYYY-MM-DD end date.
-export async function updateUserPlan(id: string, plan: 'free' | 'pro', proUntil?: string): Promise<Pick<AdminUser, '_id' | 'email' | 'plan' | 'proUntil'>> {
-  const { data } = await api.put<{ user: Pick<AdminUser, '_id' | 'email' | 'plan' | 'proUntil'> }>(`/api/v1/admin/users/${id}/plan`, { plan, ...(proUntil ? { proUntil } : {}) });
   return data.user;
 }
 

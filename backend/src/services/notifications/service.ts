@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { sendReminderEmail } from '../mailer';
+import { access } from '../../middleware/entitlements';
 import { BorrowerProfile } from '../../models/Programs';
 import { FederalAnalysis, GraduationPlan } from '../../models/Planning';
 import { INotification, IReminder, Notification, Reminder, RuleChange } from '../../models/Notifications';
@@ -98,9 +99,9 @@ export function secretsMatch(provided: string | undefined, expected: string | un
 export async function notifyRuleChange(changeId: string): Promise<number> {
   const change = await RuleChange.findById(changeId);
   if (!change) return 0;
-  // Alerts are a Pro feature: every active Pro user hears about a published change, and is told which of their saved results used earlier rules.
+  // Every active person with access hears about a published change, and is told which of their saved results used earlier rules.
   const now = new Date();
-  const pros = await User.find({ plan: 'pro', status: 'active', $or: [{ proUntil: { $exists: false } }, { proUntil: null }, { proUntil: { $gt: now } }] }).select('_id').limit(10000);
+  const pros = await User.find({ status: 'active', ...(access.everyone ? {} : { plan: 'pro', $or: [{ proUntil: { $exists: false } }, { proUntil: null }, { proUntil: { $gt: now } }] }) }).select('_id').limit(10000);
   const older = new Map<string, string[]>();
   for (const Model of [FederalAnalysis, GraduationPlan]) {
     const rows = await Model.find({ ruleVersionId: { $ne: change.ruleVersionId } }).select('userId name').limit(5000);

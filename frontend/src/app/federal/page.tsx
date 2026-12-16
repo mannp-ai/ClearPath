@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { fetchLoans, getApiErrorMessage, type LoanRecord } from '@/lib/api';
 import { federal, type Borrower, type Era, type FederalResult, type Filing } from '@/lib/modules';
-import { useBilling } from '@/lib/billing';
-import { PlanCheckFailed, ProLock } from '@/components/pro';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorBox, Field, Loading, Notice, PageHeader, PlanCards, RuleFootnote, SaveBar } from '@/components/module-ui';
 
@@ -37,7 +35,6 @@ export default function FederalPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [result, setResult] = useState<FederalResult | null>(null);
-  const { pro, error: billingError, retry: retryBilling } = useBilling();
 
   useEffect(() => {
     let active = true;
@@ -151,7 +148,7 @@ export default function FederalPage() {
               <>
                 <PlanCards plans={result.plans} differences={result.differences} />
                 <RuleFootnote rules={result.rules} />
-                {pro ? <SaveBar onSave={save} saving={saving} label="Save this comparison as" /> : billingError ? <PlanCheckFailed retry={retryBilling} /> : <ProLock id="federal-lock" title="Keep this comparison"><p>Saving it, getting a PDF report and being told when the rules change are part of ClearPath Pro.</p></ProLock>}
+                <SaveBar onSave={save} saving={saving} label="Save this comparison as" />
               </>
             ) : (
               <EmptyState id="federal-start" title="Your comparison will appear here">

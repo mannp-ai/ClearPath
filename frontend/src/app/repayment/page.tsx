@@ -25,8 +25,6 @@ import {
   type ScenarioRecord,
 } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
-import { useBilling } from '@/lib/billing';
-import { PlanCheckFailed, ProLock } from '@/components/pro';
 import { EmptyState } from '@/components/empty-state';
 import { useOnboarding } from '@/lib/onboarding';
 import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
@@ -169,7 +167,6 @@ export default function RepaymentPage() {
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
   const [results, setResults] = useState<RepaymentComparison | null>(null);
   const { userId } = usePreferences();
-  const { pro, loading: billingLoading, error: billingError, retry: retryBilling } = useBilling();
   const { update: updateOnboarding } = useOnboarding(userId);
   // The comparison counts as seen once it has shown results for the person's own loans.
   useEffect(() => {
@@ -617,16 +614,7 @@ export default function RepaymentPage() {
                 </div>
               </div>
 
-              {/* Saving is part of Pro; the calculator above stays free. */}
-              {billingError && <PlanCheckFailed retry={retryBilling} />}
-              {!billingLoading && !billingError && !pro && (
-                <ProLock id="save-scenario-lock" title="Keep this plan">
-                  <p>Save it to come back later, compare it side by side with other plans and download a PDF report. These are part of ClearPath Pro.</p>
-                </ProLock>
-              )}
-
-              {/* Save Scenario Form */}
-              {pro && <section id="save-scenario" className="cp-card scroll-mt-20 p-5 sm:p-6">
+              <section id="save-scenario" className="cp-card scroll-mt-20 p-5 sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h3 className="font-display text-base font-bold text-[#0b0f1a]">
@@ -669,7 +657,7 @@ export default function RepaymentPage() {
                     </button>
                   </div>
                 </div>
-              </section>}
+              </section>
 
               {/* schedule Table */}
               {selectedSummary && (
@@ -770,8 +758,7 @@ export default function RepaymentPage() {
             </section>
           )}
 
-          {/* Saved Scenarios Archive: plans saved before Pro stay visible to everyone */}
-          {(pro || scenarios.length > 0) && (
+          {/* Saved Scenarios Archive */}
           <section className="pt-4 border-t border-[#e5e8ee]">
             <h2 className="font-display text-lg font-bold text-[#0b0f1a] mb-3">
               Saved scenarios ({scenarios.length})
@@ -834,7 +821,6 @@ export default function RepaymentPage() {
               </div>
             )}
           </section>
-          )}
         </>
       )}
     </main>

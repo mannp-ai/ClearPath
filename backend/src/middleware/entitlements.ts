@@ -1,8 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
 
 // Pro is decided here, on the server, from the stored plan and its expiry. The browser only reflects it.
+// Decision 2026-12-17: students are never charged; schools and employers are meant to fund ClearPath.
+// shortcut: everything is open to every signed-in person; set to false when a real sponsor offer needs gating.
+export const access = { everyone: true };
+
 export function isPro(user: { plan?: string; proUntil?: Date | null } | null | undefined, now: Date = new Date()): boolean {
-  if (!user || user.plan !== 'pro') return false;
+  if (!user) return false;
+  if (access.everyone) return true;
+  if (user.plan !== 'pro') return false;
   return !user.proUntil || user.proUntil.getTime() > now.getTime();
 }
 

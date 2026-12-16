@@ -59,6 +59,10 @@ afterAll(async () => {
 
 const scenario = { name: 'Plan A', strategy: 'avalanche', extraPayment: 100, loanSnapshot: loans, results };
 
+import { access } from '../src/middleware/entitlements';
+// These tests cover the gating that applies when access is restricted to sponsored people.
+beforeAll(() => { access.everyone = false; });
+
 describe('plan status', () => {
   guard('reports free, pro and expired accurately, and that payments are not connected', async () => {
     expect((await api('get', '/billing/status', 'free')).body).toMatchObject({ plan: 'free', pro: false, paymentsEnabled: false });

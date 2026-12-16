@@ -4,20 +4,19 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, Landmark, BookmarkCheck } from 'lucide-react';
-import { ProBadge } from '@/components/pro';
 import { fetchCurrentUser, getApiErrorMessage, logout, type SessionUser } from '@/lib/api';
 import { Logo } from '@/components/logo';
 
 // Routes behind the route guard get the sidebar shell; everything else gets the public header.
 const APP_ROUTES = ['/overview', '/loans', '/repayment', '/refinancing', '/federal', '/plans', '/settings', '/admin'];
 
-const APP_LINKS: Array<{ href: string; label: string; icon: typeof LayoutGrid; pro?: boolean }> = [
+const APP_LINKS: Array<{ href: string; label: string; icon: typeof LayoutGrid }> = [
   { href: '/overview', label: 'Overview', icon: LayoutGrid },
   { href: '/loans', label: 'Loans', icon: Layers },
   { href: '/repayment', label: 'Repayment', icon: ChartColumn },
   { href: '/refinancing', label: 'Refinance', icon: RefreshCw },
   { href: '/federal', label: 'Federal plans', icon: Landmark },
-  { href: '/plans', label: 'Saved plans', icon: BookmarkCheck, pro: true },
+  { href: '/plans', label: 'Saved plans', icon: BookmarkCheck },
 ];
 
 // Account-level pages sit apart from the everyday tasks, next to who is signed in.
@@ -100,9 +99,9 @@ export default function Navigation() {
     </button>
   );
 
-  const linkList = (links: ReadonlyArray<{ href: string; label: string; icon: typeof LayoutGrid; pro?: boolean }>) => (
+  const linkList = (links: ReadonlyArray<{ href: string; label: string; icon: typeof LayoutGrid }>) => (
     <ul className="space-y-0.5">
-      {links.map(({ href, label, icon: Icon, pro }) => {
+      {links.map(({ href, label, icon: Icon }) => {
         const active = pathname.startsWith(href);
         return (
           <li key={href}>
@@ -116,7 +115,6 @@ export default function Navigation() {
             >
               <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
               {label}
-              {pro && <ProBadge className="ml-auto" />}
             </Link>
           </li>
         );

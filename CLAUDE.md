@@ -15,7 +15,7 @@ Student-loan repayment and refinancing modeller. Work on branch `migration/next-
 - **Production URLs**: `FRONTEND_URL` and `GOOGLE_CALLBACK_URL` must be https and not localhost in production (`backend/src/config/urls.ts`).
 - **Secrets**: `.env`, `*.env` and `client_secret_*.json` are git-ignored. Never print, log, commit or paste secret values. Only `.env.example` files hold placeholders.
 - **UI**: deep forest green (#0f3d32) foundation, light lime (#d8f2a7) accent, warm off-white canvas, Bricolage Grotesque headings, self-hosted Geist for the interface. Reuse `cp-*` classes in `globals.css`. Keep WCAG 2.2 AA (labels, focus, contrast, 24px targets). Bricolage is fetched from Google at build.
-- **Plans**: Free = loans, repayment planner, basic refinancing, federal plan comparison. Pro (`plan`/`proUntil` on the user, enforced by `requirePro` on the server) = saved plans and comparison, reminders, rule-change alerts, PDF reports. No payment provider exists; Pro is granted by an admin. Planner, windfall, programs and actions modules are deferred: hidden by `frontend/src/middleware.ts`, code and data kept.
+- **Plans**: everything is free for students and graduates; the business plan is school/employer funding (none signed yet). The gate (`requirePro`, `plan`/`proUntil`) stays on the server but is switched off by `access.everyone` in `middleware/entitlements.ts`. Do not add student paywalls or claim a sponsor exists. Planner, windfall, programs and actions modules are deferred: hidden by `frontend/src/middleware.ts`, code and data kept.
 - Smallest diff; fix confirmed defects only; no new dependencies without need (`ponytail skill.md`).
 
 ## Commands

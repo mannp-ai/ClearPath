@@ -93,7 +93,7 @@ export function PayoffDemo() {
           <span key={year} className="absolute -translate-x-1/2" style={{ left: `${(month / MINIMUMS.months) * 100}%` }}>{year}</span>
         ))}
       </div>
-      <p className="mt-2 text-xs text-[#55606e]">Solid: extra to the highest rate first. Dashed: minimums only. Estimates for made-up loans.</p>
+      <p className="mt-2 text-xs text-[#55606e]">Solid: Avalanche (extra to the highest rate first). Dashed: minimums only. Estimates for made-up loans.</p>
     </div>
   );
 }

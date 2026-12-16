@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useOnboarding } from '@/lib/onboarding';
-import { useBilling } from '@/lib/billing';
 import { usePreferences } from '@/lib/preferences';
 
 // Progress comes from what the person has really done: loans and scenarios are read from their account,
@@ -11,7 +10,6 @@ import { usePreferences } from '@/lib/preferences';
 export function GettingStarted({ loansCount, scenariosCount }: { loansCount: number; scenariosCount: number }) {
   const { userId } = usePreferences();
   const { state, update, ready } = useOnboarding(userId);
-  const { pro } = useBilling();
   if (!ready) return null;
 
   const steps = [
@@ -19,7 +17,7 @@ export function GettingStarted({ loansCount, scenariosCount }: { loansCount: num
     { title: 'Review your debt overview', hint: 'Your totals and estimated payoff date.', href: '/overview', done: Boolean(state.overview) && loansCount > 0 },
     { title: 'Compare repayment strategies', hint: 'Minimums, Avalanche and Snowball side by side.', href: '/repayment', done: Boolean(state.compared) && loansCount > 0 },
     { title: 'Save your first scenario', hint: 'Keep a plan so you can come back to it.', href: '/repayment#save-scenario', done: scenariosCount > 0 },
-  ].filter((step) => pro || step.href !== '/repayment#save-scenario'); // saving a plan is a Pro feature
+  ];
   const finished = steps.filter((step) => step.done).length;
   if (finished === steps.length) return null;
 

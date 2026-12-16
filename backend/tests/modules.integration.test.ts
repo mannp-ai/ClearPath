@@ -65,6 +65,10 @@ afterAll(async () => {
 const guard = (name: string, fn: () => Promise<void>) => it(name, async () => { if (!available) return; await fn(); });
 const borrower = { agi: 55000, householdSize: 1, dependents: 0, filingStatus: 'single' };
 
+import { access } from '../src/middleware/entitlements';
+// These tests cover the gating that applies when access is restricted to sponsored people.
+beforeAll(() => { access.everyone = false; });
+
 describe('authentication and ownership', () => {
   const routes: Array<['get' | 'post' | 'put' | 'delete', string]> = [
     ['get', '/federal/rules'], ['post', '/federal/compare'], ['get', '/federal/analyses'], ['post', '/planner/graduation'], ['get', '/planner/plans'],

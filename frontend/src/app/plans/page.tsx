@@ -3,15 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { deleteScenario, fetchScenarios, getApiErrorMessage, type ScenarioRecord } from '@/lib/api';
-import { useBilling } from '@/lib/billing';
 import { federal, savedPlans, type CompareRow, type SavedRow } from '@/lib/modules';
 import { EmptyState } from '@/components/empty-state';
-import { PlanCheckFailed, ProLock } from '@/components/pro';
 import { RemindersPanel } from '@/components/reminders-panel';
 import { ErrorBox, Loading, Notice, PageHeader, day, usd, years } from '@/components/module-ui';
 
 export default function PlansPage() {
-  const { pro, loading: billingLoading, error: billingError, retry: retryBilling } = useBilling();
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
   const [analyses, setAnalyses] = useState<SavedRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,11 +29,10 @@ export default function PlansPage() {
   }, []);
 
   useEffect(() => {
-    if (!pro) return;
     let active = true;
     federal.list().then((a) => active && setAnalyses(a)).catch((e: unknown) => active && setError(getApiErrorMessage(e)));
     return () => { active = false; };
-  }, [pro]);
+  }, []);
 
   const guarded = async (key: string, fn: () => Promise<void>) => {
     setBusy(key); setError(''); setMessage('');
@@ -66,19 +62,11 @@ export default function PlansPage() {
       <ErrorBox message={error} />
       {message && <Notice>{message}</Notice>}
 
-      {billingLoading || loading ? <Loading label="Loading your plans…" /> : (
+      {loading ? <Loading label="Loading your plans…" /> : (
         <>
-          {billingError && <PlanCheckFailed retry={retryBilling} />}
-          {!pro && !billingError && (
-            <ProLock id="plans-lock" title="Saved plans, reminders and reports">
-              <p>Saving plans, comparing them side by side, reminders, rule-change alerts and PDF reports are part of ClearPath Pro. Everything you have already saved stays here, and the planner and comparisons stay free.</p>
-            </ProLock>
-          )}
+          <nav aria-label="On this page" className="flex flex-wrap gap-2">{nav.map(([id, label]) => (<a key={id} href={`#${id}`} className="cp-btn-secondary">{label}</a>))}</nav>
 
-          {pro && <nav aria-label="On this page" className="flex flex-wrap gap-2">{nav.map(([id, label]) => (<a key={id} href={`#${id}`} className="cp-btn-secondary">{label}</a>))}</nav>}
-
-          {(pro || scenarios.length > 0) && (
-            <section id="repayment-plans" aria-labelledby="rp-h" className="scroll-mt-20 space-y-4">
+                      <section id="repayment-plans" aria-labelledby="rp-h" className="scroll-mt-20 space-y-4">
               <h2 id="rp-h" className="font-head text-xl font-semibold">Repayment plans</h2>
               {scenarios.length === 0 ? (
                 <EmptyState id="rp-empty" title="No saved plans yet" actions={<Link href="/repayment" className="cp-btn-primary">Open the repayment planner</Link>}>
@@ -89,24 +77,22 @@ export default function PlansPage() {
                   <ul className="cp-card divide-y divide-[#eef0ec]">
                     {scenarios.map((s) => (
                       <li key={s._id} className="flex flex-wrap items-center gap-3 p-4">
-                        {pro && <input type="checkbox" className="h-6 w-6" checked={picked.includes(s._id)} onChange={() => toggle(s._id)} disabled={!picked.includes(s._id) && picked.length >= 4} aria-label={`Compare ${s.name}`} />}
+                        <input type="checkbox" className="h-6 w-6" checked={picked.includes(s._id)} onChange={() => toggle(s._id)} disabled={!picked.includes(s._id) && picked.length >= 4} aria-label={`Compare ${s.name}`} />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{s.name}</p>
                           <p className="text-xs text-[#55606e]">{s.strategy} · {s.loanSnapshot?.length ?? 0} {s.loanSnapshot?.length === 1 ? 'loan' : 'loans'} · {usd(s.extraPayment)} a month extra</p>
                         </div>
                         <div className="flex gap-2">
-                          {pro && <button type="button" className="cp-btn-secondary" disabled={!!busy} onClick={() => guarded(`pdf-${s._id}`, () => savedPlans.download('scenarios', s._id))}>{busy === `pdf-${s._id}` ? 'Preparing…' : 'Download PDF'}</button>}
+                          <button type="button" className="cp-btn-secondary" disabled={!!busy} onClick={() => guarded(`pdf-${s._id}`, () => savedPlans.download('scenarios', s._id))}>{busy === `pdf-${s._id}` ? 'Preparing…' : 'Download PDF'}</button>
                           <button type="button" className="cp-btn-secondary" disabled={!!busy} onClick={() => removeScenario(s)} aria-label={`Delete ${s.name}`}>Delete</button>
                         </div>
                       </li>
                     ))}
                   </ul>
-                  {pro && (
-                    <div className="flex flex-wrap items-center gap-3">
+                                      <div className="flex flex-wrap items-center gap-3">
                       <button type="button" className="cp-btn-primary" disabled={picked.length < 2 || !!busy} onClick={compare}>{busy === 'compare' ? 'Comparing…' : 'Compare selected'}</button>
                       <p className="text-sm text-[#55606e]">{picked.length < 2 ? 'Tick two to four plans to compare them.' : `${picked.length} selected`}</p>
                     </div>
-                  )}
                   {rows && (
                     <div className="cp-card overflow-x-auto p-2 sm:p-4">
                       {notice && <p className="mb-3 rounded-lg border border-[#f2d58a] bg-[#fffbeb] p-3 text-sm text-[#6b4300]">{notice}</p>}
@@ -134,10 +120,8 @@ export default function PlansPage() {
                 </>
               )}
             </section>
-          )}
 
-          {pro && (
-            <section id="federal-saved" aria-labelledby="fs-h" className="scroll-mt-20 space-y-4">
+                      <section id="federal-saved" aria-labelledby="fs-h" className="scroll-mt-20 space-y-4">
               <h2 id="fs-h" className="font-head text-xl font-semibold">Federal comparisons</h2>
               {analyses.length === 0 ? (
                 <EmptyState id="fs-empty" title="No saved federal comparisons" actions={<Link href="/federal" className="cp-btn-primary">Compare federal plans</Link>}>
@@ -157,14 +141,11 @@ export default function PlansPage() {
                 </ul>
               )}
             </section>
-          )}
 
-          {pro && (
-            <section id="reminders" aria-labelledby="rm-h" className="scroll-mt-20 space-y-4">
+                      <section id="reminders" aria-labelledby="rm-h" className="scroll-mt-20 space-y-4">
               <h2 id="rm-h" className="font-head text-xl font-semibold">Reminders and alerts</h2>
               <RemindersPanel />
             </section>
-          )}
         </>
       )}
     </main>
