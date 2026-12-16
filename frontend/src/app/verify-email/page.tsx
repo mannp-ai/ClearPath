@@ -1,39 +1,36 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, AlertCircle, MailCheck } from 'lucide-react';
 import { getApiErrorMessage, verifyEmail } from '@/lib/api';
 
-type VerificationState = { status: 'checking' | 'success' | 'error'; message: string };
+type VerificationState = { status: 'ready' | 'checking' | 'success' | 'error'; message: string };
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
+  const [password, setPassword] = useState('');
   const [state, setState] = useState<VerificationState>({
-    status: 'checking',
-    message: 'Verifying your email address…',
+    status: 'ready',
+    message: 'Enter the password you chose when you signed up.',
   });
 
-  useEffect(() => {
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!token) return;
-    let active = true;
-    verifyEmail(token)
-      .then((result) => {
-        if (active) setState({ status: 'success', message: result.message });
-      })
-      .catch((error: unknown) => {
-        if (active) setState({ status: 'error', message: getApiErrorMessage(error) });
-      });
-    return () => {
-      active = false;
-    };
-  }, [token]);
+    setState({ status: 'checking', message: 'Verifying your email address…' });
+    try {
+      const result = await verifyEmail(token, password);
+      setState({ status: 'success', message: result.message });
+    } catch (error: unknown) {
+      setState({ status: 'error', message: getApiErrorMessage(error) });
+    }
+  };
 
   const message = token ? state.message : 'This verification link is missing its security token.';
   const status = token ? state.status : 'error';
-
   return (
     <div className="w-full max-w-md">
       <div className="cp-card p-6 sm:p-8 space-y-6 text-center">
@@ -63,6 +60,16 @@ function VerifyEmailContent() {
         >
           {message}
         </div>
+
+        {token && status !== 'success' && (
+          <form onSubmit={submit} className="space-y-3 text-left">
+            <div>
+              <label htmlFor="verify-password" className="block text-sm font-medium text-[#2b3140] mb-1.5">Password</label>
+              <input id="verify-password" className="cp-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <button type="submit" className="cp-btn-primary w-full" disabled={status === 'checking'}>Verify my email</button>
+          </form>
+        )}
 
         {status === 'success' && (
           <Link

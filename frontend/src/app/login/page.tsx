@@ -13,6 +13,8 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [code, setCode] = useState('');
+  const [needsCode, setNeedsCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -35,6 +37,9 @@ function LoginForm() {
     if (oauthError === 'auth_failed') {
       return 'Authentication with Google failed. Please try again or use your password.';
     }
+    if (oauthError === 'two_step_required') {
+      return 'This account uses two-step sign-in. Sign in with your password and code.';
+    }
     return '';
   })();
 
@@ -43,9 +48,10 @@ function LoginForm() {
     setSubmitting(true);
     setError('');
     try {
-      await login(email, password);
+      await login(email, password, needsCode ? code.trim() : undefined);
       router.push(destination);
     } catch (loginError: unknown) {
+      if ((loginError as { response?: { data?: { code?: string } } }).response?.data?.code === 'TOTP_REQUIRED') setNeedsCode(true);
       setError(getApiErrorMessage(loginError));
     } finally {
       setSubmitting(false);
@@ -194,6 +200,14 @@ function LoginForm() {
               </button>
             </div>
           </div>
+
+          {needsCode && (
+            <div>
+              <label htmlFor="code-input" className="block text-sm font-medium text-[#2b3140] mb-1.5">Code from your authenticator app</label>
+              <input id="code-input" className="cp-input" autoComplete="one-time-code" autoFocus required value={code} onChange={(e) => setCode(e.target.value)} aria-describedby="code-help" />
+              <p id="code-help" className="mt-1.5 text-xs text-[#55606e]">Lost your phone? Enter your recovery code instead.</p>
+            </div>
+          )}
 
           <button
             disabled={submitting}

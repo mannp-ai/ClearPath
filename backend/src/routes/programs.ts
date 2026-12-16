@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
+import { audit } from '../middleware/audit';
 import { BorrowerProfile, Program } from '../models/Programs';
 import { matchPrograms } from '../services/programs/matching';
 import { PROGRAM_SEEDS } from '../services/programs/seed';
@@ -72,7 +73,9 @@ router.post('/admin/programs', ...admin, asyncHandler(async (req, res) => {
   const parsed = programSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   if (await Program.exists({ slug: parsed.data.slug })) return res.status(409).json({ error: 'A program with this slug already exists' });
-  return res.status(201).json({ program: await Program.create(toDoc(parsed.data)) });
+  const program = await Program.create(toDoc(parsed.data));
+  await audit(req, 'program.create', parsed.data.slug);
+  return res.status(201).json({ program });
 }));
 
 router.put('/admin/programs/:id', ...admin, asyncHandler(async (req, res) => {
@@ -80,23 +83,28 @@ router.put('/admin/programs/:id', ...admin, asyncHandler(async (req, res) => {
   const parsed = programSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   const program = await Program.findByIdAndUpdate(req.params.id, { $set: toDoc(parsed.data) }, { new: true, runValidators: true });
-  return program ? res.json({ program }) : res.status(404).json(ID_PARAM_ERROR);
+  if (!program) return res.status(404).json(ID_PARAM_ERROR);
+  await audit(req, 'program.update', parsed.data.slug);
+  return res.json({ program });
 }));
 
 router.delete('/admin/programs/:id', ...admin, asyncHandler(async (req, res) => {
   if (!mongoId.test(req.params.id)) return res.status(404).json(ID_PARAM_ERROR);
   // Retire rather than delete: saved actions may still point at the program.
   const program = await Program.findByIdAndUpdate(req.params.id, { $set: { status: 'retired' } }, { new: true });
-  return program ? res.json({ program }) : res.status(404).json(ID_PARAM_ERROR);
+  if (!program) return res.status(404).json(ID_PARAM_ERROR);
+  await audit(req, 'program.retire', program.slug);
+  return res.json({ program });
 }));
 
 // Adds the programs verified in the 2026-12-15 review. Idempotent, and it never overwrites an administrator's later edits.
-router.post('/admin/programs/seed', ...admin, asyncHandler(async (_req, res) => {
+router.post('/admin/programs/seed', ...admin, asyncHandler(async (req, res) => {
   let added = 0;
   for (const seed of PROGRAM_SEEDS) {
     const result = await Program.updateOne({ slug: seed.slug }, { $setOnInsert: seed }, { upsert: true });
     if (result.upsertedCount) added++;
   }
+  await audit(req, 'program.seed', `${added} added`);
   res.json({ added, total: PROGRAM_SEEDS.length });
 }));
 

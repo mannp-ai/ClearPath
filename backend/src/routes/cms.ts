@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
+import { emailLimiter } from '../middleware/emailLimiter';
 import { AuditLog } from '../models/AuditLog';
 import { Application, CONTENT_TYPES, Content, Enquiry, Media, type ContentType } from '../models/Cms';
 import type { Role } from '../models/User';
@@ -58,6 +59,15 @@ async function removeFile(media: { _id: unknown; fileId: mongoose.Types.ObjectId
   await Media.deleteOne({ _id: media._id });
 }
 
+// Public forms: limited per address, and capped so they cannot fill the database.
+// shortcut: no CAPTCHA (needs a third-party key) and no virus scanner; add both if the forms attract abuse.
+const formLimiter = emailLimiter(60 * 60 * 1000, 3, { skipFailedRequests: true });
+const MAX_APPLICATIONS = 100; // at 2 MB a resume, 200 MB
+const MAX_NEW_ENQUIRIES = 1000;
+const FULL = { error: 'This form is not accepting messages right now. Please try again later.' };
+// Cheap screen for PDFs that run scripts or carry files. It reads plain bytes only, so it is not a virus scan.
+export const activePdf = (bytes: Buffer) => /\/(JavaScript|JS|Launch|EmbeddedFile)\b/.test(bytes.toString('latin1'));
+
 // ---------- public: published content only
 const PUBLIC_FIELDS = 'type slug title summary body category image url location employmentType authorName order stage minutes takeaways related tool sources reviewedAt publishedAt updatedAt seoTitle seoDescription';
 const typeSchema = z.enum(CONTENT_TYPES);
@@ -88,21 +98,26 @@ const person = {
   website: z.string().max(200).optional(), // honeypot: people never see this field
 };
 
-router.post('/cms/public/contact', ...limit(5), asyncHandler(async (req, res) => {
+router.post('/cms/public/contact', ...limit(5), formLimiter, asyncHandler(async (req, res) => {
   const parsed = z.object({ ...person, subject: z.string().trim().min(2).max(150), message: z.string().trim().min(10).max(3000) }).safeParse(req.body);
   if (!parsed.success) return invalid(res, parsed.error);
   const { website, ...enquiry } = parsed.data;
-  if (!website) await Enquiry.create(enquiry);
+  if (!website) {
+    if (await Enquiry.countDocuments({ status: 'new' }) >= MAX_NEW_ENQUIRIES) return res.status(503).json(FULL);
+    await Enquiry.create(enquiry);
+  }
   return res.status(201).json({ received: true });
 }));
 
-router.post('/cms/uploads/application', ...limit(5), asyncHandler(async (req, res) => {
+router.post('/cms/uploads/application', ...limit(5), formLimiter, asyncHandler(async (req, res) => {
   const parsed = z.object({ ...person, jobSlug: z.string().max(100), message: z.string().trim().max(3000).default(''), resume: fileSchema }).safeParse(req.body);
   if (!parsed.success) return invalid(res, parsed.error);
   const { website, jobSlug, resume, ...applicant } = parsed.data;
   if (website) return res.status(201).json({ received: true });
   const job = await Content.findOne({ type: 'job', slug: jobSlug, status: 'published' });
   if (!job) return res.status(404).json({ error: 'This role is no longer open.' });
+  if (await Application.countDocuments() >= MAX_APPLICATIONS) return res.status(503).json(FULL);
+  if (activePdf(Buffer.from(resume.data, 'base64'))) return res.status(422).json({ error: 'This PDF contains scripts or attached files. Save it as a plain PDF and try again.' });
   const media = await store(resume, 'resume', ['application/pdf'], 2_000_000);
   if (!media) return res.status(422).json({ error: 'Attach your resume as a PDF of 2 MB or less.' });
   await Application.create({ ...applicant, jobId: job._id, jobTitle: job.title, resume: media._id });
@@ -257,7 +272,7 @@ router.delete('/cms/admin/applications/:id', ...admin(HR), asyncHandler(async (r
 }));
 
 router.get('/cms/admin/activity', ...admin(['ADMIN', 'SUPER_ADMIN']), asyncHandler(async (_req, res) => {
-  const items = await AuditLog.find({ action: /^cms\./ }).sort({ createdAt: -1 }).limit(100).populate('actorId', 'email');
+  const items = await AuditLog.find().sort({ createdAt: -1 }).limit(100).populate('actorId', 'email');
   return res.json({ items });
 }));
 

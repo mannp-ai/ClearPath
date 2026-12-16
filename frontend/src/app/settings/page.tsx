@@ -9,6 +9,7 @@ import {
   defaultCurrencyForCountry,
   formatMoney,
 } from '@/lib/currency';
+import { AccountSettings } from '@/components/account-settings';
 
 export default function SettingsPage() {
   const { country: savedCountry, currency: savedCurrency, locale, ready, save } = usePreferences();
@@ -109,6 +110,8 @@ export default function SettingsPage() {
           {saving ? 'Saving…' : 'Save preferences'}
         </button>
       </form>
+
+      <AccountSettings />
     </main>
   );
 }

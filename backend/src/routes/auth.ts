@@ -26,6 +26,9 @@ import rateLimit from 'express-rate-limit';
 import crypto from 'crypto';
 import { isIsoCurrency } from '../utils/currency';
 import { requireUrl } from '../config/urls';
+import { AuditLog } from '../models/AuditLog';
+import { emailLimiter } from '../middleware/emailLimiter';
+import { matchingStep } from '../services/totp';
 
 const router = Router();
 // bcrypt hash of a random throwaway string (cost 12), only used to equalise login timing.
@@ -40,12 +43,6 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Counted per email address as well, because behind the proxies the visitor's IP is not reliable.
-// shortcut: in memory and per instance, and someone can lock an address out for one window; add a shared store and CAPTCHA if abused.
-const emailLimiter = (windowMs: number, max: number, counts: { skipSuccessfulRequests?: boolean; skipFailedRequests?: boolean }) => {
-  const email = (req: import('express').Request) => String(req.body?.email ?? '').trim().toLowerCase().slice(0, 254);
-  return rateLimit({ windowMs, max, standardHeaders: false, legacyHeaders: false, keyGenerator: email, skip: (req) => !email(req), ...counts });
-};
 const loginAccountLimiter = emailLimiter(15 * 60 * 1000, 10, { skipSuccessfulRequests: true });
 const emailSendLimiter = emailLimiter(60 * 60 * 1000, 5, { skipFailedRequests: true });
 
@@ -134,30 +131,47 @@ router.post('/auth/register', authLimiter, emailSendLimiter, asyncHandler(async 
   });
 }));
 
+// The link alone is not enough: the password proves the person who clicked is the person who registered. Otherwise a
+// stranger could register someone else's address and keep the password after the real owner clicked the link.
 router.post('/auth/verify-email', authLimiter, asyncHandler(async (req, res) => {
-  const parsed = z.object({ token: z.string().min(1) }).safeParse(req.body);
-  if (!parsed.success) return res.status(422).json({ error: 'Validation failed' });
-  const verification = await EmailVerificationToken.findOneAndUpdate(
-    { tokenHash: tokenHash(parsed.data.token), used: false, expiresAt: { $gt: new Date() } },
-    { $set: { used: true } },
-    { new: false },
-  );
-  if (!verification) return res.status(400).json({ error: 'Verification link is invalid or expired' });
-  const user = await User.findByIdAndUpdate(
-    verification.userId,
-    { $set: { emailVerified: true } },
-    { new: true },
-  );
-  if (!user) return res.status(400).json({ error: 'Verification link is invalid or expired' });
+  const parsed = z.object({ token: z.string().min(1), password: z.string().min(1).max(128) }).safeParse(req.body);
+  if (!parsed.success) return res.status(422).json({ error: 'Enter the password you chose when you signed up.' });
+  const invalid = { error: 'Verification link is invalid or expired' };
+  const live = { tokenHash: tokenHash(parsed.data.token), used: false, expiresAt: { $gt: new Date() } };
+  const pending = await EmailVerificationToken.findOne(live);
+  const account = pending ? await User.findById(pending.userId).select('passwordHash') : null;
+  if (!account?.passwordHash) return res.status(400).json(invalid);
+  if (!(await verifyPassword(parsed.data.password, account.passwordHash))) {
+    return res.status(400).json({ error: 'That password is not the one used to sign up. If you did not create this account, use "Forgot password" to take it over.' });
+  }
+  const verification = await EmailVerificationToken.findOneAndUpdate(live, { $set: { used: true } }, { new: false });
+  if (!verification) return res.status(400).json(invalid);
+  await User.updateOne({ _id: verification.userId }, { $set: { emailVerified: true } });
   return res.json({ message: 'Email verified. You can now sign in.' });
 }));
 
-const loginSchema = z.object({ email: emailSchema, password: z.string().min(1) });
+const loginSchema = z.object({ email: emailSchema, password: z.string().min(1), code: z.string().trim().max(40).optional() });
+
+// Second step for accounts that turned it on. A code works once; the recovery code switches two-step sign-in off.
+async function passesSecondStep(userId: string, code: string, ip?: string): Promise<boolean> {
+  const secrets = await User.findById(userId).select('+totpSecret +totpLastStep +totpRecoveryHash');
+  if (!secrets?.totpSecret) return false;
+  const step = matchingStep(secrets.totpSecret, code, secrets.totpLastStep);
+  if (step !== null) {
+    const used = await User.updateOne({ _id: userId, $or: [{ totpLastStep: { $lt: step } }, { totpLastStep: null }] }, { $set: { totpLastStep: step } });
+    return used.modifiedCount === 1;
+  }
+  if (!secrets.totpRecoveryHash || tokenHash(code.toLowerCase()) !== secrets.totpRecoveryHash) return false;
+  await User.updateOne({ _id: userId }, { $set: { totpEnabled: false }, $unset: { totpSecret: 1, totpLastStep: 1, totpRecoveryHash: 1 } });
+  await AuditLog.create({ actorId: userId, action: '2fa.recovery-used', target: String(userId), ip });
+  return true;
+}
+const GOOGLE_NEEDS_PASSWORD = 'This account uses two-step sign-in. Sign in with your password and code.';
 
 router.post('/auth/login', authLimiter, loginAccountLimiter, asyncHandler(async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
-  const { email, password } = parsed.data;
+  const { email, password, code } = parsed.data;
   const user = await User.findOne({ email });
   // Always run one bcrypt compare so response time does not reveal whether the email is registered.
   const ok = await verifyPassword(password, user?.passwordHash || DUMMY_HASH);
@@ -171,6 +185,12 @@ router.post('/auth/login', authLimiter, loginAccountLimiter, asyncHandler(async 
   }
   if (!user.emailVerified || !ok) {
     return res.status(401).json({ error: 'Invalid credentials' });
+  }
+  if (user.totpEnabled) {
+    if (!code) return res.status(401).json({ error: 'Enter the 6-digit code from your authenticator app.', code: 'TOTP_REQUIRED' });
+    if (!(await passesSecondStep(String(user._id), code, req.ip))) {
+      return res.status(401).json({ error: 'That code is not correct.', code: 'TOTP_REQUIRED' });
+    }
   }
   const refresh = newToken();
   await RefreshToken.create({
@@ -233,6 +253,8 @@ router.get('/auth/google/callback', authLimiter, asyncHandler(async (req, res) =
     // 4. Safely handle/link user
     const { user } = await handleGoogleIdentity(payload);
 
+    if (user.totpEnabled) return res.redirect(`${frontendUrl}/login?error=two_step_required`);
+
     // 5. Establish session
     const refresh = newToken();
     await RefreshToken.create({
@@ -270,6 +292,7 @@ router.post('/auth/google/token', authLimiter, asyncHandler(async (req, res) => 
   try {
     const payload = await verifyGoogleIdToken(rawToken);
     const { user } = await handleGoogleIdentity(payload);
+    if (user.totpEnabled) return res.status(401).json({ error: GOOGLE_NEEDS_PASSWORD });
 
     const refresh = newToken();
     await RefreshToken.create({
@@ -371,7 +394,7 @@ router.post('/auth/password-reset/confirm', authLimiter, asyncHandler(async (req
   const passwordHash = await hashPassword(parsed.data.password);
   const user = await User.findByIdAndUpdate(
     reset.userId,
-    { $set: { passwordHash, authProvider: 'local' }, $inc: { sessionVersion: 1 } },
+    { $set: { passwordHash, authProvider: 'local', emailVerified: true }, $inc: { sessionVersion: 1 } },
     { new: true },
   );
   if (!user) return res.status(400).json({ error: 'Reset link is invalid or expired' });

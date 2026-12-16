@@ -17,6 +17,10 @@ export interface IUser extends Document {
   plan: 'free' | 'pro';
   proUntil?: Date;
   proRequestedAt?: Date;
+  totpEnabled?: boolean;
+  totpSecret?: string;
+  totpLastStep?: number;
+  totpRecoveryHash?: string;
   profile: { name?: string; picture?: string };
   preferences?: { country?: string; currency?: string };
   createdAt: Date;
@@ -35,6 +39,10 @@ const UserSchema = new Schema<IUser>({
   plan: { type: String, enum: ['free', 'pro'], default: 'free' },
   proUntil: Date,
   proRequestedAt: Date,
+  totpEnabled: { type: Boolean },
+  totpSecret: { type: String, select: false },
+  totpLastStep: { type: Number, select: false },
+  totpRecoveryHash: { type: String, select: false },
   profile: {
     name: { type: String, trim: true },
     picture: { type: String, trim: true },

@@ -6,6 +6,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import { authRouter } from './routes/auth';
+import { accountRouter } from './routes/account';
 import { adminRouter } from './routes/admin';
 import { cmsRouter } from './routes/cms';
 import { loanRouter } from './routes/loans';
@@ -76,6 +77,7 @@ app.use(async (_req, res, next) => {
 });
 app.use('/api/v1', authRouter);
 app.use('/api', authRouter);
+app.use('/api/v1', accountRouter);
 app.use('/api/v1', adminRouter);
 app.use('/api', adminRouter);
 app.use('/api/v1', loanRouter);

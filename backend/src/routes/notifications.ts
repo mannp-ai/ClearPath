@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
+import { audit } from '../middleware/audit';
 import { requirePro } from '../middleware/entitlements';
 import { Notification, REMINDER_TYPES, Reminder, RuleChange } from '../models/Notifications';
 import { BorrowerProfile } from '../models/Programs';
@@ -115,6 +116,7 @@ router.post('/admin/rule-changes', ...admin, asyncHandler(async (req, res) => {
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   const change = await RuleChange.create({ ...parsed.data, effectiveDate: new Date(`${parsed.data.effectiveDate}T00:00:00Z`), publishedBy: req.user!.id });
   const notified = await notifyRuleChange(String(change._id));
+  await audit(req, 'rule-change.publish', String(change._id), { notified });
   return res.status(201).json({ change: { ...change.toObject(), notified } });
 }));
 

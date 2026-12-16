@@ -8,12 +8,14 @@ import { Scenario } from '../src/models/Scenario';
 import { RefreshToken } from '../src/models/RefreshToken';
 import { EmailVerificationToken, PasswordResetToken } from '../src/models/Token';
 import { sendVerificationEmail } from '../src/services/mailer';
+import { AuditLog } from '../src/models/AuditLog';
 
 jest.mock('../src/models/User', () => ({
   User: {
     findOne: jest.fn(),
     findById: jest.fn(),
     findByIdAndUpdate: jest.fn(),
+    updateOne: jest.fn(),
     create: jest.fn(),
     deleteOne: jest.fn(),
     find: jest.fn(),
@@ -49,6 +51,7 @@ jest.mock('../src/models/RefreshToken', () => ({
 jest.mock('../src/models/Token', () => ({
   EmailVerificationToken: {
     create: jest.fn(),
+    findOne: jest.fn(),
     findOneAndUpdate: jest.fn(),
     deleteOne: jest.fn(),
   },
@@ -58,6 +61,7 @@ jest.mock('../src/models/Token', () => ({
     deleteOne: jest.fn(),
   },
 }));
+jest.mock('../src/models/AuditLog', () => ({ AuditLog: { create: jest.fn() } }));
 jest.mock('../src/services/mailer', () => ({
   sendVerificationEmail: jest.fn(),
   sendPasswordResetEmail: jest.fn(),
@@ -286,6 +290,7 @@ describe('Mongo-backed authentication and ownership route contracts', () => {
       { $set: { role: 'ADMIN' }, $inc: { sessionVersion: 1 } },
       { new: true },
     );
+    expect(AuditLog.create).toHaveBeenCalledWith(expect.objectContaining({ actorId: userId, action: 'user.role', target: otherUserId }));
   });
 
   it('requires email verification and stores sessions in HTTP-only cookies', async () => {
@@ -349,16 +354,21 @@ describe('Mongo-backed authentication and ownership route contracts', () => {
     expect(User.findOne).toHaveBeenCalledWith({ email: 'new@example.test' });
     expect(sendVerificationEmail).toHaveBeenCalledWith('new@example.test', expect.any(String));
 
+    mocked(EmailVerificationToken.findOne).mockResolvedValue({ userId: 'new-user' });
     mocked(EmailVerificationToken.findOneAndUpdate).mockResolvedValue({ userId: 'new-user' });
+    mocked(User.findById).mockReturnValue({ select: async () => ({ passwordHash: knownPasswordHash }) });
+
+    // whoever clicks the link without the sign-up password gets nothing, and the link stays usable
+    const stranger = await request(app).post('/api/v1/auth/verify-email').send({ token: 'single-use-token', password: 'not the password' });
+    expect(stranger.status).toBe(400);
+    expect(User.updateOne).not.toHaveBeenCalled();
+    expect(EmailVerificationToken.findOneAndUpdate).not.toHaveBeenCalled();
+
     const verification = await request(app)
       .post('/api/v1/auth/verify-email')
-      .send({ token: 'single-use-token' });
+      .send({ token: 'single-use-token', password: 'correct horse battery staple' });
     expect(verification.status).toBe(200);
-    expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
-      'new-user',
-      { $set: { emailVerified: true } },
-      { new: true },
-    );
+    expect(User.updateOne).toHaveBeenCalledWith({ _id: 'new-user' }, { $set: { emailVerified: true } });
   });
 
   it('invalidates access and refresh sessions after a password reset', async () => {

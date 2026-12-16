@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { User } from '../models/User';
 import { authMiddleware, requireRole } from '../middleware/auth';
+import { audit } from '../middleware/audit';
 
 const router = Router();
 const mongoId = /^[a-f\d]{24}$/i;
@@ -40,6 +41,7 @@ router.patch('/admin/users/:id/status', authMiddleware, requireRole('ADMIN', 'SU
     { new: true },
   ).select('-passwordHash -sessionVersion');
   if (!user) return res.status(404).json({ error: 'Not found' });
+  await audit(req, 'user.status', req.params.id, { status: parsed.data.status });
   return res.json({ user });
 }));
 
@@ -64,6 +66,7 @@ router.patch('/admin/users/:id/role', authMiddleware, requireRole('SUPER_ADMIN')
     { new: true },
   ).select('-passwordHash -sessionVersion');
   if (!user) return res.status(404).json({ error: 'Not found' });
+  await audit(req, 'user.role', req.params.id, { from: target.role, to: parsed.data.role });
   return res.json({ user });
 }));
 

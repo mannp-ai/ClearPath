@@ -72,6 +72,7 @@ export type Preferences = { country?: string; currency?: string };
 export type SessionUser = {
   _id: string;
   email: string;
+  totpEnabled?: boolean;
   preferences?: Preferences;
   role: Role;
   status: 'active' | 'deactivated';
@@ -158,9 +159,9 @@ export type RefinanceResult = {
   is_hypothetical: boolean;
 };
 
-export async function login(email: string, password: string) {
+export async function login(email: string, password: string, code?: string) {
   sessionFailed = false;
-  const { data } = await api.post('/api/v1/auth/login', { email, password });
+  const { data } = await api.post('/api/v1/auth/login', { email, password, ...(code ? { code } : {}) });
   return data;
 }
 
@@ -169,8 +170,8 @@ export async function register(email: string, password: string, name?: string) {
   return data;
 }
 
-export async function verifyEmail(token: string) {
-  const { data } = await api.post('/api/v1/auth/verify-email', { token });
+export async function verifyEmail(token: string, password: string) {
+  const { data } = await api.post('/api/v1/auth/verify-email', { token, password });
   return data;
 }
 
