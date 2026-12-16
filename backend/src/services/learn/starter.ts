@@ -125,7 +125,7 @@ const LESSONS = [
     'A repayment plan sets how much you pay each month and for how long.',
     'The plan changes both your monthly payment and the total you pay.',
     'If any of your federal Direct Loans was first paid out on or after July 1, 2026, including a new consolidation loan, all your Direct Loans are repaid under one of two plans: the Tiered Standard Plan, with fixed payments over 10 to 25 years depending on the balance, or the Repayment Assistance Plan (RAP), which is based on income. Parent PLUS loans can use only the Tiered Standard Plan. If all your loans are older, you may have other options. The SAVE plan has ended, and PAYE and ICR end no later than July 1, 2028. If you do not choose, your servicer places you in a plan.',
-    'A lower payment can help this month but keep you paying for longer and add interest. Compare both figures before choosing.',
+    'On $30,000 at an example rate of 6%, paying over 10 years is about $333 a month and $39,967 in total. Over 20 years it is about $215 a month but $51,583 in total. This shows the effect of time, not a particular federal plan.',
     ['Choosing by the monthly payment alone', 'Ignoring letters about plan changes'],
     ['Check which plans your loans qualify for on StudentAid.gov', 'Review your choice when your income changes'],
   ], ['The date of your loans affects your options', 'Compare total cost, not only the payment'], 'avalanche-and-snowball,when-you-cannot-pay', ['repay']),

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 
 // Progress stays in this browser, so nobody needs an account to learn.
@@ -10,17 +11,21 @@ export function useLearned() {
   return new Set(useSyncExternalStore(subscribe, read, () => '').split(',').filter(Boolean));
 }
 
-export function DoneButton({ slug }: { slug: string }) {
+const save = (done: Set<string>) => {
+  try { localStorage.setItem(KEY, [...done].join(',')); } catch {}
+  window.dispatchEvent(new Event(KEY));
+};
+
+// The one way forward from a lesson: it records the lesson as done and moves on.
+export function NextButton({ slug, next }: { slug: string; next?: { href: string; title: string } }) {
   const done = useLearned();
-  const toggle = () => {
-    if (done.has(slug)) done.delete(slug); else done.add(slug);
-    try { localStorage.setItem(KEY, [...done].join(',')); } catch {}
-    window.dispatchEvent(new Event(KEY));
-  };
   return (
     <div>
-      <button type="button" aria-pressed={done.has(slug)} onClick={toggle} className={done.has(slug) ? 'cp-btn-secondary' : 'cp-btn-primary'}>{done.has(slug) ? '✓ Completed (undo)' : 'Mark as completed'}</button>
-      <p className="mt-2 text-xs text-[#55606e]">Progress is saved in this browser only. No account is needed.</p>
+      <Link href={next?.href ?? '/learn'} onClick={() => save(done.add(slug))} className="cp-btn-primary inline-flex min-h-11 items-center">{next ? `Done. Next: ${next.title}` : 'Done. Back to your path'}</Link>
+      <p className="mt-2 text-xs text-[#55606e]">
+        Progress is saved in this browser only.
+        {done.has(slug) && <> You have completed this lesson. <button type="button" onClick={() => { done.delete(slug); save(done); }} className="min-h-6 underline">Undo</button></>}
+      </p>
     </div>
   );
 }
