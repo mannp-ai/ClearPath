@@ -25,7 +25,7 @@ import { reportsRouter } from './routes/reports';
 const app = express();
 // Behind Render/Vercel's proxy every request would otherwise share the proxy IP, so the auth rate limit
 // would lock out all users together (and express-rate-limit logs ERR_ERL_UNEXPECTED_X_FORWARDED_FOR).
-// TRUST_PROXY_HOPS=2 when the Vercel rewrite proxy sits in front of Render (client -> Vercel -> Render).
+// With the Vercel rewrite in front of Render the live API needs TRUST_PROXY_HOPS=4 (Vercel plus Render's own proxies).
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 app.use(helmet());
 
@@ -55,8 +55,7 @@ app.use(['/api/v1/cms/uploads', '/api/cms/uploads'], express.json({ limit: '4200
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-// shortcut: `proxies` is a temporary count (no addresses) used to set TRUST_PROXY_HOPS; remove once it is set.
-app.get('/api/health', (req, res) => res.json({ status: 'ok', version: '1.0.0', proxies: String(req.headers['x-forwarded-for'] ?? '').split(',').filter(Boolean).length }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '1.0.0' }));
 
 // Broad per-IP ceiling for every API route (auth routes also have their own, stricter limit).
 // shortcut: in-memory counter, so it is per instance; move to a shared store if the backend scales out.
