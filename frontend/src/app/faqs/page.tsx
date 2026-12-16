@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import { LOAD_FAILED, Notice, RichText, SitePage } from '@/components/site';
 import { listContent } from '@/lib/cms';
-import { QUESTIONS } from '@/lib/faq';
+import { MORE_QUESTIONS, QUESTIONS } from '@/lib/faq';
 
 export const metadata: Metadata = { title: 'FAQs | ClearPath', description: 'Questions about ClearPath, student loans and repayment planning.' };
 
 export default async function FaqsPage() {
   const items = await listContent('faq');
-  const faqs = items?.length ? items.map((f) => ({ q: f.title, a: f.body, category: f.category })) : QUESTIONS.map(([q, a]) => ({ q, a, category: '' }));
+  const faqs = items?.length ? items.map((f) => ({ q: f.title, a: f.body, category: f.category })) : [
+    ...QUESTIONS.map(([q, a]) => ({ q, a, category: 'About ClearPath' })),
+    ...MORE_QUESTIONS.flatMap(([category, list]) => list.map(([q, a]) => ({ q, a, category }))),
+  ];
   const groups = [...new Set(faqs.map((f) => f.category))];
   return (
     <SitePage title="Frequently asked questions">
