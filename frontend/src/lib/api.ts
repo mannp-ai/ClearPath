@@ -58,10 +58,12 @@ export type LoanInput = {
 
 export type LoanRecord = LoanInput & { _id: string };
 
+export type Role = 'USER' | 'CONTENT_ADMIN' | 'HR_ADMIN' | 'SUPPORT_ADMIN' | 'ADMIN' | 'SUPER_ADMIN';
+
 export type AdminUser = {
   _id: string;
   email: string;
-  role: 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+  role: Role;
   status: 'active' | 'deactivated';
 };
 
@@ -71,7 +73,7 @@ export type SessionUser = {
   _id: string;
   email: string;
   preferences?: Preferences;
-  role: 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+  role: Role;
   status: 'active' | 'deactivated';
 };
 

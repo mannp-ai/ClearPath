@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   fetchAdminUsers,
   fetchCurrentUser,
@@ -88,6 +89,7 @@ export default function AdminPage() {
             Review registered accounts, role entitlements, and operational status.
           </p>
         </div>
+        <Link href="/admin/cms" className="cp-btn-primary">Website content</Link>
       </div>
 
       {error && (
@@ -146,6 +148,9 @@ export default function AdminPage() {
                             }
                           >
                             <option value="USER">USER</option>
+                            <option value="CONTENT_ADMIN">CONTENT_ADMIN</option>
+                            <option value="HR_ADMIN">HR_ADMIN</option>
+                            <option value="SUPPORT_ADMIN">SUPPORT_ADMIN</option>
                             <option value="ADMIN">ADMIN</option>
                             <option value="SUPER_ADMIN">SUPER_ADMIN</option>
                           </select>

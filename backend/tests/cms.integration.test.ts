@@ -1,0 +1,97 @@
+/** Real-MongoDB checks for the CMS; skipped unless MongoDB is reachable. */
+import mongoose from 'mongoose';
+import request from 'supertest';
+import { parseBlocks } from '../../frontend/src/lib/richtext';
+
+const URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017';
+const DB = 'clearpath_cms_tmp';
+let app: import('express').Express;
+let up = false;
+const token: Record<string, string> = {};
+
+const call = (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, who?: string) => {
+  const req = request(app)[method](`/api/v1/cms${path}`);
+  return who ? req.set('Authorization', `Bearer ${token[who]}`) : req;
+};
+const post = { type: 'post', title: 'First article', slug: 'first-article', body: 'Hello' };
+const pdf = Buffer.from('%PDF-1.4 test').toString('base64');
+
+beforeAll(async () => {
+  process.env.JWT_ACCESS_SECRET = 'x'.repeat(40);
+  try { await mongoose.connect(URI, { dbName: DB, serverSelectionTimeoutMS: 3000 }); up = true; } catch { return; }
+  await mongoose.connection.dropDatabase();
+  ({ default: app } = await import('../src/server'));
+  const { signAccess } = await import('../src/middleware/auth');
+  const { User } = await import('../src/models/User');
+  for (const role of ['USER', 'CONTENT_ADMIN', 'HR_ADMIN', 'SUPPORT_ADMIN', 'SUPER_ADMIN'] as const) {
+    const u = await User.create({ email: `${role.toLowerCase()}@example.test`, role, status: 'active', emailVerified: true, authProvider: 'local', passwordHash: 'x' });
+    token[role] = signAccess(String(u._id), u.sessionVersion);
+  }
+}, 30000);
+
+afterAll(async () => { if (up) { await mongoose.connection.dropDatabase(); await mongoose.disconnect(); } });
+
+const it_ = (name: string, fn: () => Promise<void>) => it(name, async () => { if (up) await fn(); });
+
+describe('CMS', () => {
+  it_('keeps drafts private and shows changes as soon as they are published', async () => {
+    const made = await call('post', '/admin/content', 'CONTENT_ADMIN').send(post).expect(201);
+    await call('get', '/public/content/post/first-article').expect(404);
+    expect((await call('get', '/public/content?type=post')).body.items).toHaveLength(0);
+    await call('put', `/admin/content/${made.body.item._id}`, 'CONTENT_ADMIN').send({ ...post, status: 'published' }).expect(200);
+    const live = await call('get', '/public/content/post/first-article').expect(200);
+    expect(live.body.item.body).toBe('Hello');
+    expect(live.body.item.updatedBy).toBeUndefined();
+    await call('put', `/admin/content/${made.body.item._id}`, 'CONTENT_ADMIN').send(post).expect(200);
+    await call('get', '/public/content/post/first-article').expect(404);
+  });
+
+  it_('enforces each role on the server', async () => {
+    await call('post', '/admin/content').send(post).expect(401);
+    await call('post', '/admin/content', 'USER').send(post).expect(403);
+    await call('post', '/admin/content', 'HR_ADMIN').send({ ...post, slug: 'x' }).expect(403);
+    await call('get', '/admin/applications', 'CONTENT_ADMIN').expect(403);
+    await call('get', '/admin/enquiries', 'HR_ADMIN').expect(403);
+    await call('get', '/admin/media', 'SUPPORT_ADMIN').expect(403);
+    await call('get', '/admin/activity', 'CONTENT_ADMIN').expect(403);
+  });
+
+  it_('refuses to publish an unconfirmed testimonial or partner, and unsafe links', async () => {
+    await call('post', '/admin/content', 'CONTENT_ADMIN').send({ type: 'testimonial', title: 'Quote', slug: 'q', authorName: 'A', status: 'published' }).expect(422);
+    await call('post', '/admin/content', 'CONTENT_ADMIN').send({ type: 'partner', title: 'Org', slug: 'org', status: 'published' }).expect(422);
+    await call('post', '/admin/content', 'CONTENT_ADMIN').send({ type: 'partner', title: 'Org', slug: 'org', url: 'javascript:alert(1)' }).expect(422);
+  });
+
+  it_('takes applications for open roles only, and only PDF resumes', async () => {
+    const job = { type: 'job', title: 'Engineer', slug: 'engineer' };
+    const made = await call('post', '/admin/content', 'HR_ADMIN').send(job).expect(201);
+    const body = { jobSlug: 'engineer', name: 'Sam Lee', email: 'sam@example.test', resume: { filename: 'cv.pdf', data: pdf } };
+    await call('post', '/uploads/application').send(body).expect(404);
+    await call('put', `/admin/content/${made.body.item._id}`, 'HR_ADMIN').send({ ...job, status: 'published' }).expect(200);
+    await call('post', '/uploads/application').send({ ...body, resume: { filename: 'cv.pdf', data: Buffer.from('<html>').toString('base64') } }).expect(422);
+    await call('post', '/uploads/application').send(body).expect(201);
+    const { items } = (await call('get', '/admin/applications', 'HR_ADMIN').expect(200)).body;
+    const file = await call('get', `/admin/applications/${items[0]._id}/resume`, 'HR_ADMIN').expect(200);
+    expect(file.headers['content-disposition']).toContain('attachment');
+    const { Media } = await import('../src/models/Cms');
+    const resume = await Media.findOne({ purpose: 'resume' });
+    await call('get', `/public/media/${resume!.key}`).expect(404);
+  });
+
+  it_('stores contact messages, ignores bots, and records admin actions', async () => {
+    const msg = { name: 'Ana', email: 'ana@example.test', subject: 'Help', message: 'I need help with my account.' };
+    await call('post', '/public/contact').send(msg).expect(201);
+    await call('post', '/public/contact').send({ ...msg, website: 'http://spam' }).expect(201);
+    expect((await call('get', '/admin/enquiries', 'SUPPORT_ADMIN')).body.items).toHaveLength(1);
+    const actions = (await call('get', '/admin/activity', 'SUPER_ADMIN')).body.items.map((i: { action: string }) => i.action);
+    expect(actions).toEqual(expect.arrayContaining(['cms.create', 'cms.publish', 'cms.unpublish', 'cms.resume-download']));
+  });
+});
+
+describe('page text formatting', () => {
+  it('turns plain text into headings, lists and paragraphs without any HTML', () => {
+    expect(parseBlocks('## Title\n\nOne\ntwo\n\n- a\n- b\n\n<script>x</script>')).toEqual([
+      { kind: 'h', text: 'Title' }, { kind: 'p', text: 'One two' }, { kind: 'ul', items: ['a', 'b'] }, { kind: 'p', text: '<script>x</script>' },
+    ]);
+  });
+});

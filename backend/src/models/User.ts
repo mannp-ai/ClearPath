@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+export const ROLES = ['USER', 'CONTENT_ADMIN', 'HR_ADMIN', 'SUPPORT_ADMIN', 'ADMIN', 'SUPER_ADMIN'] as const;
+export type Role = (typeof ROLES)[number];
 export type AuthProvider = 'local' | 'google';
 
 export interface IUser extends Document {
@@ -27,7 +28,7 @@ const UserSchema = new Schema<IUser>({
   passwordHash: { type: String, required: false },
   googleId: { type: String, sparse: true, unique: true },
   authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
-  role: { type: String, enum: ['USER', 'ADMIN', 'SUPER_ADMIN'], default: 'USER' },
+  role: { type: String, enum: ROLES, default: 'USER' },
   status: { type: String, enum: ['active', 'deactivated'], default: 'active' },
   emailVerified: { type: Boolean, default: false },
   sessionVersion: { type: Number, default: 0 },

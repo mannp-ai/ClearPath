@@ -45,7 +45,7 @@ router.patch('/admin/users/:id/status', authMiddleware, requireRole('ADMIN', 'SU
 
 router.patch('/admin/users/:id/role', authMiddleware, requireRole('SUPER_ADMIN'), asyncHandler(async (req, res) => {
   if (!mongoId.test(req.params.id)) return res.status(404).json({ error: 'Not found' });
-  const parsed = z.object({ role: z.enum(['USER', 'ADMIN', 'SUPER_ADMIN']) }).safeParse(req.body);
+  const parsed = z.object({ role: z.enum(['USER', 'CONTENT_ADMIN', 'HR_ADMIN', 'SUPPORT_ADMIN', 'ADMIN', 'SUPER_ADMIN']) }).safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Invalid role' });
   const target = await User.findById(req.params.id).select('role status emailVerified');
   if (!target) return res.status(404).json({ error: 'Not found' });

@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import { authRouter } from './routes/auth';
 import { adminRouter } from './routes/admin';
+import { cmsRouter } from './routes/cms';
 import { loanRouter } from './routes/loans';
 import { scenarioRouter } from './routes/scenarios';
 import { refinancingRouter } from './routes/refinancing';
@@ -48,6 +49,8 @@ app.use(cors({
   credentials: true,
 }));
 
+// File uploads need more room; the general parser below skips bodies that are already read.
+app.use(['/api/v1/cms/uploads', '/api/cms/uploads'], express.json({ limit: '4200kb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
@@ -98,6 +101,8 @@ app.use('/api/v1', billingRouter);
 app.use('/api', billingRouter);
 app.use('/api/v1', reportsRouter);
 app.use('/api', reportsRouter);
+app.use('/api/v1', cmsRouter);
+app.use('/api', cmsRouter);
 
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Malformed JSON body' });

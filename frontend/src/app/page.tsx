@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { PayoffDemo } from '@/components/payoff-demo';
 import { ProductTabs } from '@/components/product-tabs';
+import { RichText } from '@/components/site';
+import { getContent } from '@/lib/cms';
+import { QUESTIONS } from '@/lib/faq';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 const primary = 'inline-flex min-h-12 items-center justify-center rounded-lg bg-[#d8f2a7] px-6 font-semibold text-[#0b0f1a] hover:bg-[#e8f9c8]';
@@ -13,18 +16,16 @@ const STEPS = [
 
 const LOST = ['Income-driven repayment', 'Public Service Loan Forgiveness', 'Federal deferment and forbearance', 'Disability and death discharge'];
 
-const QUESTIONS = [
-  ['Who is ClearPath for?', 'People repaying student loans, mainly in the United States, who want to see what their choices could cost before making them.'],
-  ['What does ClearPath not do?', 'It does not lend money, arrange refinancing, take or move payments, or connect to your bank or loan servicer.'],
-  ['Does it cost anything?', 'No. ClearPath is free for students and graduates, including saved plans, reminders and PDF reports.'],
-  ['What do I need to start?', 'The balance, interest rate and minimum monthly payment for each loan. No account numbers or Social Security number.'],
-  ['Does it cover federal repayment plans?', 'Partly. It estimates the Standard plans and the Repayment Assistance Plan from published rules, and says how well each rule could be verified. It does not model forgiveness programs such as PSLF, and your servicer decides your actual plan and payment.'],
-  ['Are the results guaranteed?', 'No. They are estimates from the figures you enter. Your loan servicer decides your actual terms.'],
-];
-
-export default function Home() {
+export default async function Home() {
+  // An announcement administrators can publish as the page with web address "home".
+  const note = await getContent('page', 'home');
   return (
     <main>
+      {note && (
+        <aside aria-label={note.title} className="border-b border-[#d5ded9] bg-[#eef8dc]">
+          <div className={`${wrap} py-4`}><h2 className="font-head font-semibold">{note.title}</h2><RichText source={note.body} /></div>
+        </aside>
+      )}
       <section className="cp-lines overflow-hidden bg-[#0f3d32] text-white">
         {/* Phones get a tighter first screen so the top of the live example is visible without scrolling. */}
         <div className={`${wrap} grid items-center gap-8 py-8 sm:gap-12 sm:py-12 lg:grid-cols-[1fr_1.05fr] lg:py-16`}>

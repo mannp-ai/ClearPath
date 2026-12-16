@@ -24,10 +24,12 @@ const SETTINGS_LINK = { href: '/settings', label: 'Settings', icon: Settings };
 const ADMIN_LINK = { href: '/admin', label: 'Admin', icon: ShieldCheck };
 
 const PUBLIC_LINKS = [
-  { href: '/#features', label: 'What you get' },
-  { href: '/#how-it-works', label: 'How it works' },
-  { href: '/#questions', label: 'Questions' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/product', label: 'Product' },
+  { href: '/insights', label: 'Insights' },
+  { href: '/careers', label: 'Careers' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export default function Navigation() {
@@ -55,24 +57,6 @@ export default function Navigation() {
     };
   }, [pathname]);
 
-  // Marks the header link for the section being read on the landing page.
-  const [section, setSection] = useState('');
-  useEffect(() => {
-    if (pathname !== '/') return;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) setSection(entry.target.id);
-        else setSection((current) => (current === entry.target.id ? '' : current));
-      }),
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    PUBLIC_LINKS.forEach((link) => {
-      const target = document.getElementById(link.href.slice(2));
-      if (target) observer.observe(target);
-    });
-    return () => observer.disconnect();
-  }, [pathname]);
-
   const signOut = async () => {
     try {
       await logout();
@@ -85,7 +69,9 @@ export default function Navigation() {
   };
 
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
-  const accountLinks = isAdmin ? [SETTINGS_LINK, ADMIN_LINK] : [SETTINGS_LINK];
+  // Other staff roles manage website content only.
+  const staffLink = isAdmin ? ADMIN_LINK : user && user.role !== 'USER' ? { ...ADMIN_LINK, href: '/admin/cms', label: 'Content' } : null;
+  const accountLinks = staffLink ? [SETTINGS_LINK, staffLink] : [SETTINGS_LINK];
 
   const menuButton = (
     <button
@@ -182,15 +168,15 @@ export default function Navigation() {
   const signedOut = (
     <>
       <Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-medium text-white hover:bg-white/10">
-        Log in
+        Sign in
       </Link>
       <Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#d8f2a7] px-4 text-sm font-semibold text-[#0b0f1a] hover:bg-[#e8f9c8]">
-        Check my loans
+        Get started
       </Link>
     </>
   );
   const publicLinks = PUBLIC_LINKS.map((link) => (
-    <Link key={link.href} href={link.href} onClick={() => setOpenOn(null)} aria-current={pathname === '/' && link.href === `/#${section}` ? 'location' : undefined} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-[#d5ded9] underline-offset-8 hover:text-white aria-[current=location]:text-[#d8f2a7] aria-[current=location]:underline aria-[current=location]:decoration-2">
+    <Link key={link.href} href={link.href} onClick={() => setOpenOn(null)} aria-current={(link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)) ? 'page' : undefined} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-[#d5ded9] underline-offset-8 hover:text-white aria-[current=page]:text-[#d8f2a7] aria-[current=page]:underline aria-[current=page]:decoration-2">
       {link.label}
     </Link>
   ));
@@ -202,14 +188,14 @@ export default function Navigation() {
         <Link href="/" className="text-white">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden items-center md:flex">
+        <nav aria-label="Main" className="hidden items-center lg:flex">
           {publicLinks}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">{auth}</div>
-        <div className="md:hidden">{menuButton}</div>
+        <div className="hidden items-center gap-2 lg:flex">{auth}</div>
+        <div className="lg:hidden">{menuButton}</div>
       </div>
       {open && (
-        <div className="flex flex-col border-t border-white/10 px-4 pb-4 pt-2 md:hidden">
+        <div className="flex flex-col border-t border-white/10 px-4 pb-4 pt-2 lg:hidden">
           <nav aria-label="Mobile" className="flex flex-col">
             {publicLinks}
           </nav>

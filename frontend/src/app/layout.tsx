@@ -13,6 +13,13 @@ export const metadata: Metadata = {
   description: "Put your student loans in one place, compare Avalanche and Snowball repayment, and test a refinance rate. Estimates only. Not a lender.",
 };
 
+const FOOTER: [string, [string, string][]][] = [
+  ['Company', [['/about', 'About'], ['/careers', 'Careers'], ['/partners', 'Partners'], ['/testimonials', 'Testimonials']]],
+  ['Product', [['/product', 'What it does'], ['/#how-it-works', 'How it works']]],
+  ['Resources', [['/insights', 'Insights'], ['/faqs', 'FAQs']]],
+  ['Support', [['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+];
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`h-full antialiased ${bricolage.variable}`}>
@@ -32,20 +39,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Logo className="text-white" />
                 <p className="font-editorial mt-5 text-4xl leading-tight text-[#d8f2a7] sm:text-5xl">Clarity for what&rsquo;s next.</p>
               </div>
-              <nav aria-label="Footer">
-                <ul className="flex flex-col sm:flex-row sm:gap-2">
-                  {[
-                    ['/#features', 'What you get'],
-                    ['/#how-it-works', 'How it works'],
-                    ['/#questions', 'Questions'],
-                  ].map(([href, label]) => (
-                    <li key={href}>
-                      <Link href={href} className="inline-flex min-h-11 items-center rounded-lg font-medium text-white underline-offset-8 hover:text-[#d8f2a7] hover:underline sm:px-3">
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+              <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-6 sm:grid-cols-4">
+                {FOOTER.map(([heading, links]) => (
+                  <div key={heading}>
+                    <p className="text-sm font-semibold text-[#d8f2a7]">{heading}</p>
+                    <ul className="mt-1">
+                      {links.map(([href, label]) => (
+                        <li key={href}>
+                          <Link href={href} className="inline-flex min-h-9 items-center text-sm text-white underline-offset-4 hover:underline">{label}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </nav>
             </div>
             <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm sm:flex-row sm:justify-between sm:gap-8">
