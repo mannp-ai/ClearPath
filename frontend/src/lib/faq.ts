@@ -22,7 +22,7 @@ export const MORE_QUESTIONS: [string, [string, string][]][] = [
     ['How is my account protected?', 'Passwords are stored only as a one-way hash, and your sign-in is kept in cookies that page scripts cannot read. No online service can promise complete security, so use a password you do not use elsewhere.'],
     ['Can I download my data?', 'Yes. Sign in, open Settings and choose "Download my data". You get one file with your account details and everything saved in it.'],
     ['Can I delete my account?', 'Yes. In Settings, choose "Delete my account" and confirm with your password, or your email address if you only use Google. Your account, loans, plans and reminders are removed and cannot be recovered.'],
-    ['Does deleting my account remove messages I sent you?', 'No. Contact-form messages and job applications are kept separately from accounts. Use the Contact page to ask for them to be removed.'],
+    ['Does deleting my account remove messages I sent you?', 'No. Contact-form messages and job applications are kept separately from accounts. Use the Customer support page to ask for them to be removed.'],
   ]],
   ['Saving your work', [
     ['How many loans and plans can I save?', 'Up to 50 loans and 50 saved repayment plans. Delete an old plan to make room for a new one.'],

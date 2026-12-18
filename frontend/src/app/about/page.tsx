@@ -35,7 +35,7 @@ export default async function AboutPage() {
   return (
     <CmsPage page={await getContent('page', 'about')} title="About ClearPath" intro={INTRO} fallback={story}>
       <div className="mt-10"><StagePicker /></div>
-      <p className="mt-8 text-sm">Questions? <Link href="/contact" className="font-semibold underline">Contact us</Link>.</p>
+      <p className="mt-8 text-sm">Questions? <Link href="/contact" className="font-semibold underline">Customer support</Link>.</p>
     </CmsPage>
   );
 }

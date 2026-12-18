@@ -36,7 +36,7 @@ const PUBLIC_LINKS = [
   { href: '/product', label: 'Product' },
   { href: '/learn', label: 'Learn' },
   { href: '/calculator', label: 'Calculator' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/contact', label: 'Customer support' },
 ];
 
 export default function Navigation() {

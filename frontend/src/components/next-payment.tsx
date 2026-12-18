@@ -11,6 +11,16 @@ function duration(months: number) {
   return [y && `${y} year${y === 1 ? '' : 's'}`, m && `${m} month${m === 1 ? '' : 's'}`].filter(Boolean).join(' ');
 }
 
+// A plain list instead of a date picker: browsers show an empty month box as "---------, ----". Starts the month after next, as "Next month" is the default.
+function startMonths(current: string, today = new Date()): [string, string][] {
+  const list: [string, string][] = Array.from({ length: 36 }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth() + 2 + i, 1);
+    return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, d.toLocaleString('en-US', { month: 'long', year: 'numeric' })];
+  });
+  // A month saved earlier that has since passed stays selectable rather than showing blank.
+  return current && !list.some(([v]) => v === current) ? [[current, current], ...list] : list;
+}
+
 // The one thing a borrower needs: what to pay, where the extra goes and when it ends.
 export function NextPayment({ loans, plan, extra, money, children }: { loans: LoanRecord[]; plan: RepaymentComparison; extra: number; money: (v: number | string) => string; children?: ReactNode }) {
   const { userId } = usePreferences();
@@ -43,7 +53,10 @@ export function NextPayment({ loans, plan, extra, money, children }: { loans: Lo
       </dl>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <label htmlFor="first-payment" className="text-sm font-semibold">When do your payments start?</label>
-        <input id="first-payment" type="month" className="cp-input w-auto" placeholder="YYYY-MM" value={firstPayment} onChange={(e) => setFirstPayment(e.target.value)} />
+        <select id="first-payment" className="cp-input w-auto" value={firstPayment} onChange={(e) => setFirstPayment(e.target.value)}>
+          <option value="">Next month</option>
+          {startMonths(firstPayment).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
       </div>
       <p className="mt-2 text-sm text-[#d5e2dc]">
         {later ? 'Interest that builds before your first payment is not included.' : 'Still studying or in your grace period? Pick the month of your first payment.'}{' '}

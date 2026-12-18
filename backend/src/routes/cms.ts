@@ -7,6 +7,7 @@ import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { emailLimiter } from '../middleware/emailLimiter';
 import { AuditLog } from '../models/AuditLog';
+import { sendEnquiryAlert } from '../services/mailer';
 import { Application, CONTENT_TYPES, Content, Enquiry, Media, type ContentType } from '../models/Cms';
 import type { Role } from '../models/User';
 import { STARTER_LESSONS } from '../services/learn/starter';
@@ -105,6 +106,7 @@ router.post('/cms/public/contact', ...limit(5), formLimiter, asyncHandler(async 
   if (!website) {
     if (await Enquiry.countDocuments({ status: 'new' }) >= MAX_NEW_ENQUIRIES) return res.status(503).json(FULL);
     await Enquiry.create(enquiry);
+    sendEnquiryAlert(enquiry).catch(() => {}); // the message is saved either way
   }
   return res.status(201).json({ received: true });
 }));

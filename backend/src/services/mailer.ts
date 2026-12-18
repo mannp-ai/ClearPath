@@ -199,3 +199,17 @@ export async function sendReminderEmail(email: string, subject: string, body: st
     text: `${body}\n\nYou are receiving this because you turned on email notifications in ClearPath. You can turn them off in your notification settings.`,
   });
 }
+
+// Tells the team a Contact message arrived. Plain text, sent to ENQUIRY_NOTIFY_EMAIL; does nothing when that is unset.
+export async function sendEnquiryAlert(e: { name: string; email: string; subject: string; message: string }): Promise<void> {
+  const to = process.env.ENQUIRY_NOTIFY_EMAIL;
+  if (!to) return;
+  const one = (s: string) => s.replace(/\s+/g, ' ').trim();
+  await createTransport().sendMail({
+    from: process.env.EMAIL_FROM || 'noreply@clearpath.local',
+    to,
+    replyTo: { name: one(e.name), address: e.email },
+    subject: `New ClearPath message: ${one(e.subject)}`.slice(0, 200),
+    text: `From: ${one(e.name)} <${e.email}>\nSubject: ${one(e.subject)}\n\n${e.message}\n\nAlso in the admin Enquiries tab. Reply to this email to answer them.`,
+  });
+}

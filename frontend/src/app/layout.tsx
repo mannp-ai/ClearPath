@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 };
 
 const FOOTER: [string, [string, string][]][] = [
-  ['Company', [['/about', 'About']]],
+  ['Company', [['/about', 'About'], ['/contact', 'Customer support']]],
   ['Product', [['/product', 'What it does'], ['/#how-it-works', 'How it works']]],
   ['Resources', [['/learn', 'Learning centre'], ['/calculator', 'Loan calculator'], ['/faqs', 'FAQs']]],
-  ['Support', [['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+  ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms']]],
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
