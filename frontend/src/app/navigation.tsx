@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, Landmark, BookmarkCheck, GraduationCap, CalendarClock } from 'lucide-react';
-import { fetchCurrentUser, getApiErrorMessage, logout, type SessionUser } from '@/lib/api';
+import { getApiErrorMessage, logout } from '@/lib/api';
+import { usePreferences } from '@/lib/preferences';
 import { Logo } from '@/components/logo';
 
 // Routes behind the route guard get the sidebar shell; everything else gets the public header.
@@ -39,8 +40,9 @@ const PUBLIC_LINKS = [
 ];
 
 export default function Navigation() {
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The preferences provider already asks who is signed in (once per page change); the nav just reads it.
+  const { user, ready, clearUser } = usePreferences();
+  const loading = !ready;
   // Remembering the path the menu was opened on closes it on every navigation.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const router = useRouter();
@@ -48,25 +50,10 @@ export default function Navigation() {
   const open = openOn === pathname;
   const isApp = APP_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
-  useEffect(() => {
-    let active = true;
-    fetchCurrentUser()
-      .then((currentUser) => {
-        if (active) setUser(currentUser);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
-
   const signOut = async () => {
     try {
       await logout();
-      setUser(null);
+      clearUser();
       setOpenOn(null);
       router.push('/');
     } catch (logoutError: unknown) {

@@ -1,4 +1,4 @@
-import { connection } from 'next/server';
+import { cache } from 'react';
 
 // Shared CMS types and the server-side reader for published content.
 export type ContentType = 'page' | 'post' | 'job' | 'partner' | 'testimonial' | 'faq' | 'lesson';
@@ -12,13 +12,12 @@ export type Content = {
 
 export const mediaUrl = (key: string) => `/api/v1/cms/public/media/${key}`;
 
-// Pages are rendered on the server and never cached, so publishing and unpublishing show at once.
+// Published content is cached for a minute, so publishing and unpublishing show within 60 seconds.
 // null means "could not be loaded", which pages say honestly instead of pretending there is nothing.
 async function read<T>(path: string): Promise<T | null> {
-  await connection(); // per request, never prerendered at build
   const base = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
   try {
-    const res = await fetch(`${base}/api/v1/cms/public/${path}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`${base}/api/v1/cms/public/${path}`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(8000) });
     if (res.status === 404) return {} as T;
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
@@ -30,10 +29,10 @@ export const listContent = async (type: ContentType, category?: string) =>
   (await read<{ items: Content[] }>(`content?type=${type}${category ? `&category=${encodeURIComponent(category)}` : ''}`))?.items ?? null;
 
 // undefined = not published; null = could not be loaded.
-export async function getContent(type: ContentType, slug: string): Promise<Content | null | undefined> {
+export const getContent = cache(async (type: ContentType, slug: string): Promise<Content | null | undefined> => {
   const data = await read<{ item?: Content }>(`content/${type}/${encodeURIComponent(slug)}`);
   return data === null ? null : data.item;
-}
+});
 
 export async function contentMetadata(type: ContentType, slug: string, title: string, description: string) {
   const item = await getContent(type, slug);

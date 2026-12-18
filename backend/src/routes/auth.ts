@@ -435,4 +435,15 @@ router.get('/auth/me', authMiddleware, asyncHandler(async (req, res) => {
   return res.json({ user });
 }));
 
+// Like /auth/me, but a visitor with no session cookies gets 200 { user: null } instead of a 401,
+// so the browser does not run a pointless token refresh on every page for signed-out people.
+router.get('/auth/session', (req, res, next) => {
+  if (!req.cookies?.access_token && !req.cookies?.refresh_token && !req.headers.authorization) return res.json({ user: null });
+  return next();
+}, authMiddleware, asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user!.id).select('-passwordHash -sessionVersion');
+  if (!user) return res.status(404).json({ error: 'Not found' });
+  return res.json({ user });
+}));
+
 export const authRouter = router;

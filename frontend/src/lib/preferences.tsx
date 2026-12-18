@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { fetchCurrentUser, updatePreferences, type Preferences } from './api';
+import { fetchCurrentUser, updatePreferences, type Preferences, type SessionUser } from './api';
 import { allCurrencies, countryFromLocale, defaultCurrencyForCountry, DEFAULT_CURRENCY, localeFor } from './currency';
 
 type Ctx = {
@@ -11,6 +11,8 @@ type Ctx = {
   locale: string;
   ready: boolean;
   userId?: string;
+  user?: SessionUser;
+  clearUser: () => void;
   save: (p: Preferences) => Promise<void>;
 };
 
@@ -18,6 +20,7 @@ const PreferencesContext = createContext<Ctx>({
   currency: DEFAULT_CURRENCY,
   locale: 'en-US',
   ready: false,
+  clearUser: () => {},
   save: async () => {},
 });
 
@@ -26,7 +29,8 @@ export const usePreferences = () => useContext(PreferencesContext);
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Preferences>({});
   const [ready, setReady] = useState(false);
-  const [userId, setUserId] = useState<string>();
+  const [user, setUser] = useState<SessionUser>();
+  const userId = user?._id;
   const hydrated = useHydrated(); // navigator.language must not affect the first (server-matching) render
   const pathname = usePathname();
 
@@ -36,7 +40,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     fetchCurrentUser()
       .then(async (user) => {
         if (!active) return;
-        setUserId(user._id);
+        setUser(user);
         if (user.preferences?.currency) return setPrefs(user.preferences);
         // Initial setup only: derive from the browser locale once, then persist so it is never silently overwritten.
         const country = countryFromLocale(navigator.language);
@@ -49,7 +53,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch(() => {
-        if (active) setUserId(undefined);
+        if (active) setUser(undefined);
       })
       .finally(() => {
         if (active) setReady(true);
@@ -58,6 +62,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [pathname]);
+
+  const clearUser = useCallback(() => setUser(undefined), []);
 
   const save = useCallback(async (p: Preferences) => {
     const user = await updatePreferences(p);
@@ -71,9 +77,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       locale: localeFor(prefs.country, hydrated ? navigator.language : 'en-US'),
       ready,
       userId,
+      user,
+      clearUser,
       save,
     }),
-    [prefs, ready, userId, save, hydrated],
+    [prefs, ready, userId, user, clearUser, save, hydrated],
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

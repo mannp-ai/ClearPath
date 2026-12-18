@@ -190,7 +190,9 @@ export async function logout() {
 }
 
 export async function fetchCurrentUser(): Promise<SessionUser> {
-  const { data } = await api.get<{ user: SessionUser }>('/api/v1/auth/me');
+  // /auth/session answers 200 with a null user for visitors, so signed-out pages skip the pointless refresh call.
+  const { data } = await api.get<{ user: SessionUser | null }>('/api/v1/auth/session');
+  if (!data.user) throw new Error('Not signed in');
   return data.user;
 }
 
