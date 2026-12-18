@@ -1,232 +1,158 @@
 ---
-name: ClearPath Financial System
+name: ClearPath Design System
+description: Current UI foundation. Checked against the live site (www.clearpath.cv) and frontend/src/app/globals.css on 2026-12-18. If they disagree, globals.css wins.
 colors:
-  surface: '#f9f9ff'
-  surface-dim: '#d1daf4'
-  surface-bright: '#f9f9ff'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#f1f3ff'
-  surface-container: '#e9edff'
-  surface-container-high: '#e1e8ff'
-  surface-container-highest: '#d9e2fc'
-  on-surface: '#121b2e'
-  on-surface-variant: '#434654'
-  inverse-surface: '#273044'
-  inverse-on-surface: '#edf0ff'
-  outline: '#747685'
-  outline-variant: '#c4c5d6'
-  surface-tint: '#2854cc'
-  primary: '#214fc7'
-  on-primary: '#ffffff'
-  primary-container: '#4169e1'
-  on-primary-container: '#f8f7ff'
-  inverse-primary: '#b6c4ff'
-  secondary: '#006c53'
-  on-secondary: '#ffffff'
-  secondary-container: '#91f2cf'
-  on-secondary-container: '#007056'
-  tertiary: '#7b5000'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#9b6700'
-  on-tertiary-container: '#fff6ef'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#dce1ff'
-  primary-fixed-dim: '#b6c4ff'
-  on-primary-fixed: '#00164e'
-  on-primary-fixed-variant: '#003baf'
-  secondary-fixed: '#94f5d2'
-  secondary-fixed-dim: '#78d8b7'
-  on-secondary-fixed: '#002117'
-  on-secondary-fixed-variant: '#00513e'
-  tertiary-fixed: '#ffddb3'
-  tertiary-fixed-dim: '#feba53'
-  on-tertiary-fixed: '#291800'
-  on-tertiary-fixed-variant: '#624000'
-  background: '#f9f9ff'
-  on-background: '#121b2e'
-  surface-variant: '#d9e2fc'
+  brand: '#0f3d32'
+  brand-hover: '#0a2e25'
+  brand-active: '#07221b'
+  accent-lime: '#d8f2a7'
+  accent-lime-hover: '#e8f9c8'
+  brand-faint: '#eef8dc'
+  brand-border: '#c4e58f'
+  canvas: '#fafbf9'
+  panel: '#eef0ec'
+  card: '#ffffff'
+  warm: '#f3efe7'
+  border: '#e5e8ee'
+  border-control: '#cfd4dc'
+  border-field: '#8b95a1'
+  text-primary: '#0b0f1a'
+  text-secondary: '#2b3140'
+  text-muted: '#55606e'
+  text-subtle: '#667085'
+  positive: '#0f6b53'
+  positive-surface: '#ecfdf5'
+  positive-border: '#a7f3d0'
+  warning: '#6b4300'
+  warning-surface: '#fffbeb'
+  warning-border: '#f2d58a'
+  error: '#b91c1c'
+  error-surface: '#fef2f2'
+  error-border: '#fecaca'
+  info: '#2563a8'
+  info-surface: '#eaf1fa'
+  on-dark-text: '#d5ded9'
+  on-dark-muted: '#c9d8d1'
 typography:
-  display-kpi:
-    fontFamily: Geist
-    fontSize: 3rem
+  heading:
+    fontFamily: Bricolage Grotesque
     fontWeight: '600'
-    lineHeight: 3.5rem
     letterSpacing: -0.03em
-  display-kpi-mobile:
+    note: Loaded from Google at build time by next/font; exposed as --font-head and --font-editorial.
+  interface:
     fontFamily: Geist
-    fontSize: 2.25rem
+    note: Self-hosted from /public/fonts. Body, forms, tables and figures.
+  mono:
+    fontFamily: Geist Mono
+    note: Self-hosted. Code and fixed-width figures only.
+  page-title:
+    fontSize: 1.75rem
+    lineHeight: 1.2
     fontWeight: '600'
-    lineHeight: 2.75rem
-    letterSpacing: -0.025em
-  headline-lg:
-    fontFamily: Geist
-    fontSize: 2rem
-    fontWeight: '600'
-    lineHeight: 2.5rem
     letterSpacing: -0.02em
-  headline-lg-mobile:
-    fontFamily: Geist
-    fontSize: 1.5rem
-    fontWeight: '600'
-    lineHeight: 2rem
-    letterSpacing: -0.015em
-  headline-md:
-    fontFamily: Geist
-    fontSize: 1.375rem
-    fontWeight: '600'
-    lineHeight: 1.75rem
-    letterSpacing: -0.015em
-  headline-sm:
-    fontFamily: Geist
-    fontSize: 1.125rem
-    fontWeight: '600'
-    lineHeight: 1.5rem
-    letterSpacing: -0.01em
-  body-lg:
-    fontFamily: Inter
-    fontSize: 1rem
-    fontWeight: '400'
-    lineHeight: 1.5rem
-  body-md:
-    fontFamily: Inter
-    fontSize: 0.875rem
-    fontWeight: '400'
-    lineHeight: 1.375rem
-  body-sm:
-    fontFamily: Inter
-    fontSize: 0.8125rem
-    fontWeight: '400'
-    lineHeight: 1.25rem
-  metric-table:
-    fontFamily: Geist
-    fontSize: 0.875rem
-    fontWeight: '500'
-    lineHeight: 1.25rem
-  label-caps:
-    fontFamily: Geist
-    fontSize: 0.6875rem
-    fontWeight: '600'
-    lineHeight: 1rem
-    letterSpacing: 0.05em
-  label-md:
-    fontFamily: Inter
-    fontSize: 0.8125rem
-    fontWeight: '500'
-    lineHeight: 1.125rem
+  body:
+    lineHeight: 1.6
 rounded:
-  sm: 0.25rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
-  full: 9999px
-spacing:
-  gutter: 1.5rem
-  gutter-sm: 1rem
-  gutter-lg: 2rem
-  margin: 2rem
-  margin-sm: 1rem
-  margin-lg: 3rem
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 1rem
-  space-lg: 1.5rem
-  space-xl: 2rem
-  space-2xl: 3rem
+  control: 0.5rem
+  card: 0.75rem
+  pill: 9999px
+sizing:
+  touch-target: 2.75rem
+  sidebar: 15rem
+  content-max: 72rem
 ---
 
-## Brand & Style
+# ClearPath design system
 
-The design system projects mathematical rigor, quiet confidence, and institutional trust for high-debt borrowers seeking optimization and debt relief. Rooted in high-performance fintech aesthetics—balancing the operational sharpness of Linear with the refined spatial composure of Mercury and Stripe—the experience prioritizes legibility, financial reassurance, and rapid decision modeling over ornamental distraction.
+This file describes the interface as it is built today. The source of truth is `frontend/src/app/globals.css` (tokens and `cp-*` classes) and `frontend/src/app/layout.tsx` (fonts). Reuse the `cp-*` classes; do not restyle components one by one.
 
-### Visual Style
-- **Minimal Precision & Tonal Structure:** Structural boundaries rely on delicate 1px neutral borders and micro-tinted surface tiers rather than heavy shadows.
-- **Instrument-Grade UI:** High-density data layouts, structured financial comparisons, tabular numerical alignment, and restrained interaction feedback communicate computational accuracy.
-- **Calm Velocity:** Interactions feel instantaneous and grounded. Transitions employ tight ease-out curves (150ms–200ms) with zero theatrical bounce.
+## Brand and feel
 
-## Colors
+ClearPath is a student-loan repayment and refinancing modeller. It should feel calm, plain and trustworthy for borrowers who are anxious about money. It gives estimates, not advice, and never looks like a lender.
 
-The palette establishes an authoritative, high-clarity environment engineered for complex debt amortizations and scenario comparisons.
+- Deep forest green carries the brand; a light lime marks the single main action or highlight.
+- A warm off-white canvas, white cards and thin borders. No heavy shadows.
+- Short, plain copy. Numbers are the hero, so keep them large and aligned.
+- Everything is free for students and graduates. The design shows no paywall, upgrade prompt or sponsor claim.
 
-- **Primary Canvas & Surfaces:** Background canvases use `#F8FAFC`, stepping into pure `#FFFFFF` for interactive cards, data tables, and input groups. Secondary panels and table headers sit on `#F1F5F9`.
-- **Text & Hierarchy:** Text relies on high-contrast `#172033` for primary metrics, headers, and values, balanced by `#667085` for meta-labels, sub-metrics, and structural guides.
-- **Functional Accents:**
-  - **Royal Blue (`#4169E1`):** Applied strictly to primary actions, interactive focus rings, active simulation paths, and primary debt scenarios.
-  - **Payoff Emerald (`#168568`):** Reserved exclusively for positive delta indicators, cumulative interest saved, balance drops, and accelerated debt-free milestones.
-  - **Warning Amber (`#D99A36`):** Identifies variable-rate risk, capitalization events, and penalty thresholds.
-  - **Error Crimson (`#DC5252`):** Highlights payment shortfalls, unlinked servicers, and amortization calculation errors.
-- **Dividers & Structural Borders:** Universal border delimiter is `#E6EAF0`, providing crisp, hair-thin isolation across light backgrounds without visual clutter.
+## Colour
+
+| Role | Value | Use |
+|---|---|---|
+| Brand green | `#0f3d32` (hover `#0a2e25`) | Primary buttons, links, focus, sidebar, footer, progress fill |
+| Lime accent | `#d8f2a7` (hover `#e8f9c8`) | Main action on a dark green background, highlights, selection |
+| Canvas | `#fafbf9` | Page background |
+| Panel | `#eef0ec` | Inactive bands, skeletons, subtle borders |
+| Card | `#ffffff` with `#e5e8ee` border | Cards, tables, inputs |
+| Faint green | `#eef8dc` (border `#c4e58f`) | Hover and selected states, gentle emphasis |
+| Warm | `#f3efe7` | Occasional warm sections |
+
+Text: `#0b0f1a` for headings and key figures, `#2b3140` for body, `#55606e` for labels and help text (the default muted colour; passes AA on the canvas), `#667085` only for large or non-essential text.
+
+Status colours always pair a text colour with its surface and border, and always come with words or an icon, never colour alone:
+- **Positive** `#0f6b53` on `#ecfdf5`, border `#a7f3d0`: interest saved, paid off, success.
+- **Warning** `#6b4300` on `#fffbeb` (or `#fff3d6`), border `#f2d58a` or `#fde68a`: risk, check this. Orange tints `#fff7ed` with border `#fed7aa` appear for softer cautions.
+- **Error** `#b91c1c` on `#fef2f2`, border `#fecaca`: failures and blocked actions (for example mixed currencies).
+- **Info** `#2563a8` on `#eaf1fa`: neutral notes.
 
 ## Typography
 
-Typographic scale prioritizes scannability and structural alignment.
+- **Headings:** Bricolage Grotesque, weight 600, tight tracking (`-0.03em`), balanced wrapping. Use the `font-head` class. `font-editorial` is the same face for large display lines; it keeps the same weight as other headings.
+- **Interface:** Geist for body, labels, forms and tables. Geist Mono is for code only.
+- **Figures:** use `tabular-nums` for money, rates and dates so columns line up.
+- **Page title:** `.cp-masthead` gives the h1 (1.75rem, 600) and a muted line under it.
+- Body line height is 1.6. Paragraphs use `text-wrap: pretty`.
 
-- **Typeface Roles:**
-  - **Geist:** Selected for all headlines, numeric displays, telemetry cards, and data metrics. Enables crisp, technical geometric forms.
-  - **Inter:** Selected for narrative explanations, body copy, form labels, and instructional disclaimers. Delivers high legibility at dense standard sizes.
-- **Tabular Numerals (`tnum`):** All financial metrics, rate values, payoff months, and amortization figures must enforce OpenType `font-variant-numeric: tabular-nums; lining-nums;` to prevent layout shift during slider manipulations and real-time modeling.
-- **Uppercase Labels:** System metrics and column categories utilize `label-caps` styled with standard uppercase transform and wide tracking to act as clear categorical delimiters.
+## Layout
 
-## Layout & Spacing
+- **Public header:** sticky, 4rem (`h-16`) tall, solid brand green with a faint white bottom border. The logo mark (two stacked chevrons) and "ClearPath" are white on the left. From 1024px the links (Home, About, Product, Learn, Calculator, Contact) sit on the right in `#d5ded9`, turn white on hover, and the current page is lime `#d8f2a7` and underlined. Below 1024px they collapse into a menu button. Each link is at least 2.75rem tall.
+- **Public pages:** content in a container up to `max-w-6xl` (72rem) with `px-4` on phones and `px-6` from `sm`. Reading text uses narrower widths (`max-w-2xl` to `max-w-4xl`, forms `max-w-md`). The footer is dark green (`cp-site-footer`) with `#c9d8d1` text, a large oversized logo mark at 7% opacity in the corner and the line "Clarity for what's next." in Bricolage.
+- **Landing page rhythm:** a dark green hero with `cp-lines` and white text, then warm `#f3efe7` and white sections with 4rem to 5rem vertical padding, and a dark green closing band with `cp-lines` and a centred lime button.
+- **Signed-in app** (taken from the code; these screens need a login, so I could not view them on the live site): a fixed dark green sidebar (`cp-sidebar`, 15rem wide) from 1024px up. The body gets 15rem of left padding and the footer is hidden. On smaller screens the sidebar becomes a menu button.
+- **Sidebar order:** four everyday links (Home, My loans, My plan, Learn), then "More tools", then Settings and, for staff, Admin or Content. Modules set aside for now (planner, windfall, programs, actions) are hidden by `frontend/src/middleware.ts`.
+- Use a skip link at the top of every page that jumps to `#main-content`.
 
-A strict 8px structural rhythm governs all structural shells, card gaps, and metric cells.
+## Shape and depth
 
-### Layout Philosophy
-- **Standard Layout:** 12-column responsive fluid grid pinned to a maximum content container width of 1440px with dynamic side margins.
-- **Sidebar & Shell:** Fixed left navigation (240px wide on desktop), with fluid right application workspace.
-- **Breakpoints:**
-  - **Desktop (≥ 1280px):** 12 columns, 32px (`space-xl`) canvas margins, 24px (`space-lg`) gutters. Metrics stack up to 4 across.
-  - **Tablet (768px – 1279px):** 8 columns, 24px canvas margins, 16px gutters. Comparison cards stack 2 across; secondary panels collapse into drawer overlays.
-  - **Mobile (< 768px):** 4 columns, 16px canvas margins, 16px gutters. Dashboard metrics and loan split rows stack into vertical full-width cards. Fixed bottom bar for quick payoff scenario triggers.
+- Controls (buttons, inputs, selects): `0.5rem` radius.
+- Cards and grouped figures: `0.75rem` radius, 1px `#e5e8ee` border, no shadow.
+- Large panels on the landing page (the sample-loans demo, feature panels): `rounded-2xl` (1rem).
+- Pills (badges, tags): fully rounded.
+- Depth comes from the border and the canvas, card and panel steps. Buttons carry only a faint `0 1px 2px` shadow.
+- `.cp-stats` joins a row of key figures into one ruled band. `.cp-lines` is the soft ruled-curve graphic on dark green.
 
-## Elevation & Depth
+## Components (use the classes)
 
-Depth is established primarily through hairline borders, contrasting surface fills, and micro-diffused ambient shadows.
+- **Card:** `.cp-card`.
+- **Input:** `.cp-input`. 2.75rem tall, 1px `#8b95a1` border, 1rem text. On focus the border turns brand green with a soft 3px ring.
+- **Primary button:** `.cp-btn-primary`. Brand green, white text, hover `#0a2e25`.
+- **Lime button:** `.cp-btn-lime`. Only on dark green backgrounds.
+- **Secondary button:** `.cp-btn-secondary`. White, `#cfd4dc` border, hover `#eef8dc`.
+- **Progress:** `.cp-progress`. A 0.5rem rounded bar with a green fill and a light track, so zero does not look full.
+- **Loading:** `.skeleton` with the shimmer, sized like the content it replaces.
+- **Tables and lists:** white card, thin row dividers, figures right-aligned in tabular numerals.
+- **Errors and notices:** a bordered box in the matching status colours, with text that says what to do next.
 
-- **Base Layering (Flat Plane System):**
-  - **Level 0 (Canvas):** `#F8FAFC` — Base viewport background.
-  - **Level 1 (Sub-Panel / Header):** `#F1F5F9` — Inactive table bands, segmented toggle wells, card header blocks.
-  - **Level 2 (Active Cards / Data Surfaces):** `#FFFFFF` bordered by 1px solid `#E6EAF0`.
-- **Shadow Tokens:**
-  - **Surface Elevation (Cards, Metrics):** `0 1px 2px 0 rgba(23, 32, 51, 0.04)`.
-  - **Interactive Hover:** `0 4px 12px -2px rgba(23, 32, 51, 0.06), 0 2px 4px -1px rgba(23, 32, 51, 0.03)`.
-  - **Floating Overlays (Modals, Popovers, Filter Menus):** `0 12px 32px -4px rgba(23, 32, 51, 0.10), 0 4px 8px -2px rgba(23, 32, 51, 0.04)`.
-- **Focus States:** High-contrast focus state utilizes a double-layer ring: `0 0 0 2px #FFFFFF, 0 0 0 4px #4169E1`.
+## Motion
 
-## Shapes
+- Hover and focus changes take about 150ms. Pressed buttons shrink to 0.98 for 120ms.
+- One entrance moment on the landing page (`cp-rise`, `cp-draw`). Elsewhere, motion only answers something the person did (opening a section, pressing a button).
+- `prefers-reduced-motion: reduce` turns all animation and transforms off. Keep that block.
 
-The design uses a refined, architectural curvature with a base roundedness index of 2.
+## Accessibility (WCAG 2.2 AA)
 
-- **Base Radius (0.5rem / 8px):** Applied to form fields, buttons, interactive table tags, dropdown menus, and slider thumbs.
-- **Large Radius (1rem / 16px):** Applied to top-level KPI metric containers, payoff comparison modules, and amortization card panels.
-- **Extra Large Radius (1.5rem / 24px):** Reserved for modal overlays, complex slide-out panels, and onboarding dialogs.
-- **Full Pill (`9999px`):** Used strictly for numerical status badges, active filter tokens, and comparison tags to contrast against sharp linear data grids.
+- Every field has a visible label. Errors are written as text, not colour alone.
+- Focus is always visible: a 2px brand-green outline with a 2px offset, or the white and green double ring on buttons.
+- Targets are at least 24px everywhere. Buttons and inputs are 2.75rem (44px) tall, and on touch screens every button, select and summary is at least 44px.
+- Inputs are 16px on touch screens, so iPhones do not zoom on focus.
+- Text contrast is at least 4.5:1 (3:1 for large text and UI edges).
 
-## Components
+## Currency display
 
-### Buttons
-- **Primary:** Solid `#4169E1` fill, `#FFFFFF` text, 0.5rem radius, 10px vertical and 16px horizontal padding. Hover: `#3557C7`. Active: `#2B47A8`.
-- **Secondary / Outlined:** `#FFFFFF` background, 1px `#E6EAF0` border, `#172033` text. Hover: `#F8FAFC` background with `#D0D7E2` border.
-- **Destructive:** `#FFFFFF` background, 1px `#DC5252` border, `#DC5252` text. Hover: `#FEF2F2` background.
-- **Compact Table Actions:** 28px height, 0.375rem radius, text size `0.8125rem`, subtle background transition on hover.
+Currency is display metadata only. Each loan keeps its own `currency`, and a user preference never converts or relabels it. Use the helpers in `frontend/src/lib/currency.ts` for formatting. Mixed-currency portfolios are blocked in the UI with a plain explanation (the API answers 422).
 
-### Inputs & Sliders (Simulation Controls)
-- **Currency Inputs:** `#FFFFFF` background, 1px `#E6EAF0` border, 8px radius. Pre-appended fixed currency symbol in `#667085`. On focus: 1px `#4169E1` border with a 2px royal blue outer ring.
-- **Interactive Financial Sliders:** 
-  - Track: 6px height, rounded pill, filled with `#4169E1` up to the current thumb position, remaining track colored in `#E6EAF0`.
-  - Thumb: 20px circle, `#FFFFFF` fill, 2px solid `#4169E1`, drop shadow `0 2px 4px rgba(23, 32, 51, 0.15)`. Active manipulation displays a floating tooltip with tabular figures.
+## When you change the design
 
-### Cards & KPI Modules
-- **Metric Cards:** `#FFFFFF` background, 1px `#E6EAF0` border, 16px radius, 24px internal padding. Category label in `label-caps` muted color, primary number in `display-kpi` Geist bold, bottom sub-row with payoff delta badge (`#168568` background at 10% opacity, `#168568` text).
-- **Comparison Engine Modules:** Side-by-side cards comparing "Current Trajectory" versus "Optimized ClearPath Strategy". The optimized card receives a subtle 1px border colored with `#168568` (20% opacity) and an emerald highlight pill tag.
-
-### Data Tables & Amortization Schedules
-- **Header:** `#F8FAFC` background, 1px border bottom `#E6EAF0`, uppercase 11px Geist typography, sortable indicators aligned right for numerical values.
-- **Rows:** Alternating hover highlight using `#F8FAFC`. Base row height 44px for high density. Column metrics right-aligned with monospace/tabular-num glyphs.
-- **Inline Badges:** Pill-shaped status indicators (e.g., "Refinanced", "Direct Debit Applied", "Grace Period") with subtle pastel fills and dark contextual text.
-
-### Segmented Controls & Toggles
-- Recessed container using `#F1F5F9` background, 6px internal padding, 8px radius. Active segment lifts using pure `#FFFFFF` background, 1px `#E6EAF0` border, and light shadow `0 1px 2px rgba(0,0,0,0.05)`.
+1. Change the token or `cp-*` class in `globals.css` first, then update this file in the same change.
+2. Check contrast and keyboard focus on the page you touched.
+3. Do not add a new colour, font or component style if one above already does the job.
