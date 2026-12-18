@@ -40,6 +40,10 @@ router.post('/repayment/compare', authMiddleware, (req, res) => {
           : undefined,
   }));
   const result = compareStrategies(financeLoans, new Decimal(extra_monthly_payment ?? 0));
+  // The month-by-month per-loan breakdown is never shown and is the bulk of the response, so it is not sent.
+  for (const plan of [result.baseline, result.avalanche, result.snowball]) {
+    for (const month of plan.schedule) month.loans_detail = [];
+  }
   res.json(serializeDecimalValues(result));
 });
 

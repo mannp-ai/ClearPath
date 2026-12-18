@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { User } from '../models/User';
 import { RefreshToken } from '../models/RefreshToken';
@@ -429,21 +429,20 @@ router.patch('/auth/preferences', authMiddleware, asyncHandler(async (req, res) 
   return res.json({ user });
 }));
 
-router.get('/auth/me', authMiddleware, asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user!.id).select('-passwordHash -sessionVersion');
-  if (!user) return res.status(404).json({ error: 'Not found' });
+// The auth middleware already loaded the user; answer from it instead of reading it again.
+const currentUser = (_req: Request, res: Response) => {
+  const doc = res.locals.sessionUser;
+  const { sessionVersion: _omit, ...user } = typeof doc.toObject === 'function' ? doc.toObject() : doc;
   return res.json({ user });
-}));
+};
+
+router.get('/auth/me', authMiddleware, currentUser);
 
 // Like /auth/me, but a visitor with no session cookies gets 200 { user: null } instead of a 401,
 // so the browser does not run a pointless token refresh on every page for signed-out people.
 router.get('/auth/session', (req, res, next) => {
   if (!req.cookies?.access_token && !req.cookies?.refresh_token && !req.headers.authorization) return res.json({ user: null });
   return next();
-}, authMiddleware, asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user!.id).select('-passwordHash -sessionVersion');
-  if (!user) return res.status(404).json({ error: 'Not found' });
-  return res.json({ user });
-}));
+}, authMiddleware, currentUser);
 
 export const authRouter = router;

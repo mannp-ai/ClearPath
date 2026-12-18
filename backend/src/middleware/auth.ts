@@ -50,7 +50,8 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
   }
 
   try {
-    const user = await User.findById(payload.sub).select('_id role status sessionVersion plan proUntil');
+    // Everything except the password hash (secret fields are select:false), so /auth/me and /auth/session can answer from this read.
+    const user = await User.findById(payload.sub).select('-passwordHash');
     if (
       !user ||
       user.status !== 'active' ||
@@ -59,6 +60,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
       return res.status(401).json({ error: 'Invalid or expired token' });
     }
     req.user = { id: String(user._id), role: user.role, pro: isPro(user) };
+    res.locals.sessionUser = user;
     return next();
   } catch (error) {
     return next(error);

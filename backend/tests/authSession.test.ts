@@ -29,5 +29,20 @@ describe('GET /auth/session', () => {
     const res = await request(app).get('/api/v1/auth/session').set('Cookie', `access_token=${signAccess('u1', 0)}`);
     expect(res.status).toBe(200);
     expect(res.body.user.email).toBe('a@b.co');
+    expect(res.body.user).not.toHaveProperty('sessionVersion');
+    expect(User.findById).toHaveBeenCalledTimes(1); // the middleware's read is reused, not repeated
+  });
+});
+
+describe('POST /repayment/compare response size', () => {
+  it('leaves out the per-loan monthly breakdown but keeps the totals', async () => {
+    const active = { _id: 'u1', email: 'a@b.co', role: 'USER', status: 'active', sessionVersion: 0 };
+    (User.findById as jest.Mock).mockReturnValue(select(active));
+    const loans = [{ id: 'l1', name: 'A', balance: 5000, interest_rate: 5, minimum_payment: 100 }];
+    const res = await request(app).post('/api/v1/repayment/compare').set('Cookie', `access_token=${signAccess('u1', 0)}`).send({ loans });
+    expect(res.status).toBe(200);
+    const months = res.body.avalanche.schedule;
+    expect(months.length).toBeGreaterThan(0);
+    expect(months.every((m: { loans_detail: unknown[]; total_payment: unknown }) => m.loans_detail.length === 0 && m.total_payment != null)).toBe(true);
   });
 });

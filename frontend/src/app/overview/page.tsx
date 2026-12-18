@@ -72,14 +72,15 @@ export default function OverviewPage() {
     let active = true;
     (async () => {
       try {
-        const current = await fetchLoans();
+        // Loans and saved plans do not depend on each other, so ask for both at once.
+        const [current, saved] = await Promise.all([fetchLoans(), fetchScenarios()]);
         if (!active) return;
         setLoans(current);
+        setScenarios(saved);
         if (current.length === 0 || portfolioCurrency(current) === 'MIXED') return;
-        const [comparison, saved] = await Promise.all([calculateRepayment(current, extra), fetchScenarios()]);
+        const comparison = await calculateRepayment(current, extra);
         if (!active) return;
         setPlan(comparison);
-        setScenarios(saved);
       } catch (loadError: unknown) {
         if (!active) return;
         if (typeof loadError === 'object' && loadError !== null && 'response' in loadError) {
