@@ -16,13 +16,18 @@ export const mediaUrl = (key: string) => `/api/v1/cms/public/media/${key}`;
 // null means "could not be loaded", which pages say honestly instead of pretending there is nothing.
 async function read<T>(path: string): Promise<T | null> {
   const base = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-  try {
-    const res = await fetch(`${base}/api/v1/cms/public/${path}`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(8000) });
-    if (res.status === 404) return {} as T;
-    return res.ok ? ((await res.json()) as T) : null;
-  } catch {
-    return null;
+  // A failed read is retried once without the cache. That also keeps a build-time failure (backend asleep or down)
+  // from being baked into the page: an uncached fetch makes the page render per request instead.
+  for (const cache of [{ next: { revalidate: 60 } }, { cache: 'no-store' as const }]) {
+    try {
+      const res = await fetch(`${base}/api/v1/cms/public/${path}`, { ...cache, signal: AbortSignal.timeout(8000) });
+      if (res.status === 404) return {} as T;
+      if (res.ok) return (await res.json()) as T;
+    } catch {
+      /* try again, then report "could not be loaded" */
+    }
   }
+  return null;
 }
 
 export const listContent = async (type: ContentType, category?: string) =>
