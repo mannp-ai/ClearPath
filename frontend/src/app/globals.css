@@ -105,16 +105,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
   color: #55606e;
 }
 
-.cp-no-spinner {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-.cp-no-spinner::-webkit-inner-spin-button,
-.cp-no-spinner::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
 /* Primary Button */
 .cp-btn-primary {
   display: inline-flex;
@@ -192,6 +182,18 @@ h1, h2, h3, h4, h5, h6, .font-display {
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f3d32;
 }
 
+}
+
+input[type="number"].cp-no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type="number"].cp-no-spinner::-webkit-inner-spin-button,
+input[type="number"].cp-no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+  margin: 0;
 }
 
 /* Motion: one moment on the landing page; elsewhere only feedback to what the person did. */
