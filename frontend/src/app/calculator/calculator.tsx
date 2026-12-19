@@ -15,7 +15,7 @@ export function Calculator() {
   const [amount, setAmount] = useState('');
   const [rate, setRate] = useState('');
   const [years, setYears] = useState('10');
-  const out = estimate(amount, rate, years);
+  const out = estimate(amount, rate, years, currency);
   const started = amount !== '' && rate !== '';
   const money = (n: number) => formatMoney(n, currency, locale);
   const carry = () => {

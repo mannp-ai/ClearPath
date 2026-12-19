@@ -14,3 +14,8 @@ describe('public loan calculator', () => {
     }
   });
 });
+
+it('sizes the amount limits to the chosen currency', () => {
+  expect(estimate('500', '6', '10', 'INR')).toEqual({ error: 'Enter a loan amount from ₹2,000 to ₹10,000,000.' });
+  expect(estimate('5000000', '6', '10', 'INR')).toHaveProperty('monthly');
+});
