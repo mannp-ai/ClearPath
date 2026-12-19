@@ -1,7 +1,7 @@
 import { cache } from 'react';
 
 // Shared CMS types and the server-side reader for published content.
-export type ContentType = 'page' | 'post' | 'job' | 'partner' | 'testimonial' | 'faq' | 'lesson';
+export type ContentType = 'page' | 'post' | 'job' | 'partner' | 'testimonial' | 'faq' | 'lesson' | 'team';
 
 export type Content = {
   _id: string; type: ContentType; slug: string; title: string; summary: string; body: string; category: string; image: string; url: string;

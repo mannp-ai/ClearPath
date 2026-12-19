@@ -12,14 +12,14 @@ type Summary = { role: string; can: { types: ContentType[]; media: boolean; enqu
 type MediaItem = { _id: string; key: string; filename: string; mime: string; size: number };
 type Row = { _id: string; name?: string; email?: string; subject?: string; message?: string; jobTitle?: string; status?: string; action?: string; target?: string; actorId?: { email?: string }; createdAt: string };
 
-const LABELS: Record<ContentType, string> = { page: 'Pages', post: 'Articles', job: 'Jobs', partner: 'Partners', testimonial: 'Testimonials', faq: 'FAQs', lesson: 'Lessons' };
+const LABELS: Record<ContentType, string> = { page: 'Pages', post: 'Articles', job: 'Jobs', partner: 'Partners', testimonial: 'Testimonials', faq: 'FAQs', lesson: 'Lessons', team: 'Team' };
 // Which optional fields each kind of content uses.
 const FIELDS: Record<ContentType, string[]> = {
   page: ['summary', 'body', 'image', 'seo'], post: ['summary', 'body', 'category', 'image', 'seo'], job: ['summary', 'body', 'location', 'employmentType', 'seo'],
-  partner: ['summary', 'url', 'image', 'order', 'verified'], testimonial: ['body', 'authorName', 'rating', 'order', 'consent'], faq: ['body', 'category', 'order'],
+  partner: ['summary', 'url', 'image', 'order', 'verified'], testimonial: ['body', 'authorName', 'rating', 'order', 'consent'], faq: ['body', 'category', 'order'], team: ['summary', 'image', 'order'],
   lesson: ['summary', 'body', 'category', 'image', 'order', 'lesson', 'verified', 'seo'],
 };
-const PAGE_SLUGS = 'Page addresses the website uses: home, about, product, privacy, terms.';
+const PAGE_SLUGS = 'Page addresses the website uses: home, about, product, pricing (headline and intro only), contact, refunds, privacy, terms. A YouTube link on its own line shows as a video.';
 const EMPTY = { title: '', slug: '', summary: '', body: '', category: '', image: '', url: '', location: '', employmentType: '', authorName: '', rating: 0, consent: false, verified: false, order: 0, seoTitle: '', seoDescription: '', stage: 0, minutes: 0, takeaways: '', related: '', tool: '', sources: '', reviewedAt: '' };
 type Draft = typeof EMPTY & { _id?: string; status: 'draft' | 'published' };
 
@@ -134,6 +134,7 @@ export default function CmsAdminPage() {
           <button type="button" className="cp-btn-primary" onClick={() => { setDraft({ ...EMPTY, status: 'draft' }); setPreview(false); setMessage(''); }}>New</button>
           {type === 'lesson' && <button type="button" className="cp-btn-secondary ml-2" disabled={busy} onClick={() => run(() => api.post(`${V}/admin/learn/starter`), 'Starter lessons added as drafts. Check each one before publishing.')}>Load starter lessons</button>}
           {type === 'page' && <p className="text-sm text-[#55606e]">{PAGE_SLUGS}</p>}
+          {type === 'team' && <p className="text-sm text-[#55606e]">The summary is the person’s role. Once one person is published, only published people show on About, so add everyone.</p>}
           {items.length === 0 ? <p className="cp-card p-6 text-sm">Nothing here yet.</p> : (
             <ul className="cp-card divide-y divide-[#eef0ec]">
               {items.map((item) => (
@@ -150,7 +151,7 @@ export default function CmsAdminPage() {
 
       {type && draft && (
         <form className="cp-card space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); saveDraft(draft.status); }}>
-          {field('title', type === 'faq' ? 'Question' : type === 'testimonial' ? 'Short headline' : type === 'partner' ? 'Organisation name' : 'Title', { max: 200 })}
+          {field('title', type === 'faq' ? 'Question' : type === 'testimonial' ? 'Short headline' : type === 'partner' ? 'Organisation name' : type === 'team' ? 'Full name' : 'Title', { max: 200 })}
           {field('slug', 'Web address', { hint: 'Lowercase words with hyphens. Left empty, it is made from the title.', max: 100 })}
           {has('authorName') && field('authorName', 'Person’s name', { max: 100 })}
           {has('rating') && (

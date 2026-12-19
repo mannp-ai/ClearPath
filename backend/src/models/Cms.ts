@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 
-export const CONTENT_TYPES = ['page', 'post', 'job', 'partner', 'testimonial', 'faq', 'lesson'] as const;
+export const CONTENT_TYPES = ['page', 'post', 'job', 'partner', 'testimonial', 'faq', 'lesson', 'team'] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
 // One collection for everything an administrator writes; `type` says which fields matter.

@@ -8,6 +8,7 @@ export function RichText({ source }: { source: string }) {
       {parseBlocks(source).map((block, i) =>
         block.kind === 'h' ? <h2 key={i} className="font-head pt-4 text-2xl font-semibold text-[#0b0f1a]">{block.text}</h2>
         : block.kind === 'ul' ? <ul key={i} className="list-disc space-y-1 pl-6">{block.items.map((item, j) => <li key={j}>{item}</li>)}</ul>
+        : block.kind === 'video' ? <iframe key={i} src={`https://www.youtube-nocookie.com/embed/${block.id}`} title="Video" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy" className="aspect-video w-full rounded-xl" />
         : <p key={i}>{block.text}</p>)}
     </div>
   );

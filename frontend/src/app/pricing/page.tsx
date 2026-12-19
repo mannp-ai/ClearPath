@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, Plus } from 'lucide-react';
 import { BuyPro } from '@/components/buy-pro';
+import { getContent } from '@/lib/cms';
 
 export const metadata: Metadata = { title: 'Pricing | ClearPath', description: 'ClearPath is free to start. Pro is ₹100 for 30 days or ₹799 for a year, paid once, with no auto-renewal.' };
 
@@ -36,13 +37,15 @@ const Underline = ({ children }: { children: React.ReactNode }) => <span classNa
 
 export default async function PricingPage() {
   const selling = await paymentsOn();
+  // Publishing the page "pricing" changes the headline and intro. Prices stay with the checkout so they always match.
+  const page = await getContent('page', 'pricing');
   return (
     <main className="w-full flex-1">
       <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
         <div className="text-center">
           <p className="mx-auto w-fit rounded-full bg-[#d8f2a7] px-3 py-1 text-xs font-semibold text-[#0a2e25]">{selling ? 'Student pricing' : 'Everything is free while we launch'}</p>
-          <h1 className="font-head mx-auto mt-4 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Know the day your loan <Underline>ends</Underline></h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-[#4a5361]">Start for ₹0. {selling ? 'Pay only if you want to keep your plans and get reminders.' : 'Nothing to choose and nothing to pay today.'}</p>
+          <h1 className="font-head mx-auto mt-4 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">{page?.title || <>Know the day your loan <Underline>ends</Underline></>}</h1>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-[#4a5361]">{page?.summary || `Start for ₹0. ${selling ? 'Pay only if you want to keep your plans and get reminders.' : 'Nothing to choose and nothing to pay today.'}`}</p>
         </div>
 
         <div className="mt-12 grid items-stretch gap-6 md:grid-cols-3">

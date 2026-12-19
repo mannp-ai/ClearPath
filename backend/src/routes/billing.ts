@@ -17,19 +17,23 @@ const ownOrder = (order: Order, userId: string) => {
 
 // Adds the time a paid order bought. Callers check ownership and that Razorpay says it is paid.
 async function grant(order: Order, userId: string, ip?: string): Promise<boolean> {
-  const user = await User.findById(userId).select('plan proUntil');
-  if (!user) return false;
   const period = order.notes!.period as Period;
-  // A pass with no end date was granted by an admin; paying must not shorten it.
-  const open = user.plan === 'pro' && !user.proUntil;
-  const from = Math.max(Date.now(), user.proUntil?.getTime() ?? 0);
-  const proUntil = open ? null : new Date(from + PRICES[period].days * 86400000);
-  // Filtering on the order id means the same payment can never add time twice.
+  const added = PRICES[period].days * 86400000;
+  // One database step, so two payments confirmed at once both add their time. The order id filter means
+  // the same payment can never add it twice.
   const result = await User.updateOne(
-    { _id: user._id, razorpayOrders: { $ne: order.id } },
-    { $set: { plan: 'pro', ...(proUntil ? { proUntil } : {}) }, $addToSet: { razorpayOrders: order.id }, $pull: { razorpayPending: order.id } },
+    { _id: userId, razorpayOrders: { $ne: order.id } },
+    [{ $set: {
+      plan: 'pro',
+      // A pass with no end date was granted by an admin; paying must not shorten it.
+      proUntil: { $cond: [{ $and: [{ $eq: ['$plan', 'pro'] }, { $not: ['$proUntil'] }] }, '$$REMOVE', { $add: [{ $max: [new Date(), '$proUntil'] }, added] }] },
+      razorpayOrders: { $setUnion: [{ $ifNull: ['$razorpayOrders', []] }, [order.id]] },
+      razorpayPending: { $filter: { input: { $ifNull: ['$razorpayPending', []] }, cond: { $ne: ['$$this', order.id] } } },
+    } }],
+    { updatePipeline: true },
   );
-  if (result.modifiedCount) await AuditLog.create({ actorId: userId, action: 'plan.purchased', target: userId, metadata: { orderId: order.id, period, amount: order.amount }, ip });
+  if (!result.modifiedCount) return !!(await User.exists({ _id: userId }));
+  await AuditLog.create({ actorId: userId, action: 'plan.purchased', target: userId, metadata: { orderId: order.id, period, amount: order.amount }, ip });
   return true;
 }
 

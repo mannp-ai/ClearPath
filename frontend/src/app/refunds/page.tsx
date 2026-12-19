@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SitePage } from '@/components/site';
+import { CmsPage } from '@/components/site';
+import { getContent } from '@/lib/cms';
 
 export const metadata: Metadata = { title: 'Refunds and cancellation | ClearPath', description: 'Full refund of a ClearPath Pro pass within 7 days of paying. Nothing renews automatically.' };
 
-// Required before selling: fill these in. Until then the lines are left off and support is the only contact.
+// Required before selling: fill these in here, or publish the page in the admin panel. Until then the lines are left off and support is the only contact.
 const GRIEVANCE_OFFICER = ''; // name, designation, email
 const BUSINESS = ''; // registered legal name, address
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="font-head pt-4 text-2xl font-semibold">{children}</h2>;
 
-export default function RefundsPage() {
-  return (
-    <SitePage title="Refunds and cancellation" intro="You can get a full refund of a Pro pass if you ask within 7 days of paying.">
+export default async function RefundsPage() {
+  const fallback = (
+    <>
+      <p className="mb-8 max-w-2xl text-lg text-[#4a5361]">You can get a full refund of a Pro pass if you ask within 7 days of paying.</p>
       <div className="space-y-4 text-[#2b3140]">
         <H>What you are buying</H>
         <p>ClearPath Pro is a one-time pass, paid in Indian rupees through Razorpay: ₹100 for 30 days, or ₹799 for 365 days.</p>
@@ -45,6 +47,8 @@ export default function RefundsPage() {
         {BUSINESS && <p>Business: {BUSINESS}, India.</p>}
         <p className="pt-4 text-sm text-[#55606e]">Effective from 19 December 2026.</p>
       </div>
-    </SitePage>
+    </>
   );
+  // Publishing the page "refunds" in the admin panel replaces the built-in text.
+  return <CmsPage page={(await getContent('page', 'refunds')) ?? undefined} title="Refunds and cancellation" fallback={fallback} />;
 }

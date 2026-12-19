@@ -2,13 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { ContactForm } from '@/components/forms';
-import { SitePage } from '@/components/site';
+import { RichText, SitePage } from '@/components/site';
+import { getContent } from '@/lib/cms';
 
 export const metadata: Metadata = { title: 'Contact Us | ClearPath', description: 'Send the ClearPath team feedback, report a problem, or ask about school and employer partnerships.' };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  // Publishing the page "contact" changes the heading and adds details such as the business address.
+  const page = await getContent('page', 'contact');
   return (
-    <SitePage title="Contact Us" intro="Need help with ClearPath, found a problem, or have feedback? Send us a message. We cannot answer questions about your own loan; your servicer can.">
+    <SitePage title={page?.title || 'Contact Us'} intro={page?.summary || 'Need help with ClearPath, found a problem, or have feedback? Send us a message. We cannot answer questions about your own loan; your servicer can.'}>
       <div className="mb-8 grid gap-4 sm:grid-cols-2">
         <a href="mailto:feedback@clearpath.cv" className="cp-card flex items-center gap-4 border-[#d5ded9] bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#d8f2a7] text-[#0a2e25]">
@@ -33,6 +36,7 @@ export default function ContactPage() {
           </div>
         </a>
       </div>
+      {page?.body && <div className="mb-8"><RichText source={page.body} /></div>}
       <ContactForm />
       <p className="mt-6 text-sm text-[#55606e]">For questions about your actual loan, payments or forgiveness, contact your loan servicer. Common questions are answered in the <Link className="underline" href="/faqs">FAQs</Link>.</p>
     </SitePage>
