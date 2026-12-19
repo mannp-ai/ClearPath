@@ -5,7 +5,8 @@ Student-loan repayment and refinancing modeller. Work on branch `migration/next-
 ## Architecture (keep it)
 - `frontend/`: Next.js (App Router), React, TypeScript, Tailwind. Talks to the API over `NEXT_PUBLIC_API_URL` with cookies (`withCredentials`). Read `frontend/AGENTS.md` before touching Next.js code.
 - `backend/`: separate Express + TypeScript API, MongoDB via Mongoose. Serverless entry is `backend/api/index.ts` (Vercel); `backend/src/server.ts` is the app. Do not move APIs into Next.js routes.
-- `frontend-legacy/` and `backend/app/` (Python) are legacy references; do not extend them.
+- `backend/app/` (Python) is a legacy reference; do not extend it. The old `frontend-legacy/` app was removed from the repo.
+- `docs/` holds `DESIGN.md`, the PRDs, reports and notes.
 
 ## Rules
 - **Financial engine** (`backend/src/services/finance/*`): never change calculations. Tests in `backend/tests` guard parity.
@@ -16,7 +17,7 @@ Student-loan repayment and refinancing modeller. Work on branch `migration/next-
 - **Secrets**: `.env`, `*.env` and `client_secret_*.json` are git-ignored. Never print, log, commit or paste secret values. Only `.env.example` files hold placeholders.
 - **UI**: deep forest green (#0f3d32) foundation, light lime (#d8f2a7) accent, warm off-white canvas, Bricolage Grotesque headings, self-hosted Geist for the interface. Reuse `cp-*` classes in `globals.css`. Keep WCAG 2.2 AA (labels, focus, contrast, 24px targets). Bricolage is fetched from Google at build.
 - **Plans**: everything is free for students and graduates; the business plan is school/employer funding (none signed yet). The gate (`requirePro`, `plan`/`proUntil`) stays on the server but is switched off by `access.everyone` in `middleware/entitlements.ts`. Do not add student paywalls or claim a sponsor exists. Planner, windfall, programs and actions modules are deferred: hidden by `frontend/src/middleware.ts`, code and data kept.
-- Smallest diff; fix confirmed defects only; no new dependencies without need (`ponytail skill.md`).
+- Smallest diff; fix confirmed defects only; no new dependencies without need (`docs/ponytail skill.md`).
 
 ## Commands
 - Backend: `cd backend && npm test` (Jest, runs in band) and `npm run build`.
