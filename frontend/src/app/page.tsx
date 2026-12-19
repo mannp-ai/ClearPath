@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { PayoffDemo } from '@/components/payoff-demo';
 import { ProductTabs } from '@/components/product-tabs';
 import { RichText } from '@/components/site';
-import { getContent } from '@/lib/cms';
+import { Slider } from '@/components/slider';
+import { getContent, listContent, mediaUrl } from '@/lib/cms';
 import { QUESTIONS } from '@/lib/faq';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
@@ -13,11 +14,23 @@ const STEPS = [
   ['Compare and decide', 'Try extra amounts, compare federal repayment plans and check a refinance rate.'],
 ];
 
+// Real questions, each leading to the page that answers it.
+const ASKED = [
+  ['How much will my EMI be?', '/calculator'],
+  ['Why did my loan grow while I was studying?', '/blog/moratorium-interest-what-studying-costs'],
+  ['Which loan should I pay first?', '/blog/avalanche-vs-snowball-which-saves-more'],
+  ['Does the new repo rate change my payment?', '/blog/rbi-repo-rate-6-percent-education-loan-emi'],
+  ['Can a credit card hurt my score?', '/blog/gen-z-first-credit-card-before-first-emi'],
+  ['Is my loan interest tax deductible?', '/blog/education-loan-interest-tax-deduction'],
+];
+
 const LOST = ['Income-driven repayment', 'Public Service Loan Forgiveness', 'Federal deferment and forbearance', 'Disability and death discharge'];
 
 export default async function Home() {
   // An announcement administrators can publish as the page with web address "home".
   const note = await getContent('page', 'home');
+  // Only what has been published in the admin panel: these two rows stay hidden until then.
+  const [reviews, partners] = await Promise.all([listContent('testimonial'), listContent('partner')]);
   return (
     <main>
       {note && (
@@ -50,7 +63,7 @@ export default async function Home() {
 
       <section id="how-it-works" className="scroll-mt-16 border-y border-[#e5e8ee] bg-white py-12">
         <div className={wrap}>
-          <h2 className="font-editorial text-3xl">How you use it</h2>
+          <h2 className="font-editorial text-3xl sm:text-4xl">How you use it</h2>
           <ol className="mt-8 grid gap-8 md:grid-cols-3">
             {STEPS.map(([title, body], i) => (
               <li key={title} className="flex gap-4">
@@ -80,6 +93,47 @@ export default async function Home() {
           </ul>
         </div>
       </section>
+
+      <section aria-labelledby="asked" className="border-t border-[#e5e8ee] bg-white py-16">
+        <h2 id="asked" className={`${wrap} font-editorial text-3xl sm:text-4xl`}>What students want to know</h2>
+        <Slider label="Common questions" items={ASKED.map(([question, href]) => ({
+          key: href,
+          content: (
+            <Link href={href} className="flex h-full min-h-40 flex-col justify-between rounded-2xl border border-[#d5ded9] bg-[#f3efe7] p-6 transition-colors hover:bg-[#eef8dc]">
+              <span className="font-head text-xl font-semibold leading-snug">{question}</span>
+              <span className="mt-4 text-sm font-semibold text-[#0f3d32]">Find the answer</span>
+            </Link>
+          ),
+        }))} />
+      </section>
+
+      {!!reviews?.length && (
+        <section aria-labelledby="said" className="py-16">
+          <h2 id="said" className={`${wrap} font-editorial text-3xl sm:text-4xl`}>What students say</h2>
+          <Slider label="Reviews" items={reviews.map((r) => ({
+            key: r.slug,
+            content: (
+              <figure className="cp-card flex h-full flex-col p-6">
+                <blockquote className="flex-1">{r.body}</blockquote>
+                <figcaption className="mt-4 text-sm font-semibold text-[#0f3d32]">{r.authorName}</figcaption>
+              </figure>
+            ),
+          }))} />
+        </section>
+      )}
+
+      {!!partners?.length && (
+        <section aria-labelledby="with" className="border-t border-[#e5e8ee] bg-white py-16">
+          <h2 id="with" className={`${wrap} font-editorial text-3xl sm:text-4xl`}>Who we work with</h2>
+          <Slider label="Partners" items={partners.map((p) => ({
+            key: p.slug,
+            content: p.image
+              // eslint-disable-next-line @next/next/no-img-element -- files are served by our API, already size-limited on upload
+              ? <img src={mediaUrl(p.image)} alt={p.title} className="mx-auto h-14 w-auto object-contain" />
+              : <p className="cp-card p-5 text-center font-semibold">{p.title}</p>,
+          }))} />
+        </section>
+      )}
 
       <section id="questions" className="scroll-mt-16 py-16 lg:py-20">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">

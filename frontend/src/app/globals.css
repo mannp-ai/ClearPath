@@ -318,3 +318,15 @@ p { text-wrap: pretty; }
 @media (pointer: coarse) {
   input, select, textarea { font-size: max(16px, 1em) !important; }
 }
+
+/* Sliding rows (components/slider.tsx) */
+.cp-slider-window { overflow: hidden; }
+.cp-slider-track { display: flex; width: max-content; animation: cp-slide 45s linear infinite; }
+.cp-slider-item { width: 20rem; max-width: 80vw; margin-right: 1.25rem; flex-shrink: 0; }
+.cp-slider-window:hover .cp-slider-track, .cp-slider-window:focus-within .cp-slider-track,
+.cp-slider:has(.cp-slider-pause:checked) .cp-slider-track { animation-play-state: paused; }
+@keyframes cp-slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-slider-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; row-gap: 1.25rem; }
+  .cp-slider-copy { display: none; }
+}

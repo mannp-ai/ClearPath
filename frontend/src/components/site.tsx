@@ -19,10 +19,15 @@ export function RichText({ source }: { source: string }) {
 
 export function SitePage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
-      <h1 className="font-head text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-      {intro && <p className="mt-4 max-w-2xl text-lg text-[#4a5361]">{intro}</p>}
-      <div className="mt-10">{children}</div>
+    <main className="w-full flex-1">
+      {/* One header band on every inner page, on the same edges as the content below it. */}
+      <header className="cp-lines bg-[#0f3d32] text-white">
+        <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+          <h1 className="font-head text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+          {intro && <p className="mt-4 max-w-2xl text-lg text-[#d5ded9]">{intro}</p>}
+        </div>
+      </header>
+      <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">{children}</div>
     </main>
   );
 }

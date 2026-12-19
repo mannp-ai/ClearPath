@@ -31,7 +31,6 @@ const SETTINGS_LINK = { href: '/settings', label: 'Settings', icon: Settings };
 const ADMIN_LINK = { href: '/admin', label: 'Admin', icon: ShieldCheck };
 
 const PUBLIC_LINKS = [
-  { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
   { href: '/product', label: 'Product' },
   { href: '/pricing', label: 'Pricing' },

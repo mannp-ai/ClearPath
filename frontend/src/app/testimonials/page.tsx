@@ -31,16 +31,20 @@ export default async function TestimonialsPage() {
       {items === null ? (
         <Notice>{LOAD_FAILED}</Notice>
       ) : items.length === 0 ? (
-        <Notice>No reviews have been published yet. Be the first to share your experience below.</Notice>
+        <div className="border-t border-[#d5ded9] pt-10">
+          <p className="font-head max-w-2xl text-3xl font-semibold leading-snug text-[#0f3d32]">Our student pilot has just opened. The first reviews will be written by the people in it.</p>
+          <p className="mt-4 max-w-xl text-[#4a5361]">We publish what students write, with their permission, including what they want us to fix.</p>
+          <a href="#leave-review" className="cp-btn-primary mt-6 inline-flex">Write the first review</a>
+        </div>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2">
+        <ul className="gap-5 sm:columns-2">
           {items.map((t) => (
-            <li key={t._id}>
-              <figure className="cp-card flex h-full flex-col p-6">
+            <li key={t._id} className="mb-5 break-inside-avoid">
+              <figure className="cp-card p-6">
                 <Stars rating={t.rating} />
                 {t.title && <h2 className="font-head mb-2 text-lg font-semibold text-[#0b0f1a]">{t.title}</h2>}
-                <blockquote className="flex-1 whitespace-pre-line text-[#2b3140]">{t.body}</blockquote>
-                <figcaption className="mt-4 text-sm font-semibold text-[#0f3d32]">{t.authorName}</figcaption>
+                <blockquote className="whitespace-pre-line text-[#2b3140]">{t.body}</blockquote>
+                <figcaption className="mt-5 border-t border-[#eef0ec] pt-4 text-sm font-semibold text-[#0f3d32]">{t.authorName}</figcaption>
               </figure>
             </li>
           ))}
