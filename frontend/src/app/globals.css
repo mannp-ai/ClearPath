@@ -83,6 +83,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 /* Form inputs */
 .cp-input {
+  box-sizing: border-box;
   display: block;
   width: 100%;
   border-radius: 0.5rem;
@@ -194,6 +195,15 @@ input[type="number"].cp-no-spinner::-webkit-outer-spin-button {
   appearance: none;
   display: none;
   margin: 0;
+}
+
+select.cp-no-arrow {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-block;
+}
+select.cp-no-arrow::picker-icon {
+  display: none;
 }
 
 /* Motion: one moment on the landing page; elsewhere only feedback to what the person did. */

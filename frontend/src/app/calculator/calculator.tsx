@@ -25,11 +25,23 @@ export function Calculator() {
 
   return (
     <div className="grid gap-6 md:grid-cols-2 md:items-start">
-      <form className="cp-card space-y-4 p-5" onSubmit={(e) => e.preventDefault()} noValidate>
-        <label className="block text-sm font-medium">Currency<select className="cp-input mt-1 w-full" value={currency} onChange={(e) => setSelectedCurrency(e.target.value)}>{currencyOptions.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select></label>
-        <label className="block text-sm font-medium">Loan amount ({symbol})<input className="cp-input mt-1 w-full" type="number" inputMode="decimal" min={100} max={1000000} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-        <label className="block text-sm font-medium">Interest rate (% a year)<input className="cp-input mt-1 w-full" type="number" inputMode="decimal" min={0} max={30} step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
-        <label className="block text-sm font-medium">Years to repay<select className="cp-input mt-1 w-full" value={years} onChange={(e) => setYears(e.target.value)}>{[5, 10, 15, 20, 25].map((y) => <option key={y}>{y}</option>)}</select></label>
+      <form className="cp-card grid gap-4 p-5" onSubmit={(e) => e.preventDefault()} noValidate>
+        <div>
+          <label htmlFor="calc-currency" className="block text-sm font-medium">Currency</label>
+          <select id="calc-currency" className="mt-1 inline-flex h-11 w-full items-center rounded-lg border border-[#8b95a1] bg-white px-[13px] text-base text-[#0b0f1a] focus:border-[#0f3d32] focus:outline-none" value={currency} onChange={(e) => setSelectedCurrency(e.target.value)}>{currencyOptions.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select>
+        </div>
+        <div>
+          <label htmlFor="calc-amount" className="block text-sm font-medium">Loan amount ({symbol})</label>
+          <input id="calc-amount" className="cp-input cp-no-spinner mt-1" type="number" inputMode="decimal" min={100} max={1000000} value={amount} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setAmount(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="calc-rate" className="block text-sm font-medium">Interest rate (% a year)</label>
+          <input id="calc-rate" className="cp-input cp-no-spinner mt-1" type="number" inputMode="decimal" min={0} max={30} step="0.01" value={rate} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setRate(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="calc-years" className="block text-sm font-medium">Years to repay</label>
+          <select id="calc-years" className="mt-1 inline-flex h-11 w-full items-center rounded-lg border border-[#8b95a1] bg-white px-[13px] text-base text-[#0b0f1a] focus:border-[#0f3d32] focus:outline-none" value={years} onChange={(e) => setYears(e.target.value)}>{[5, 10, 15, 20, 25].map((y) => <option key={y}>{y}</option>)}</select>
+        </div>
       </form>
       <div aria-live="polite">
         {!started ? <p className="cp-card p-5 text-sm text-[#55606e]">Enter an amount and a rate to see your estimate.</p>
