@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Info } from 'lucide-react';
 import { getApiErrorMessage, login, getGoogleLoginUrl } from '@/lib/api';
+import { usePreferences } from '@/lib/preferences';
 import { safeRedirect } from '@/lib/safe-redirect';
 import { useSkipIfSignedIn } from '@/lib/use-skip-if-signed-in';
 
@@ -18,6 +19,7 @@ function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { refreshUser } = usePreferences();
 
   const rawRedirect = searchParams.get('redirect');
   const destination = safeRedirect(rawRedirect);
@@ -49,6 +51,7 @@ function LoginForm() {
     setError('');
     try {
       await login(email, password, needsCode ? code.trim() : undefined);
+      await refreshUser();
       router.push(destination);
     } catch (loginError: unknown) {
       if ((loginError as { response?: { data?: { code?: string } } }).response?.data?.code === 'TOTP_REQUIRED') setNeedsCode(true);

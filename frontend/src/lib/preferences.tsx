@@ -1,6 +1,5 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { fetchCurrentUser, updatePreferences, type Preferences, type SessionUser } from './api';
 import { allCurrencies, countryFromLocale, defaultCurrencyForCountry, DEFAULT_CURRENCY, localeFor } from './currency';
@@ -13,6 +12,7 @@ type Ctx = {
   userId?: string;
   user?: SessionUser;
   clearUser: () => void;
+  refreshUser: () => Promise<void>;
   save: (p: Preferences) => Promise<void>;
 };
 
@@ -21,6 +21,7 @@ const PreferencesContext = createContext<Ctx>({
   locale: 'en-US',
   ready: false,
   clearUser: () => {},
+  refreshUser: async () => {},
   save: async () => {},
 });
 
@@ -32,26 +33,28 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser>();
   const userId = user?._id;
   const hydrated = useHydrated(); // navigator.language must not affect the first (server-matching) render
-  const pathname = usePathname();
 
-  // Asked again on every page change so that signing in or out (which does not reload the page) is noticed.
+  const applySession = useCallback(async (current: SessionUser) => {
+    setUser(current);
+    if (current.preferences?.currency) {
+      setPrefs(current.preferences);
+      return;
+    }
+    // Initial setup only: derive from the browser locale once, then persist so it is never silently overwritten.
+    const country = countryFromLocale(navigator.language);
+    const initial = { ...(country ? { country } : {}), currency: defaultCurrencyForCountry(country) };
+    setPrefs(initial);
+    try {
+      await updatePreferences(initial);
+    } catch {
+      /* retried on next load */
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     fetchCurrentUser()
-      .then(async (user) => {
-        if (!active) return;
-        setUser(user);
-        if (user.preferences?.currency) return setPrefs(user.preferences);
-        // Initial setup only: derive from the browser locale once, then persist so it is never silently overwritten.
-        const country = countryFromLocale(navigator.language);
-        const initial = { ...(country ? { country } : {}), currency: defaultCurrencyForCountry(country) };
-        setPrefs(initial);
-        try {
-          await updatePreferences(initial);
-        } catch {
-          /* retried on next load */
-        }
-      })
+      .then((current) => (active ? applySession(current) : undefined))
       .catch(() => {
         if (active) setUser(undefined);
       })
@@ -61,9 +64,18 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [pathname]);
+  }, [applySession]);
 
   const clearUser = useCallback(() => setUser(undefined), []);
+  const refreshUser = useCallback(async () => {
+    try {
+      await applySession(await fetchCurrentUser());
+    } catch {
+      setUser(undefined);
+    } finally {
+      setReady(true);
+    }
+  }, [applySession]);
 
   const save = useCallback(async (p: Preferences) => {
     const user = await updatePreferences(p);
@@ -79,9 +91,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       userId,
       user,
       clearUser,
+      refreshUser,
       save,
     }),
-    [prefs, ready, userId, user, clearUser, save, hydrated],
+    [prefs, ready, userId, user, clearUser, refreshUser, save, hydrated],
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
