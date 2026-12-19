@@ -26,7 +26,7 @@ const FOOTER: [string, [string, string][]][] = [
   ['Company', [['/about', 'About'], ['/testimonials', 'Reviews'], ['/partners', 'Partners'], ['/careers', 'Careers'], ['/contact', 'Contact Us']]],
   ['Product', [['/product', 'What it does'], ['/pricing', 'Pricing'], ['/#how-it-works', 'How it works']]],
   ['Resources', [['/learn', 'Learning centre'], ['/blog', 'Blog'], ['/calculator', 'Loan calculator'], ['/faqs', 'FAQs']]],
-  ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds']]],
+  ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds'], ['/editorial-standards', 'How we check content']]],
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -34,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-scroll-behavior="smooth" className={`h-full antialiased ${bricolage.variable}`}>
       <body className="min-h-full flex flex-col bg-[#fafbf9] text-[#0b0f1a] antialiased selection:bg-[#d8f2a7] selection:text-[#0b0f1a]">
         <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: "ClearPath", url: SITE, logo: `${SITE}/apple-icon.png`, email: "feedback@clearpath.cv" }} />
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "ClearPath", url: SITE, inLanguage: "en-IN" }} />
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <PreferencesProvider>
         <RouteLoader />

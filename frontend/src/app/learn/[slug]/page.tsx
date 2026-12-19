@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import { LessonCheck } from '@/components/lesson-check';
 import { NextButton } from '@/components/learn-progress';
 import { LearnTool } from '@/components/learn-tools';
@@ -64,6 +65,7 @@ export default async function LessonPage({ params }: Props) {
   return (
     <SitePage title={lesson.title} intro={lesson.summary}>
       <article className="max-w-2xl space-y-6">
+        <Breadcrumbs trail={[['Home', '/'], ['Learn', '/learn'], [lesson.title, `/learn/${lesson.slug}`]]} />
         <div>
           <p className="text-sm text-[#55606e]">
             <Link href="/learn" className="underline">Your path</Link>
@@ -89,6 +91,7 @@ export default async function LessonPage({ params }: Props) {
         <footer className="border-t border-[#e5e8ee] pt-5 text-sm">
           <h2 className="font-semibold">Sources</h2>
           <ul className="mt-2 space-y-1">{parseSources(lesson.sources).map((s) => <li key={s.label}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a> : s.label}</li>)}</ul>
+          <p className="mt-3"><Link href="/calculator" className="underline">Work out your own payment with the loan calculator</Link> · <Link href="/editorial-standards" className="underline">How we check our content</Link></p>
           <p className="mt-3 text-[#55606e]">Last reviewed {lesson.reviewedAt || 'not yet'}. General education, not personal financial, tax or legal advice. Rules change: confirm with the official source or your servicer.</p>
         </footer>
       </article>

@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Insights now lives in Learn; article addresses (/insights/<slug>) are unchanged.
-      { source: '/insights', destination: '/learn#updates', permanent: false }];
+      { source: '/insights', destination: '/learn#updates', permanent: false },
+      // Each article has one address, under /blog.
+      { source: '/insights/:slug', destination: '/blog/:slug', permanent: true }];
   },
   async headers() {
     const apiOrigin = (() => {
@@ -31,7 +33,10 @@ const nextConfig: NextConfig = {
       "frame-ancestors 'none'",
     ].join('; ');
 
-    return [{
+    // Signed-in and account pages must never appear in search results.
+    const noindex = ['overview', 'loans', 'repayment', 'refinancing', 'federal', 'plans', 'planner', 'settings', 'admin', 'login', 'register', 'verify-email', 'reset-password'];
+
+    return [...noindex.map((path) => ({ source: `/${path}/:rest*`, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] })), {
       source: '/:path*',
       headers: [
         { key: 'X-Frame-Options', value: 'DENY' },

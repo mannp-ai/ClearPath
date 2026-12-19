@@ -27,7 +27,7 @@ export default async function LearnPage() {
       {(posts?.length ?? 0) > 0 && (
         <section id="updates" aria-labelledby="updates-title" className="mt-12 scroll-mt-20">
           <h2 id="updates-title" className="font-head text-2xl font-semibold">Guides and updates</h2>
-          <ul className="cp-card mt-4 divide-y divide-[#eef0ec]">{posts!.map((p) => <li key={p.slug} className="p-4"><Link href={`/insights/${p.slug}`} className="min-h-6 font-semibold underline-offset-4 hover:underline">{p.title}</Link><p className="mt-1 text-sm text-[#4a5361]">{p.summary}</p>{p.category && <p className="mt-1 text-xs text-[#55606e]">{p.category}</p>}</li>)}</ul>
+          <ul className="cp-card mt-4 divide-y divide-[#eef0ec]">{posts!.map((p) => <li key={p.slug} className="p-4"><Link href={`/blog/${p.slug}`} className="min-h-6 font-semibold underline-offset-4 hover:underline">{p.title}</Link><p className="mt-1 text-sm text-[#4a5361]">{p.summary}</p>{p.category && <p className="mt-1 text-xs text-[#55606e]">{p.category}</p>}</li>)}</ul>
         </section>
       )}
       <details className="cp-card mt-12">
