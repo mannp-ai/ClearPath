@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bricolage_Grotesque } from "next/font/google";
 import Navigation from "./navigation";
 import { Logo, LogoMark } from "@/components/logo";
+import { RouteLoader } from "@/components/route-loader";
 import { PreferencesProvider } from "@/lib/preferences";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-[#fafbf9] text-[#0b0f1a] antialiased selection:bg-[#d8f2a7] selection:text-[#0b0f1a]">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <PreferencesProvider>
+        <RouteLoader />
         <Navigation />
         <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col outline-none">
           {children}
