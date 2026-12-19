@@ -133,6 +133,7 @@ export async function sendVerificationEmail(email: string, token: string): Promi
   `);
 
   const transport = createTransport();
+  if (getProvider() === 'test' && process.env.NODE_ENV === 'development') console.info('[dev-mail] Verify:', url);
   await transport.sendMail({
     from,
     to: email,
@@ -160,6 +161,7 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
   `);
 
   const transport = createTransport();
+  if (getProvider() === 'test' && process.env.NODE_ENV === 'development') console.info('[dev-mail] Reset:', url);
   await transport.sendMail({
     from,
     to: email,
