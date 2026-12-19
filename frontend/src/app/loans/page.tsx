@@ -430,13 +430,14 @@ export default function LoansPage() {
               </label>
               <div className="relative">
                 <input id="loans-field-4" aria-describedby="loans-help-4"
-                  className="cp-input pr-7 tabular-nums font-mono"
+                  className="cp-input cp-no-spinner pr-7 tabular-nums font-mono"
                   type="number"
                   min="0"
                   max="100"
                   step="0.01"
                   required
                   value={rate}
+                  onWheel={(e) => e.currentTarget.blur()}
                   onChange={(e) => setRate(e.target.value)}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e]">%</span>
