@@ -4,7 +4,7 @@ import { PayoffDemo } from '@/components/payoff-demo';
 import { CmsPage } from '@/components/site';
 import { contentMetadata, getContent } from '@/lib/cms';
 
-const INTRO = 'Everything below is free for students and graduates. No card is needed.';
+const INTRO = 'Start free with no card. The Pricing page shows which features are part of Pro.';
 export const generateMetadata = () => contentMetadata('page', 'product', 'Product', INTRO);
 
 const GROUPS = [

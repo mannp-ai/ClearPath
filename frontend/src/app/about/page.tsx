@@ -19,7 +19,7 @@ export default async function AboutPage() {
     <div className="space-y-6">
       <div className="max-w-2xl space-y-3 text-lg text-[#2b3140]">
         <p>A student loan is often the first big money decision someone makes, usually before anyone has explained how it works.</p>
-        <p>ClearPath is free for students and graduates. It shows what each choice could cost, so you can pick with your eyes open.</p>
+        <p>ClearPath is free to start for students and graduates. It shows what each choice could cost, so you can pick with your eyes open.</p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-3">
         {PRINCIPLES.map(([Icon, title, text]) => (

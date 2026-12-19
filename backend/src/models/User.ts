@@ -13,10 +13,11 @@ export interface IUser extends Document {
   status: 'active' | 'deactivated';
   emailVerified: boolean;
   sessionVersion: number;
-  // Subscription state. No payment provider is connected: Pro is granted by an administrator and expires on proUntil if set.
+  // Subscription state. Pro is bought through Razorpay or granted by an administrator, and expires on proUntil if set.
   plan: 'free' | 'pro';
   proUntil?: Date;
   proRequestedAt?: Date;
+  razorpayOrders?: string[];
   totpEnabled?: boolean;
   totpSecret?: string;
   totpLastStep?: number;
@@ -39,6 +40,7 @@ const UserSchema = new Schema<IUser>({
   plan: { type: String, enum: ['free', 'pro'], default: 'free' },
   proUntil: Date,
   proRequestedAt: Date,
+  razorpayOrders: { type: [String], default: undefined },
   totpEnabled: { type: Boolean },
   totpSecret: { type: String, select: false },
   totpLastStep: { type: Number, select: false },

@@ -1,9 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
+import { paymentsEnabled } from '../services/razorpay';
 
 // Pro is decided here, on the server, from the stored plan and its expiry. The browser only reflects it.
-// Decision 2026-12-17: students are never charged; schools and employers are meant to fund ClearPath.
-// shortcut: everything is open to every signed-in person; set to false when a real sponsor offer needs gating.
-export const access = { everyone: true };
+// Everything is open to every signed-in person until payments are switched on (see services/razorpay).
+export const access = { everyone: !paymentsEnabled() };
 
 export function isPro(user: { plan?: string; proUntil?: Date | null } | null | undefined, now: Date = new Date()): boolean {
   if (!user) return false;
@@ -12,7 +12,7 @@ export function isPro(user: { plan?: string; proUntil?: Date | null } | null | u
   return !user.proUntil || user.proUntil.getTime() > now.getTime();
 }
 
-export const PRO_REQUIRED = { error: 'This feature is part of ClearPath Pro.', code: 'PRO_REQUIRED' } as const;
+export const PRO_REQUIRED = { error: 'This is part of ClearPath Pro. See the Pricing page to upgrade.', code: 'PRO_REQUIRED' } as const;
 
 // Use after authMiddleware. 402 tells the client to show the upgrade page instead of an error.
 export function requirePro(req: Request, res: Response, next: NextFunction) {
