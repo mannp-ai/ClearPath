@@ -30,7 +30,7 @@ export function RemindersPanel() {
   const [repeat, setRepeat] = useState<'none' | 'monthly' | 'yearly'>('none');
   const [kind, setKind] = useState<'recertification' | 'deadline' | 'custom'>('recertification');
 
-  const fetchAll = () => Promise.all([notifications.list(), reminders.list(), notifications.prefs()]);
+  const fetchAll = () => Promise.all([notifications.list(), reminders.list().catch((e: unknown) => { if ((e as { response?: { status?: number } }).response?.status !== 402) throw e; return []; }), notifications.prefs()]);
   const apply = ([n, r, p]: Awaited<ReturnType<typeof fetchAll>>) => { setInbox(n.notifications); setUnread(n.unread); setList(r); setPrefs(p); };
   const load = () => fetchAll().then(apply);
   useEffect(() => {

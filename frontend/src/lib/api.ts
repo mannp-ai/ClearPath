@@ -65,6 +65,8 @@ export type AdminUser = {
   email: string;
   role: Role;
   status: 'active' | 'deactivated';
+  plan?: 'free' | 'pro';
+  proUntil?: string;
 };
 
 export type Preferences = { country?: string; currency?: string };
@@ -218,6 +220,13 @@ export async function updateLoan(id: string, loan: Partial<LoanInput>): Promise<
 
 export async function deleteLoan(id: string): Promise<void> {
   await api.delete(`/api/v1/loans/${id}`);
+}
+
+// days = how long Pro lasts from today; 0 ends it.
+export async function setUserPlan(id: string, days: number): Promise<Pick<AdminUser, '_id' | 'plan' | 'proUntil'>> {
+  const proUntil = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  const { data } = await api.put<{ user: Pick<AdminUser, '_id' | 'plan' | 'proUntil'> }>(`/api/v1/admin/users/${id}/plan`, days ? { plan: 'pro', proUntil } : { plan: 'free' });
+  return data.user;
 }
 
 export async function fetchAdminUsers(): Promise<AdminUser[]> {

@@ -18,7 +18,7 @@ const FOOTER: [string, [string, string][]][] = [
   ['Company', [['/about', 'About'], ['/contact', 'Customer support']]],
   ['Product', [['/product', 'What it does'], ['/pricing', 'Pricing'], ['/#how-it-works', 'How it works']]],
   ['Resources', [['/learn', 'Learning centre'], ['/calculator', 'Loan calculator'], ['/faqs', 'FAQs']]],
-  ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+  ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds']]],
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

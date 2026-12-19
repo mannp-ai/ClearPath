@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Pricing | ClearPath', description: '
 
 // India pilot prices; the amounts actually charged live in backend/src/services/razorpay.ts.
 // Three tickets, one highlighted. The small line under each price breaks it down so it can be judged at a glance.
-const PRO = ['Save your plans and compare them', 'Deadline reminders in the app', 'PDF reports to keep or show at home'];
+const PRO = ['Save your plans and compare them', 'Deadline reminders in the app', 'PDF reports to keep or show at home', 'Compare US federal repayment plans'];
 const PLANS = [
   { id: 'free', name: 'Free', when: 'Find your way out', price: '₹0', unit: 'No card or UPI needed', head: 'You get:', features: ['All your loans in one place', 'How much to pay each month', 'Which loan to pay extra on', 'Your debt-free date', 'Lessons and calculator'] },
   { id: 'yearly', name: 'Pro · 1 year', when: 'Stay on track all year', price: '₹799', unit: 'About ₹67 a month · save ₹401', head: 'Everything in Free, plus:', features: PRO },
@@ -80,7 +80,7 @@ export default async function PricingPage() {
             );
           })}
         </div>
-        <p className="mt-5 text-center text-sm text-[#55606e]">{selling ? 'Pay once with UPI or card through Razorpay. Nothing renews by itself.' : 'Pro is not on sale yet. These are the prices it will open at.'}</p>
+        <p className="mt-5 text-center text-sm text-[#55606e]">{selling ? 'Pay once with UPI or card through Razorpay. Nothing renews by itself.' : 'Pro is not on sale yet. These are the prices it will open at.'} <Link href="/refunds" className="font-semibold underline">7-day refund</Link>.</p>
 
         <section aria-labelledby="pricing-faq" className="mx-auto mt-16 max-w-2xl">
           <h2 id="pricing-faq" className="font-head text-center text-3xl font-semibold">Questions before you <Underline>start</Underline></h2>

@@ -7,6 +7,7 @@ import {
   fetchAdminUsers,
   fetchCurrentUser,
   getApiErrorMessage,
+  setUserPlan,
   updateUserRole,
   updateUserStatus,
   type AdminUser,
@@ -77,6 +78,21 @@ export default function AdminPage() {
     }
   };
 
+  // For a payment that did not switch Pro on, or to end Pro after a refund.
+  const setPlan = async (user: AdminUser, days: number) => {
+    if (!window.confirm(days ? `Give ${user.email} Pro for ${days} days?` : `End Pro for ${user.email}?`)) return;
+    setUpdatingId(user._id);
+    setError('');
+    try {
+      const updated = await setUserPlan(user._id, days);
+      setUsers((current) => current.map((item) => (item._id === user._id ? { ...item, plan: updated.plan, proUntil: updated.proUntil ?? undefined } : item)));
+    } catch (updateError: unknown) {
+      setError(getApiErrorMessage(updateError));
+    } finally {
+      setUpdatingId('');
+    }
+  };
+
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       {/* Page Header */}
@@ -124,6 +140,7 @@ export default function AdminPage() {
                   <th scope="col" className="py-3.5 px-4 sm:px-6">User Account</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6">Role Entitlement</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6">Account Status</th>
+                  <th scope="col" className="py-3.5 px-4 sm:px-6">Plan</th>
                   <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">Access Controls</th>
                 </tr>
               </thead>
@@ -183,6 +200,20 @@ export default function AdminPage() {
                           />
                           <span className="capitalize">{user.status}</span>
                         </span>
+                      </td>
+                      <td className="py-3.5 px-4 sm:px-6">
+                        {user.plan === 'pro' && (!user.proUntil || new Date(user.proUntil) > new Date()) ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span>Pro{user.proUntil ? ` until ${user.proUntil.slice(0, 10)}` : ''}</span>
+                            <button type="button" className="rounded px-3 py-2 text-xs font-medium text-[#b91c1c] hover:bg-[#fef2f2]" disabled={updatingId === user._id} onClick={() => setPlan(user, 0)}>End Pro</button>
+                          </div>
+                        ) : (
+                          <select aria-label={`Give Pro to ${user.email}`} className="cp-input py-1 px-2 text-xs w-auto" disabled={updatingId === user._id} value="" onChange={(event) => setPlan(user, Number(event.target.value))}>
+                            <option value="" disabled>Free. Give Pro…</option>
+                            <option value="30">30 days</option>
+                            <option value="365">1 year</option>
+                          </select>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 sm:px-6 text-right">
                         {canManageAccount ? (
