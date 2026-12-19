@@ -86,6 +86,16 @@ describe('CMS', () => {
     const actions = (await call('get', '/admin/activity', 'SUPER_ADMIN')).body.items.map((i: { action: string }) => i.action);
     expect(actions).toEqual(expect.arrayContaining(['cms.create', 'cms.publish', 'cms.unpublish', 'cms.resume-download']));
   });
+
+  it_('accepts public reviews as drafts requiring consent and keeps them private until published', async () => {
+    await call('post', '/public/review').send({ name: 'Raj', email: 'raj@example.test', title: 'Helpful', rating: 5, message: 'Really clear payoff breakdown.', consent: false }).expect(422);
+    await call('post', '/public/review').send({ name: 'Raj', email: 'raj@example.test', title: 'Helpful', rating: 5, message: 'Really clear payoff breakdown.', consent: true }).expect(201);
+    expect((await call('get', '/public/content?type=testimonial')).body.items).toHaveLength(0);
+    const drafts = (await call('get', '/admin/content?type=testimonial', 'CONTENT_ADMIN')).body.items;
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0].rating).toBe(5);
+    expect(drafts[0].status).toBe('draft');
+  });
 });
 
 describe('page text formatting', () => {

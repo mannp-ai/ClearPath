@@ -5,7 +5,7 @@ export type ContentType = 'page' | 'post' | 'job' | 'partner' | 'testimonial' | 
 
 export type Content = {
   _id: string; type: ContentType; slug: string; title: string; summary: string; body: string; category: string; image: string; url: string;
-  location: string; employmentType: string; authorName: string; consent: boolean; verified: boolean; order: number;
+  location: string; employmentType: string; authorName: string; rating: number; consent: boolean; verified: boolean; order: number;
   status: 'draft' | 'published'; publishedAt?: string; updatedAt: string; seoTitle: string; seoDescription: string;
   stage: number; minutes: number; takeaways: string; related: string; tool: string; sources: string; reviewedAt: string;
 };
@@ -15,7 +15,7 @@ export const mediaUrl = (key: string) => `/api/v1/cms/public/media/${key}`;
 // Published content is cached for a minute, so publishing and unpublishing show within 60 seconds.
 // null means "could not be loaded", which pages say honestly instead of pretending there is nothing.
 async function read<T>(path: string): Promise<T | null> {
-  const base = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+  const base = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:4000')).replace(/\/+$/, '');
   // A failed read is retried once without the cache. That also keeps a build-time failure (backend asleep or down)
   // from being baked into the page: an uncached fetch makes the page render per request instead.
   for (const cache of [{ next: { revalidate: 60 } }, { cache: 'no-store' as const }]) {

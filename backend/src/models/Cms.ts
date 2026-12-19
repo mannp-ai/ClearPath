@@ -16,6 +16,7 @@ const ContentSchema = new Schema({
   location: { type: String, default: '' },
   employmentType: { type: String, default: '' },
   authorName: { type: String, default: '' },
+  rating: { type: Number, default: 0 }, // testimonial: 0 = unrated, 1-5 stars
   consent: { type: Boolean, default: false }, // testimonial: the person agreed to publication
   verified: { type: Boolean, default: false }, // partner: the relationship has been confirmed
   order: { type: Number, default: 0 },

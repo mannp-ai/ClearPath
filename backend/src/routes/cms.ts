@@ -71,7 +71,7 @@ const FULL = { error: 'This form is not accepting messages right now. Please try
 export const activePdf = (bytes: Buffer) => /\/(JavaScript|JS|Launch|EmbeddedFile)\b/.test(bytes.toString('latin1'));
 
 // ---------- public: published content only
-const PUBLIC_FIELDS = 'type slug title summary body category image url location employmentType authorName order stage minutes takeaways related tool sources reviewedAt publishedAt updatedAt seoTitle seoDescription';
+const PUBLIC_FIELDS = 'type slug title summary body category image url location employmentType authorName rating order stage minutes takeaways related tool sources reviewedAt publishedAt updatedAt seoTitle seoDescription';
 const typeSchema = z.enum(CONTENT_TYPES);
 
 router.get('/cms/public/content', asyncHandler(async (req, res) => {
@@ -112,6 +112,27 @@ router.post('/cms/public/contact', ...limit(5), formLimiter, asyncHandler(async 
   return res.status(201).json({ received: true });
 }));
 
+const MAX_DRAFT_REVIEWS = 500;
+const slugPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'review';
+
+router.post('/cms/public/review', ...limit(5), formLimiter, asyncHandler(async (req, res) => {
+  const parsed = z.object({
+    ...person,
+    title: z.string().trim().min(2).max(200),
+    rating: z.coerce.number().int().min(1).max(5),
+    message: z.string().trim().min(10).max(3000),
+    consent: z.literal(true, { message: 'Permission is required to submit a review.' }),
+  }).safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  const { website, name, title, rating, message, consent } = parsed.data;
+  if (!website) {
+    if (await Content.countDocuments({ type: 'testimonial', status: 'draft' }) >= MAX_DRAFT_REVIEWS) return res.status(503).json(FULL);
+    const slug = `${slugPart(title)}-${crypto.randomBytes(3).toString('hex')}`;
+    await Content.create({ type: 'testimonial', slug, title, body: message, authorName: name, rating, consent, status: 'draft' });
+  }
+  return res.status(201).json({ received: true });
+}));
+
 router.post('/cms/uploads/application', ...limit(5), formLimiter, asyncHandler(async (req, res) => {
   const parsed = z.object({ ...person, jobSlug: z.string().max(100), message: z.string().trim().max(3000).default(''), resume: fileSchema }).safeParse(req.body);
   if (!parsed.success) return invalid(res, parsed.error);
@@ -137,6 +158,7 @@ const contentSchema = z.object({
   summary: text(500), body: text(50_000), category: text(60), image: text(64),
   url: httpsUrl.or(z.literal('')).default(''),
   location: text(100), employmentType: text(60), authorName: text(100),
+  rating: z.number().int().min(0).max(5).default(0),
   consent: z.boolean().default(false), verified: z.boolean().default(false),
   order: z.number().int().min(0).max(9999).default(0),
   status: z.enum(['draft', 'published']).default('draft'),

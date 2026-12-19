@@ -59,3 +59,29 @@ export function ApplyForm({ jobSlug }: { jobSlug: string }) {
     </PublicForm>
   );
 }
+
+export function ReviewForm() {
+  const send = (form: FormData) => {
+    const data = Object.fromEntries(form);
+    return api.post('/api/v1/cms/public/review', { ...data, rating: Number(data.rating), consent: form.get('consent') === 'on' });
+  };
+  return (
+    <PublicForm submit="Submit review" done="Thank you. Your review has been received and will appear after a quick check." send={send}>
+      <Field label="Rating">
+        <select name="rating" defaultValue="5" className="cp-input w-full" required>
+          <option value="5">5 stars — Very helpful</option>
+          <option value="4">4 stars — Helpful</option>
+          <option value="3">3 stars — Okay</option>
+          <option value="2">2 stars — Needs work</option>
+          <option value="1">1 star — Not helpful</option>
+        </select>
+      </Field>
+      <Field label="Headline"><input name="title" className="cp-input w-full" placeholder="A short summary of your experience" required minLength={2} maxLength={200} /></Field>
+      <Field label="Your review"><textarea name="message" className="cp-input min-h-36 w-full" required minLength={10} maxLength={3000} /></Field>
+      <label className="flex min-h-11 items-start gap-3 text-sm">
+        <input type="checkbox" name="consent" required className="mt-1 h-5 w-5 shrink-0" />
+        <span>I give ClearPath permission to publish my review and name.</span>
+      </label>
+    </PublicForm>
+  );
+}

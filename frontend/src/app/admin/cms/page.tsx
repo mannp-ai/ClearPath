@@ -16,11 +16,11 @@ const LABELS: Record<ContentType, string> = { page: 'Pages', post: 'Articles', j
 // Which optional fields each kind of content uses.
 const FIELDS: Record<ContentType, string[]> = {
   page: ['summary', 'body', 'image', 'seo'], post: ['summary', 'body', 'category', 'image', 'seo'], job: ['summary', 'body', 'location', 'employmentType', 'seo'],
-  partner: ['summary', 'url', 'image', 'order', 'verified'], testimonial: ['body', 'authorName', 'order', 'consent'], faq: ['body', 'category', 'order'],
+  partner: ['summary', 'url', 'image', 'order', 'verified'], testimonial: ['body', 'authorName', 'rating', 'order', 'consent'], faq: ['body', 'category', 'order'],
   lesson: ['summary', 'body', 'category', 'image', 'order', 'lesson', 'verified', 'seo'],
 };
 const PAGE_SLUGS = 'Page addresses the website uses: home, about, product, privacy, terms.';
-const EMPTY = { title: '', slug: '', summary: '', body: '', category: '', image: '', url: '', location: '', employmentType: '', authorName: '', consent: false, verified: false, order: 0, seoTitle: '', seoDescription: '', stage: 0, minutes: 0, takeaways: '', related: '', tool: '', sources: '', reviewedAt: '' };
+const EMPTY = { title: '', slug: '', summary: '', body: '', category: '', image: '', url: '', location: '', employmentType: '', authorName: '', rating: 0, consent: false, verified: false, order: 0, seoTitle: '', seoDescription: '', stage: 0, minutes: 0, takeaways: '', related: '', tool: '', sources: '', reviewedAt: '' };
 type Draft = typeof EMPTY & { _id?: string; status: 'draft' | 'published' };
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
@@ -153,6 +153,14 @@ export default function CmsAdminPage() {
           {field('title', type === 'faq' ? 'Question' : type === 'testimonial' ? 'Short headline' : type === 'partner' ? 'Organisation name' : 'Title', { max: 200 })}
           {field('slug', 'Web address', { hint: 'Lowercase words with hyphens. Left empty, it is made from the title.', max: 100 })}
           {has('authorName') && field('authorName', 'Person’s name', { max: 100 })}
+          {has('rating') && (
+            <label className="block text-sm font-medium">Rating
+              <select className="cp-input mt-1 w-48" value={draft.rating} onChange={(e) => setDraft({ ...draft, rating: Number(e.target.value) })}>
+                <option value={0}>No rating</option>
+                {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} {n === 1 ? 'star' : 'stars'}</option>)}
+              </select>
+            </label>
+          )}
           {has('summary') && field('summary', 'Short summary', { max: 500 })}
           {has('body') && field('body', type === 'faq' ? 'Answer' : type === 'testimonial' ? 'Their words' : 'Text', { area: true, hint: 'Leave a blank line between paragraphs. “## ” starts a heading and “- ” a list item.' })}
           {has('category') && field('category', 'Category', { max: 60, hint: type === 'lesson' ? `Use one of: ${TOPICS.join(', ')}. A new name creates a new category.` : undefined })}
