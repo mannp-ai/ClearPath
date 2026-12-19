@@ -43,8 +43,15 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const loginAccountLimiter = emailLimiter(15 * 60 * 1000, 10, { skipSuccessfulRequests: true });
-const emailSendLimiter = emailLimiter(60 * 60 * 1000, 5, { skipFailedRequests: true });
+// The tight limit is per email and visitor; the higher one caps guessing or mail-bombing spread over many visitors.
+const loginAccountLimiter = [
+  emailLimiter(15 * 60 * 1000, 10, { skipSuccessfulRequests: true, perIp: true }),
+  emailLimiter(15 * 60 * 1000, 50, { skipSuccessfulRequests: true }),
+];
+const emailSendLimiter = [
+  emailLimiter(60 * 60 * 1000, 5, { skipFailedRequests: true, perIp: true }),
+  emailLimiter(60 * 60 * 1000, 20, { skipFailedRequests: true }),
+];
 const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,
@@ -347,6 +354,12 @@ router.post('/auth/refresh', refreshLimiter, asyncHandler(async (req, res) => {
     { new: false },
   );
   if (!existing) {
+    // A token that was already rotated coming back means two people hold this sign-in, so end all of it.
+    // The few seconds of grace cover two tabs refreshing at once.
+    const reused = await RefreshToken.findOne({ tokenHash: tokenHash(refresh), revoked: true });
+    if (reused && Date.now() - reused.updatedAt.getTime() > 10_000) {
+      await RefreshToken.updateMany({ familyId: reused.familyId ?? String(reused._id), revoked: false }, { $set: { revoked: true } });
+    }
     clearSession(res);
     return res.status(401).json({ error: 'Session expired' });
   }
@@ -360,6 +373,7 @@ router.post('/auth/refresh', refreshLimiter, asyncHandler(async (req, res) => {
   await RefreshToken.create({
     userId: user._id,
     tokenHash: tokenHash(nextRefresh),
+    familyId: existing.familyId ?? String(existing._id),
     expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
   });
   issueSession(res, user, nextRefresh);
@@ -369,6 +383,13 @@ router.post('/auth/refresh', refreshLimiter, asyncHandler(async (req, res) => {
 router.post('/auth/logout', asyncHandler(async (req, res) => {
   const refresh = req.cookies?.refresh_token;
   if (refresh) await RefreshToken.updateOne({ tokenHash: tokenHash(refresh) }, { $set: { revoked: true } });
+  clearSession(res);
+  return res.status(204).end();
+}));
+
+router.post('/auth/sessions/revoke', authMiddleware, asyncHandler(async (req, res) => {
+  await User.updateOne({ _id: req.user!.id }, { $inc: { sessionVersion: 1 } });
+  await RefreshToken.updateMany({ userId: req.user!.id, revoked: false }, { $set: { revoked: true } });
   clearSession(res);
   return res.status(204).end();
 }));

@@ -21,12 +21,25 @@ import { actionsRouter } from './routes/actions';
 import { notificationsRouter } from './routes/notifications';
 import { billingRouter } from './routes/billing';
 import { reportsRouter } from './routes/reports';
+import { secretsMatch } from './services/notifications/service';
 
 const app = express();
 // Behind Render/Vercel's proxy every request would otherwise share the proxy IP, so the auth rate limit
 // would lock out all users together (and express-rate-limit logs ERR_ERL_UNEXPECTED_X_FORWARDED_FOR).
 // With the Vercel rewrite in front of Render the live API needs TRUST_PROXY_HOPS=4 (Vercel plus Render's own proxies).
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
+// The API can also be called directly, through fewer proxies than the web app's rewrite, and then the caller could
+// choose their own "IP". With PROXY_SECRET set, requests without it count only DIRECT_PROXY_HOPS from the right.
+if (process.env.NODE_ENV === 'production' && process.env.PROXY_SECRET) {
+  const directHops = Math.max(1, Number(process.env.DIRECT_PROXY_HOPS) || (Number(process.env.TRUST_PROXY_HOPS) || 1) - 1);
+  app.use((req, _res, next) => {
+    const forwarded = req.headers['x-forwarded-for'];
+    if (typeof forwarded === 'string' && !secretsMatch(req.header('x-clearpath-proxy'), process.env.PROXY_SECRET)) {
+      req.headers['x-forwarded-for'] = forwarded.split(',').slice(-directHops).join(',');
+    }
+    next();
+  });
+}
 app.use(helmet());
 
 const corsOrigins = (process.env.CORS_ORIGINS || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000'))

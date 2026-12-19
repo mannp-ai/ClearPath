@@ -6,11 +6,12 @@ import { verifyOAuthState } from '../src/services/googleAuth';
 import { User } from '../src/models/User';
 import { Loan } from '../src/models/Loan';
 import { Scenario } from '../src/models/Scenario';
+import { RefreshToken } from '../src/models/RefreshToken';
 
-jest.mock('../src/models/User', () => ({ User: { findOne: jest.fn(), findById: jest.fn() } }));
+jest.mock('../src/models/User', () => ({ User: { findOne: jest.fn(), findById: jest.fn(), exists: jest.fn() } }));
 jest.mock('../src/models/Loan', () => ({ Loan: { create: jest.fn(), findOne: jest.fn(), countDocuments: jest.fn() } }));
-jest.mock('../src/models/Scenario', () => ({ Scenario: { create: jest.fn(), countDocuments: jest.fn() } }));
-jest.mock('../src/models/RefreshToken', () => ({ RefreshToken: { create: jest.fn() } }));
+jest.mock('../src/models/Scenario', () => ({ Scenario: { create: jest.fn(), countDocuments: jest.fn(), aggregate: jest.fn() } }));
+jest.mock('../src/models/RefreshToken', () => ({ RefreshToken: { create: jest.fn(), findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateMany: jest.fn() } }));
 
 const SECRET = 'test-access-secret-that-is-long-enough-123456';
 process.env.JWT_ACCESS_SECRET = SECRET;
@@ -62,19 +63,53 @@ describe('security regressions', () => {
     compare.mockRestore();
   });
 
-  it('blocks repeated failed logins for one email, whatever address they come from', async () => {
+  it('blocks guessing from one visitor without locking the owner out, and caps guessing spread over many', async () => {
     mocked(User.findOne).mockResolvedValue(null);
     const attempt = (i: number, email: string) => request(app).post('/api/v1/auth/login').set('X-Forwarded-For', `203.0.113.${i}`).send({ email, password: 'wrong-password' });
-    for (let i = 0; i < 10; i++) expect((await attempt(i, 'target@example.com')).status).toBe(401);
-    expect((await attempt(10, ' Target@Example.com ')).status).toBe(429);
-    expect((await attempt(11, 'other@example.com')).status).toBe(401);
-  });
+    for (let i = 0; i < 10; i++) expect((await attempt(1, 'target@example.com')).status).toBe(401);
+    expect((await attempt(1, ' Target@Example.com ')).status).toBe(429);
+    expect((await attempt(2, 'target@example.com')).status).toBe(401);
+    // 11 so far count against the address; the ceiling is 50
+    for (let i = 11; i < 50; i++) expect((await attempt(100 + i, 'target@example.com')).status).toBe(401);
+    expect((await attempt(200, 'target@example.com')).status).toBe(429);
+  }, 60_000);
 
-  it('limits password-reset emails to one address', async () => {
+  it('limits password-reset emails per visitor and per address', async () => {
     mocked(User.findOne).mockResolvedValue(null);
     const ask = (i: number) => request(app).post('/api/v1/auth/password-reset/request').set('X-Forwarded-For', `198.51.100.${i}`).send({ email: 'victim@example.com' });
-    for (let i = 0; i < 5; i++) expect((await ask(i)).status).toBe(202);
-    expect((await ask(5)).status).toBe(429);
+    for (let i = 0; i < 5; i++) expect((await ask(1)).status).toBe(202);
+    expect((await ask(1)).status).toBe(429);
+    // 5 counted so far; the address ceiling is 20
+    for (let i = 5; i < 20; i++) expect((await ask(10 + i)).status).toBe(202);
+    expect((await ask(99)).status).toBe(429);
+  });
+
+  it('ends the whole sign-in when a rotated refresh token comes back, but not within the two-tab grace', async () => {
+    mocked(RefreshToken.findOneAndUpdate).mockResolvedValue(null);
+    const replay = () => request(app).post('/api/v1/auth/refresh').set('Cookie', 'refresh_token=old');
+    mocked(RefreshToken.findOne).mockResolvedValue({ _id: 't2', familyId: 't1', updatedAt: new Date() });
+    expect((await replay()).status).toBe(401);
+    expect(RefreshToken.updateMany).not.toHaveBeenCalled();
+    mocked(RefreshToken.findOne).mockResolvedValue({ _id: 't2', familyId: 't1', updatedAt: new Date(Date.now() - 60_000) });
+    expect((await replay()).status).toBe(401);
+    expect(RefreshToken.updateMany).toHaveBeenCalledWith({ familyId: 't1', revoked: false }, { $set: { revoked: true } });
+  });
+
+  it('refuses staff tools to a password account without two-step sign-in', async () => {
+    mocked(User.findById).mockReturnValue({ select: async () => ({ _id: userId, role: 'ADMIN', status: 'active', sessionVersion: 0 }) });
+    mocked(User.exists).mockResolvedValue({ _id: userId });
+    const res = await request(app).get('/api/v1/admin/users').set('Cookie', cookie);
+    expect([res.status, res.body.code]).toEqual([403, 'TWO_STEP_REQUIRED']);
+  });
+
+  it('refuses a plan that is too large, or that would fill the account', async () => {
+    const save = (body: object) => request(app).post('/api/v1/scenarios').set('Cookie', cookie).send({ name: 'S', strategy: 'avalanche', ...body });
+    mocked(User.findById).mockReturnValue({ select: async () => ({ _id: userId, role: 'USER', status: 'active', sessionVersion: 0, plan: 'pro' }) });
+    expect((await save({ results: { pad: 'x'.repeat(500_000) } })).status).toBe(422);
+    mocked(Scenario.countDocuments).mockResolvedValue(1);
+    mocked(Scenario.aggregate).mockResolvedValue([{ bytes: 5_000_000 }]);
+    expect((await save({})).status).toBe(409);
+    expect(Scenario.create).not.toHaveBeenCalled();
   });
 
   it('refuses to save a plan once the account holds 50', async () => {

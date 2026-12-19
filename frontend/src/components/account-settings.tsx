@@ -8,6 +8,7 @@ export function AccountSettings() {
   const [secret, setSecret] = useState('');
   const [code, setCode] = useState('');
   const [recovery, setRecovery] = useState('');
+  const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,7 +44,8 @@ export function AccountSettings() {
     e.preventDefault();
     run(async () => {
       if (user?.totpEnabled) {
-        await api.post('/api/v1/account/2fa/disable', { code });
+        await api.post('/api/v1/account/2fa/disable', { code, password });
+        setPassword('');
         setUser({ ...user, totpEnabled: false });
         setRecovery('');
       } else {
@@ -66,8 +68,20 @@ export function AccountSettings() {
     });
   };
 
+  const signOutEverywhere = () => run(async () => {
+    await api.post('/api/v1/auth/sessions/revoke');
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/login');
+  });
+
   if (!user) return null;
   const staff = user.role !== 'USER';
+  const passwordField = (
+    <div>
+      <label htmlFor="two-step-password" className="block text-xs font-medium text-[#2b3140] mb-1.5">Your password</label>
+      <input id="two-step-password" className="cp-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+    </div>
+  );
 
   return (
     <>
@@ -83,13 +97,17 @@ export function AccountSettings() {
             </p>
           )}
           {!user.totpEnabled && !secret && (
-            <button type="button" className="cp-btn-secondary" disabled={busy} onClick={() => run(async () => setSecret((await api.post<{ secret: string }>('/api/v1/account/2fa/setup')).data.secret))}>Set up</button>
+            <form onSubmit={(e) => { e.preventDefault(); run(async () => { setSecret((await api.post<{ secret: string }>('/api/v1/account/2fa/setup', { password })).data.secret); setPassword(''); }); }} className="space-y-3">
+              {passwordField}
+              <button type="submit" className="cp-btn-secondary" disabled={busy}>Set up</button>
+            </form>
           )}
           {secret && (
             <p className="text-sm">In your authenticator app, add an account, choose to enter a key, and type this one: <code className="mt-1 block break-all font-semibold">{secret}</code></p>
           )}
           {(secret || user.totpEnabled) && (
             <form onSubmit={submitCode} className="space-y-3">
+              {user.totpEnabled && passwordField}
               <div>
                 <label htmlFor="two-step-code" className="block text-xs font-medium text-[#2b3140] mb-1.5">6-digit code from the app</label>
                 <input id="two-step-code" className="cp-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" required value={code} onChange={(e) => setCode(e.target.value)} />
@@ -99,6 +117,12 @@ export function AccountSettings() {
           )}
         </section>
       )}
+
+      <section aria-labelledby="sessions-title" className="cp-card p-5 sm:p-6 space-y-3">
+        <h2 id="sessions-title" className="font-head text-lg font-semibold">Signed-in devices</h2>
+        <p className="text-sm text-[#55606e]">Used a shared computer, or something looks wrong? This signs you out on every device, including this one.</p>
+        <button type="button" className="cp-btn-secondary" disabled={busy} onClick={signOutEverywhere}>Sign out everywhere</button>
+      </section>
 
       <section aria-labelledby="your-data-title" className="cp-card p-5 sm:p-6 space-y-3">
         <h2 id="your-data-title" className="font-head text-lg font-semibold">Your data</h2>

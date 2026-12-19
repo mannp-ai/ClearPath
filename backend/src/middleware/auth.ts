@@ -67,11 +67,24 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
   }
 }
 
-export function requireRole(...roles: Role[]) {
+export function hasRole(...roles: Role[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ error: 'Forbidden' });
     }
     next();
   };
+}
+
+const TWO_STEP_REQUIRED = { error: 'Turn on two-step sign-in in Settings to use staff tools.', code: 'TWO_STEP_REQUIRED' };
+
+// Staff tools need the role and two-step sign-in. Google-only accounts rely on Google's own 2-Step Verification.
+export function requireRole(...roles: Role[]) {
+  const check = hasRole(...roles);
+  return (req: Request, res: Response, next: NextFunction) => check(req, res, () => {
+    if (res.locals.sessionUser?.totpEnabled) return next();
+    User.exists({ _id: req.user!.id, passwordHash: { $type: 'string' } })
+      .then((hasPassword) => (hasPassword ? res.status(403).json(TWO_STEP_REQUIRED) : next()))
+      .catch(next);
+  });
 }

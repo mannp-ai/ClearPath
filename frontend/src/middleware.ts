@@ -10,6 +10,14 @@ const DEFERRED: Record<string, string> = { '/windfall': '/overview', '/programs'
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Calls proxied to the API carry a shared secret, so the API can tell them from direct ones.
+  if (pathname.startsWith('/api/')) {
+    const headers = new Headers(request.headers);
+    headers.delete('x-clearpath-proxy');
+    if (process.env.PROXY_SECRET) headers.set('x-clearpath-proxy', process.env.PROXY_SECRET);
+    return NextResponse.next({ request: { headers } });
+  }
+
   const deferred = Object.keys(DEFERRED).find((p) => pathname === p || pathname.startsWith(p + '/'));
   if (deferred) return NextResponse.redirect(new URL(DEFERRED[deferred], request.url));
 
@@ -34,6 +42,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/:path*',
     '/overview/:path*',
     '/loans/:path*',
     '/repayment/:path*',

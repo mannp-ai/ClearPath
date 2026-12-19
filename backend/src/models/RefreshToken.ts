@@ -5,6 +5,8 @@ export interface IRefreshToken extends Document {
   tokenHash: string;
   expiresAt: Date;
   revoked: boolean;
+  familyId?: string; // the first token's id, carried through every rotation of one sign-in
+  updatedAt: Date;
 }
 
 const RefreshTokenSchema = new Schema<IRefreshToken>({
@@ -12,6 +14,7 @@ const RefreshTokenSchema = new Schema<IRefreshToken>({
   tokenHash: { type: String, required: true, unique: true },
   expiresAt: { type: Date, required: true },
   revoked: { type: Boolean, default: false },
+  familyId: { type: String, index: true },
 }, { timestamps: true });
 
 RefreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });

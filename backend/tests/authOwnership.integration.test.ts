@@ -38,6 +38,7 @@ jest.mock('../src/models/Scenario', () => ({
     findOne: jest.fn(),
     findOneAndUpdate: jest.fn(),
     findOneAndDelete: jest.fn(),
+    aggregate: jest.fn(),
   },
 }));
 jest.mock('../src/models/RefreshToken', () => ({
@@ -103,6 +104,7 @@ function userFixture(id: string, role: 'USER' | 'ADMIN' | 'SUPER_ADMIN' = 'USER'
     plan: 'pro',
     emailVerified: true,
     sessionVersion: 0,
+    totpEnabled: role !== 'USER',
   };
 }
 

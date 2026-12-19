@@ -24,7 +24,7 @@ beforeAll(async () => {
   const { signAccess } = await import('../src/middleware/auth');
   const { User } = await import('../src/models/User');
   for (const role of ['USER', 'CONTENT_ADMIN', 'HR_ADMIN', 'SUPPORT_ADMIN', 'SUPER_ADMIN'] as const) {
-    const u = await User.create({ email: `${role.toLowerCase()}@example.test`, role, status: 'active', emailVerified: true, authProvider: 'local', passwordHash: 'x' });
+    const u = await User.create({ email: `${role.toLowerCase()}@example.test`, role, status: 'active', emailVerified: true, authProvider: 'local', passwordHash: 'x', totpEnabled: role !== 'USER' });
     token[role] = signAccess(String(u._id), u.sessionVersion);
   }
 }, 30000);
