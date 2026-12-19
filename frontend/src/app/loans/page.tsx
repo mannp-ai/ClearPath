@@ -61,7 +61,7 @@ export default function LoansPage() {
             setBalance(String(carried.balance));
             setRate(String(carried.rate));
             setMinPay(String(carried.payment));
-            setLoanCurrency('USD'); // the calculator works in dollars
+            setLoanCurrency(carried.currency || 'USD');
             setSuccessNotice('Your calculator figures are in the Add a loan form. Give the loan a name and save it.');
             localStorage.removeItem(CARRY_KEY);
           }

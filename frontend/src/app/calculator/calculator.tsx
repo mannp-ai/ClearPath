@@ -3,24 +3,31 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { CARRY_KEY, estimate } from '@/lib/calculator';
-
-const money = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
+import { currencySymbol, formatMoney } from '@/lib/currency';
+import { useCurrencyOptions, usePreferences } from '@/lib/preferences';
 
 export function Calculator() {
+  const { currency: prefCurrency, locale } = usePreferences();
+  const [selectedCurrency, setSelectedCurrency] = useState<string | null>(null);
+  const currency = selectedCurrency ?? prefCurrency;
+  const currencyOptions = useCurrencyOptions(currency);
+  const symbol = currencySymbol(currency, locale);
   const [amount, setAmount] = useState('');
   const [rate, setRate] = useState('');
   const [years, setYears] = useState('10');
   const out = estimate(amount, rate, years);
   const started = amount !== '' && rate !== '';
+  const money = (n: number) => formatMoney(n, currency, locale);
   const carry = () => {
     if ('error' in out) return;
-    try { localStorage.setItem(CARRY_KEY, JSON.stringify({ balance: out.amount, rate: out.rate, payment: out.monthly })); } catch {}
+    try { localStorage.setItem(CARRY_KEY, JSON.stringify({ balance: out.amount, rate: out.rate, payment: out.monthly, currency })); } catch {}
   };
 
   return (
     <div className="grid gap-6 md:grid-cols-2 md:items-start">
       <form className="cp-card space-y-4 p-5" onSubmit={(e) => e.preventDefault()} noValidate>
-        <label className="block text-sm font-medium">Loan amount ($)<input className="cp-input mt-1 w-full" type="number" inputMode="decimal" min={100} max={1000000} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <label className="block text-sm font-medium">Currency<select className="cp-input mt-1 w-full" value={currency} onChange={(e) => setSelectedCurrency(e.target.value)}>{currencyOptions.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select></label>
+        <label className="block text-sm font-medium">Loan amount ({symbol})<input className="cp-input mt-1 w-full" type="number" inputMode="decimal" min={100} max={1000000} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
         <label className="block text-sm font-medium">Interest rate (% a year)<input className="cp-input mt-1 w-full" type="number" inputMode="decimal" min={0} max={30} step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
         <label className="block text-sm font-medium">Years to repay<select className="cp-input mt-1 w-full" value={years} onChange={(e) => setYears(e.target.value)}>{[5, 10, 15, 20, 25].map((y) => <option key={y}>{y}</option>)}</select></label>
       </form>
