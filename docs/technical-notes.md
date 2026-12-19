@@ -11,7 +11,7 @@ Browser
                  ├─ request validation and authorization middleware
                  └─ Mongoose models → MongoDB
 
-Python/FastAPI backend/ and frontend-legacy/ are preserved migration references.
+Python/FastAPI backend/ is a preserved migration reference.
 ```
 
 The Next.js client sends HTTP-only cookies to Express (`withCredentials`). The API is configured through `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:4000`). Express mounts versioned routes under `/api/v1`; the health endpoint is `/api/health`.
@@ -26,7 +26,7 @@ The Next.js client sends HTTP-only cookies to Express (`withCredentials`). The A
 
 ## Financial engine and persistence
 
-Repayment and refinancing are calculated in TypeScript with `decimal.js`. The Python implementation remains the reference until broad parity and end-to-end gates pass. Current parity evidence is one fixed dataset, compared over complete monthly schedules and refinance summaries; see the [financial regression report](../CLEARPATH_FINANCIAL_REGRESSION_REPORT.md).
+Repayment and refinancing are calculated in TypeScript with `decimal.js`. The Python implementation remains the reference until broad parity and end-to-end gates pass. Current parity evidence is one fixed dataset, compared over complete monthly schedules and refinance summaries.
 
 MongoDB models exist for users, loans, scenarios, sessions/tokens. No SQL source schema or database is present in the workspace; no SQL migration has run. Browser-local portfolio import is a separate path and is not SQL migration.
 
@@ -36,4 +36,4 @@ Configure MongoDB, a 32-character-or-longer `JWT_ACCESS_SECRET`, production CORS
 
 ## Release controls
 
-Keep the Python backend and original data until real MongoDB persistence, email, authorization, browser journeys, dependency review, and rollback have been verified. Current blockers are tracked in the [release checklist](../CLEARPATH_RELEASE_READINESS.md).
+Keep the Python backend and original data until real MongoDB persistence, email, authorization, browser journeys, dependency review, and rollback have been verified.
