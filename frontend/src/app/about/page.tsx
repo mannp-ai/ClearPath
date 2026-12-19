@@ -13,6 +13,15 @@ const PRINCIPLES = [
   [ShieldCheck, 'Straight about limits', 'We are not a lender or a servicer. Estimates are estimates, and we say what they assume.'],
 ] as const;
 
+const TEAM = [
+  ['Patel Mann Nishantbhai', 'Senior Developer Engineer'],
+  ['Vihol Divyarajsinh Vijenderasinh', 'Senior Developer Engineer'],
+  ['Sumit R Vishwakarma', 'Marketing'],
+  ['Radhika T', 'Human Resources'],
+] as const;
+
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
 export default async function AboutPage() {
   // Shown until an editor publishes the About page.
   const story = (
@@ -34,6 +43,23 @@ export default async function AboutPage() {
   );
   return (
     <CmsPage page={await getContent('page', 'about')} title="About ClearPath" intro={INTRO} fallback={story}>
+      <section aria-labelledby="team" className="mt-12 rounded-2xl border border-[#e3ddd0] bg-[#f3efe7] p-6 sm:p-8">
+        <h2 id="team" className="font-head text-2xl font-semibold text-[#0b0f1a]">Our team</h2>
+        <p className="mt-1 text-sm text-[#4a5361]">The people building and supporting ClearPath.</p>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          {TEAM.map(([name, role]) => (
+            <li key={name} className="cp-card flex items-center gap-4 border-[#d5ded9] bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0f3d32] font-head text-sm font-semibold text-[#d8f2a7]">
+                {initials(name)}
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-head text-base font-semibold text-[#0b0f1a]">{name}</h3>
+                <span className="mt-1.5 inline-block rounded-full bg-[#d8f2a7] px-2.5 py-0.5 text-xs font-semibold text-[#0a2e25]">{role}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="mt-10"><StagePicker /></div>
       <p className="mt-8 text-sm">Questions? <Link href="/contact" className="font-semibold underline">Customer support</Link>.</p>
     </CmsPage>
