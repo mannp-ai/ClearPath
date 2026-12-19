@@ -1,68 +1,42 @@
 import Link from 'next/link';
 import { Calculator, GraduationCap, ShieldCheck } from 'lucide-react';
 import { StagePicker } from '@/components/engage';
-import { CmsPage, RichText } from '@/components/site';
+import { LoanYears } from '@/components/loan-years';
+import { CmsPage } from '@/components/site';
 import { contentMetadata, getContent, listContent, mediaUrl } from '@/lib/cms';
 
-const INTRO = 'ClearPath helps people repaying student loans see what their choices could cost before they make them.';
+const INTRO = 'ClearPath shows students in plain words what an education loan will cost, before they decide. We are not a bank or a lender.';
 export const generateMetadata = () => contentMetadata('page', 'about', 'About', INTRO);
 
 const PRINCIPLES = [
-  [Calculator, 'Numbers before decisions', 'Compare payments, payoff dates and total interest side by side, from the figures you enter.'],
-  [GraduationCap, 'Plain words', 'Lessons written for someone meeting these ideas for the first time.'],
-  [ShieldCheck, 'Straight about limits', 'We are not a lender or a servicer. Estimates are estimates, and we say what they assume.'],
+  [Calculator, 'Numbers before decisions', 'See payments, payoff dates and total interest side by side.'],
+  [GraduationCap, 'Plain words', 'Written for someone meeting these ideas for the first time.'],
+  [ShieldCheck, 'Straight about limits', 'Estimates are estimates, and we say what they assume.'],
 ] as const;
 
-// Default About text, in the same simple format the admin editor uses. Publishing the page "about" replaces it.
-// Only verifiable facts belong here: no figures, awards, certifications or partners until they are real.
-const COMPANY = `## Who we are
-ClearPath is an online planning and learning tool for people with education loans. We work in financial education for students and graduates, and we are running our first student pilot in India.
-
-ClearPath is not a bank, lender or loan servicer. We help you understand a loan; your lender holds it.
-
-## Our story and journey
-A student loan is often the first big money decision someone makes, usually before anyone has explained how it works. Interest can build while you study, and the difference between two repayment choices is hard to see from a statement. ClearPath was built to make that difference visible.
-
-- November 2026: development begins.
-- December 2026: repayment calculator, lessons and public reviews go online.
-- December 2026: student pilot and student pricing open in India.
-
-## Our mission
-To help students and graduates see what each repayment choice could cost, in plain words, before they make it.
-
-## Our vision
-A day when nobody takes or repays an education loan without understanding what it will cost them.`;
-
-const OFFER = `## What we do
-- [Loan calculator](/calculator): payments, payoff date and total interest from the figures you enter.
-- Repayment comparisons: see what paying extra, or paying in a different order, changes.
-- [Lessons](/learn): loan ideas explained for first-time borrowers.
-- US federal plan and refinancing estimates for borrowers who have those loans.
-- Pro tools: saved plans, payment reminders and PDF reports. See [Pricing](/pricing).
-
-## Why choose ClearPath
-- You see the full cost, not only the monthly payment.
-- You can start free, with no card and no bank login.
-- We do not sell loans and we do not show advertising.
-- Every estimate says what it assumes.`;
-
-const AHEAD = `## Milestones so far
-We are a new company, and we list only what has happened.
-- A working calculator and repayment planner, free to start.
-- A lesson library, a blog and public reviews.
-- Student pricing in India, with a 7-day refund.
-
-## How we work
-- We start from the questions students actually ask.
-- We show the numbers behind a result and state the limits.
-- We collect only what the service needs and protect each account's records.
-- We release small improvements, test them and act on feedback.
-
-## Our goals and commitment
-- Grow the lessons and articles around Indian education loans.
-- Make planning easier on a phone, where most students will use it.
-- Improve ClearPath with what pilot students tell us.
-- Keep answering users honestly, including when the answer is that we do not know.`;
+// Short on purpose: people scan an About page. Only verifiable facts, no invented figures or partners.
+const JOURNEY = [
+  ['November 2026', 'We start building.'],
+  ['December 2026', 'The calculator, lessons, blog and reviews go online.'],
+  ['December 2026', 'Our student pilot opens in India, with a 7-day refund on Pro.'],
+];
+const QUESTIONS = [
+  ['What will I pay each month?', 'Loan calculator', '/calculator'],
+  ['What does this word on my loan mean?', 'Short lessons', '/learn'],
+  ['Can I save my plan and get reminders?', 'Pro tools', '/pricing'],
+  ['What can ClearPath do for US loans?', 'Federal plan and refinancing estimates', '/product'],
+];
+const DIFFERENCE = [
+  ['A monthly amount', 'The total you will pay back'],
+  ['One plan', 'Your choices side by side'],
+  ['Banking terms', 'Plain words'],
+  ['A sales pitch', 'No loans sold, no ads'],
+];
+const MORE = [
+  ['How we work', ['We start from questions students ask.', 'We show what each estimate assumes.', 'We collect only what the service needs.', 'We ship small improvements and act on feedback.']],
+  ['Where we are going', ['More lessons on Indian education loans.', 'Easier planning on a phone.', 'Changes shaped by our pilot students.', 'Honest answers, including "we do not know".']],
+] as const;
+const H = 'font-head text-2xl font-semibold text-[#0b0f1a]';
 
 const TEAM = [
   ['Patel Mann Nishantbhai', 'Senior Developer Engineer'],
@@ -82,7 +56,7 @@ export default async function AboutPage() {
   const partners = await listContent('partner');
   const page = await getContent('page', 'about');
   const people = (
-      <section aria-labelledby="team" className="mt-12 rounded-2xl border border-[#e3ddd0] bg-[#f3efe7] p-6 sm:p-8">
+      <section aria-labelledby="team" className="rounded-2xl border border-[#e3ddd0] bg-[#f3efe7] p-6 sm:p-8">
         <h2 id="team" className="font-head text-2xl font-semibold text-[#0b0f1a]">Leadership and team</h2>
         <p className="mt-1 text-sm text-[#4a5361]">The people building and supporting ClearPath.</p>
         <ul className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -106,26 +80,88 @@ export default async function AboutPage() {
       </section>
   );
   const story = (
-    <>
-      <RichText source={COMPANY} />
-      <h2 className="font-head mt-10 text-2xl font-semibold text-[#0b0f1a]">Our values</h2>
-      <ul className="mt-5 grid gap-4 sm:grid-cols-3">
-        {PRINCIPLES.map(([Icon, title, text]) => (
-          <li key={title} className="cp-card p-5">
-            <span className="inline-flex rounded-lg bg-[#d8f2a7] p-2 text-[#0a2e25]"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-            <h3 className="font-head mt-3 text-lg font-semibold">{title}</h3>
-            <p className="mt-1 text-sm text-[#4a5361]">{text}</p>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-10"><RichText source={OFFER} /></div>
+    <div className="space-y-14">
+      <section aria-labelledby="journey">
+        <h2 id="journey" className={H}>Our journey so far</h2>
+        <p className="mt-2 max-w-xl text-[#4a5361]">A loan is often the first big money decision someone makes, usually before anyone explains it. So we built the explanation.</p>
+        <ol className="mt-6 grid border-l-2 border-[#0f3d32] sm:grid-cols-3 sm:border-l-0 sm:border-t-2">
+          {JOURNEY.map(([when, what]) => (
+            <li key={what} className="relative py-3 pl-6 sm:pb-0 sm:pl-0 sm:pr-4 sm:pt-6">
+              <span aria-hidden="true" className="absolute -left-[9px] top-4 h-4 w-4 rounded-full border-2 border-[#0f3d32] bg-[#d8f2a7] sm:-top-[9px] sm:left-0" />
+              <h3 className="font-head font-semibold">{when}</h3>
+              <p className="mt-1 text-sm text-[#4a5361]">{what}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="grid gap-8 sm:grid-cols-2">
+        <section aria-labelledby="mission">
+          <h2 id="mission" className="font-semibold text-[#0f3d32]">Our mission</h2>
+          <p className="font-head mt-2 text-2xl leading-snug">Show what each repayment choice costs, before you make it.</p>
+        </section>
+        <section aria-labelledby="vision">
+          <h2 id="vision" className="font-semibold text-[#0f3d32]">Our vision</h2>
+          <p className="font-head mt-2 text-2xl leading-snug">Nobody repays a loan they do not understand.</p>
+        </section>
+      </div>
+
+      <section aria-labelledby="do">
+        <h2 id="do" className={H}>What do you want to know?</h2>
+        <ul className="mt-4 border-t border-[#d5ded9]">
+          {QUESTIONS.map(([question, answer, href]) => (
+            <li key={question} className="border-b border-[#d5ded9]">
+              <Link href={href} className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-lg px-3 py-4 transition-colors hover:bg-[#eef8dc]">
+                <span className="font-head text-lg font-semibold">{question}</span>
+                <span className="text-sm font-semibold text-[#0f3d32] underline-offset-4 group-hover:underline">{answer}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="why">
+        <h2 id="why" className={H}>Why choose ClearPath</h2>
+        <table className="mt-4 w-full border-separate border-spacing-y-1 text-left text-sm sm:text-base">
+          <thead>
+            <tr><th scope="col" className="w-1/2 px-3 py-2 font-semibold text-[#55606e]">You usually get</th><th scope="col" className="rounded-t-lg bg-[#0f3d32] px-3 py-2 font-semibold text-[#d8f2a7]">With ClearPath</th></tr>
+          </thead>
+          <tbody>
+            {DIFFERENCE.map(([usual, ours]) => (
+              <tr key={ours}><td className="px-3 py-3 text-[#55606e]">{usual}</td><td className="bg-[#eef8dc] px-3 py-3 font-semibold">{ours}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="values">
+        <h2 id="values" className={H}>Our values</h2>
+        <ul className="mt-4 grid gap-6 sm:grid-cols-3">
+          {PRINCIPLES.map(([Icon, title, text]) => (
+            <li key={title}>
+              <Icon className="h-6 w-6 text-[#0f3d32]" aria-hidden="true" />
+              <h3 className="font-head mt-2 font-semibold">{title}</h3>
+              <p className="mt-1 text-sm text-[#4a5361]">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {people}
-      <div className="mt-10"><RichText source={AHEAD} /></div>
-    </>
+
+      <div className="space-y-3">
+        {MORE.map(([title, points]) => (
+          <details key={title} className="cp-card group p-5">
+            <summary className="font-head cursor-pointer text-lg font-semibold">{title}</summary>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-[#4a5361]">{points.map((point) => <li key={point}>{point}</li>)}</ul>
+          </details>
+        ))}
+      </div>
+    </div>
   );
   return (
-    <CmsPage page={page} title="About ClearPath" intro={INTRO} fallback={story}>
-      {page !== undefined && people}
+    <CmsPage page={page} title="About ClearPath" intro={INTRO} fallback={<><div className="mb-14"><LoanYears /></div>{story}</>}>
+      {page !== undefined && <div className="mt-12">{people}</div>}
       {!!partners?.length && (
         <section aria-labelledby="partners" className="mt-12">
           <h2 id="partners" className="font-head text-2xl font-semibold text-[#0b0f1a]">Our partners</h2>

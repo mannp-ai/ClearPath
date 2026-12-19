@@ -44,6 +44,7 @@ export async function contentMetadata(type: ContentType, slug: string, title: st
   return {
     title: item?.seoTitle || `${item?.title || title} | ClearPath`,
     description: item?.seoDescription || item?.summary || description,
-    openGraph: item?.image ? { images: [mediaUrl(item.image)] } : undefined,
+    // Only set when there is a picture: an empty value would drop the site-wide preview image.
+    ...(item?.image ? { openGraph: { images: [mediaUrl(item.image)] } } : {}),
   };
 }

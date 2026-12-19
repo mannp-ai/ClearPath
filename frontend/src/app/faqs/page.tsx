@@ -1,3 +1,4 @@
+import { JsonLd } from '@/components/json-ld';
 import type { Metadata } from 'next';
 import { LOAD_FAILED, Notice, RichText, SitePage } from '@/components/site';
 import { listContent } from '@/lib/cms';
@@ -14,6 +15,7 @@ export default async function FaqsPage() {
   const groups = [...new Set(faqs.map((f) => f.category))];
   return (
     <SitePage title="Frequently asked questions">
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }} />
       {items === null && <Notice>{LOAD_FAILED}</Notice>}
       {groups.map((group) => (
         <section key={group} className="mb-8">

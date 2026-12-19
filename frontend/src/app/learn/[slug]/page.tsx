@@ -11,7 +11,9 @@ import { parseBlocks, type Block } from '@/lib/richtext';
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
-  return contentMetadata('lesson', (await params).slug, 'Learn', 'A free ClearPath lesson.');
+  const meta = await contentMetadata('lesson', (await params).slug, 'Learn', 'A free ClearPath lesson.');
+  // Lesson summaries are one short line; search results need a little more.
+  return meta.description.length < 70 ? { ...meta, description: `${meta.description} A free, plain-English ClearPath lesson for students.` } : meta;
 }
 
 type Section = { title: string; blocks: Block[] };

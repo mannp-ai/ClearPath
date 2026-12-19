@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/json-ld';
 import { Picture, RichText, SitePage } from '@/components/site';
 import { STARTER_POSTS } from '@/lib/blog';
 import { contentMetadata, getContent } from '@/lib/cms';
@@ -28,6 +29,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <SitePage title={post.title} intro={post.summary}>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.summary, datePublished: 'publishedAt' in post ? post.publishedAt : undefined, author: { '@type': 'Organization', name: 'ClearPath' } }} />
       {meta && <p className="mb-6 text-sm font-medium text-[#0f3d32]">{meta}</p>}
       {'image' in post && post.image && <Picture item={{ image: post.image, title: post.title }} className="mb-8 w-full rounded-xl" />}
       <RichText source={post.body} />

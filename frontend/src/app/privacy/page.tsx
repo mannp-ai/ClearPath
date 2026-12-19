@@ -1,7 +1,7 @@
 import { CmsPage, RichText } from '@/components/site';
 import { contentMetadata, getContent } from '@/lib/cms';
 
-export const generateMetadata = () => contentMetadata('page', 'privacy', 'Privacy Policy', 'ClearPath Privacy Policy');
+export const generateMetadata = () => contentMetadata('page', 'privacy', 'Privacy Policy', 'What ClearPath collects, why, who handles it and what you can ask us to do with your data.');
 
 const FALLBACK_PRIVACY = `Effective date: 19 December 2026
 

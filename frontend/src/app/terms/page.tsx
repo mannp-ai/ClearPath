@@ -1,7 +1,7 @@
 import { CmsPage, RichText } from '@/components/site';
 import { contentMetadata, getContent } from '@/lib/cms';
 
-export const generateMetadata = () => contentMetadata('page', 'terms', 'Terms of Use', 'ClearPath Terms of Use');
+export const generateMetadata = () => contentMetadata('page', 'terms', 'Terms of Use', 'The terms for using ClearPath: estimates, accounts, Pro passes, refunds and your responsibilities.');
 
 const FALLBACK_TERMS = `Effective date: 19 December 2026
 

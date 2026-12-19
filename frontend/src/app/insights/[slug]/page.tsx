@@ -5,7 +5,9 @@ import { contentMetadata, getContent } from '@/lib/cms';
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
-  return contentMetadata('post', (await params).slug, 'Learn', 'ClearPath updates');
+  const { slug } = await params;
+  // The same post also lives under /blog, which is the address search engines should keep.
+  return { ...(await contentMetadata('post', slug, 'Learn', 'ClearPath updates')), alternates: { canonical: `/blog/${slug}` } };
 }
 
 export default async function PostPage({ params }: Props) {

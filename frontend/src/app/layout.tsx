@@ -5,11 +5,19 @@ import Navigation from "./navigation";
 import { Logo, LogoMark } from "@/components/logo";
 import { RouteLoader } from "@/components/route-loader";
 import { PreferencesProvider } from "@/lib/preferences";
+import { JsonLd } from "@/components/json-ld";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 
+const SITE = "https://www.clearpath.cv";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  // './' makes each page canonical at its own address.
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "ClearPath", type: "website", locale: "en_IN", url: "./" },
+  twitter: { card: "summary_large_image" },
   title: "ClearPath | Student loan repayment planning",
   description: "Put your student loans in one place, compare Avalanche and Snowball repayment, and test a refinance rate. Estimates only. Not a lender.",
 };
@@ -25,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`h-full antialiased ${bricolage.variable}`}>
       <body className="min-h-full flex flex-col bg-[#fafbf9] text-[#0b0f1a] antialiased selection:bg-[#d8f2a7] selection:text-[#0b0f1a]">
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: "ClearPath", url: SITE, logo: `${SITE}/apple-icon.png`, email: "feedback@clearpath.cv" }} />
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <PreferencesProvider>
         <RouteLoader />
