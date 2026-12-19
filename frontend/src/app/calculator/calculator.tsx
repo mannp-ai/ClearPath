@@ -8,20 +8,22 @@ import { currencySymbol, formatMoney } from '@/lib/currency';
 import { useCurrencyOptions, usePreferences } from '@/lib/preferences';
 
 export function Calculator() {
-  const { currency: prefCurrency, locale } = usePreferences();
+  const { currency: prefCurrency, locale, user } = usePreferences();
   const [selectedCurrency, setSelectedCurrency] = useState<string | null>(null);
-  const currency = selectedCurrency ?? prefCurrency;
+  // Visitors start in rupees; signed-in people keep their own setting.
+  const currency = selectedCurrency ?? (user ? prefCurrency : 'INR');
   const currencyOptions = useCurrencyOptions(currency);
   const symbol = currencySymbol(currency, locale);
   const [amount, setAmount] = useState('');
   const [rate, setRate] = useState('');
   const [years, setYears] = useState('10');
-  const out = estimate(amount, rate, years, currency);
+  const [moratorium, setMoratorium] = useState('');
+  const out = estimate(amount, rate, years, currency, moratorium || '0');
   const started = amount !== '' && rate !== '';
   const money = (n: number) => formatMoney(n, currency, locale);
   const carry = () => {
     if ('error' in out) return;
-    try { localStorage.setItem(CARRY_KEY, JSON.stringify({ balance: out.amount, rate: out.rate, payment: out.monthly, currency })); } catch {}
+    try { localStorage.setItem(CARRY_KEY, JSON.stringify({ balance: out.owed, rate: out.rate, payment: out.monthly, currency })); } catch {}
   };
   const fillSample = (sampleAmount: string, sampleRate: string, sampleYears: string) => {
     setAmount(sampleAmount);
@@ -60,6 +62,11 @@ export function Calculator() {
           <label htmlFor="calc-years" className="block text-sm font-semibold text-[#0b0f1a]">Years to repay</label>
           <select id="calc-years" className="mt-1 inline-flex h-11 w-full items-center rounded-lg border border-[#8b95a1] bg-white px-[13px] text-base text-[#0b0f1a] focus:border-[#0f3d32] focus:outline-none" value={years} onChange={(e) => setYears(e.target.value)}>{[5, 10, 15, 20, 25].map((y) => <option key={y}>{y}</option>)}</select>
         </div>
+        <div>
+          <label htmlFor="calc-moratorium" className="block text-sm font-semibold text-[#0b0f1a]">Months before EMIs start (optional)</label>
+          <input id="calc-moratorium" className="cp-input cp-no-spinner mt-1" type="number" inputMode="numeric" placeholder="e.g. 30" min={0} max={96} value={moratorium} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setMoratorium(e.target.value)} />
+          <p className="mt-1 text-xs text-[#55606e]">Simple interest is added for these months.</p>
+        </div>
       </form>
       <div aria-live="polite">
         {!started ? (
@@ -95,6 +102,7 @@ export function Calculator() {
               <div className="flex h-3 overflow-hidden rounded-full bg-[#d8f2a7]" role="img" aria-label={`Principal is ${principalPct}% and interest is ${100 - principalPct}% of total repaid`}>
                 <div className="bg-[#0f3d32]" style={{ width: `${principalPct}%` }} />
               </div>
+              {out.owed > out.amount && <p className="pt-2 text-sm text-[#0b0f1a]">You would owe <strong>{money(out.owed)}</strong> when EMIs start.</p>}
               <dl className="grid grid-cols-3 gap-2 pt-2 text-sm">
                 <div><dt className="text-xs text-[#55606e]">Principal</dt><dd className="font-semibold text-[#0b0f1a]">{money(out.amount)}</dd></div>
                 <div><dt className="text-xs text-[#55606e]">Interest</dt><dd className="font-semibold text-[#0b0f1a]">{money(out.interest)}</dd></div>

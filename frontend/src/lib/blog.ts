@@ -18,6 +18,203 @@ export const BLOG_CATEGORIES = [
 // Shown alongside (or until) CMS posts are published, so /blog always has content on deployment.
 export const STARTER_POSTS: BlogArticle[] = [
   {
+    slug: 'how-education-loans-work-in-india',
+    title: 'How an education loan works in India',
+    summary: 'Sanction, disbursement, moratorium and EMI in plain words.',
+    category: 'Knowledge sharing',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `An education loan is approved once, usually paid to your college in parts, and repaid in monthly instalments (EMIs) that begin after a break called the moratorium.
+
+## The four stages
+- Sanction: the lender approves an amount and gives you a sanction letter with the rate and terms.
+- Disbursement: money is released, often term by term. Interest normally starts on each amount from the day it is released.
+- Moratorium: usually your course plus some months. EMIs are not due yet, but interest usually keeps building.
+- Repayment: you pay EMIs until the loan is closed.
+
+## Words you will see
+- Co-applicant: a parent or other adult who signs with you and is normally equally responsible.
+- Collateral: property or a deposit pledged against the loan. Smaller loans often need none.
+- Floating rate: the rate can change with a benchmark such as the repo rate. A fixed rate does not.
+
+## Before you sign
+Read the Key Facts Statement. Check the rate, how moratorium interest is charged, any fees and the prepayment terms.
+
+Try your figures in the [loan calculator](/calculator). Terms differ between lenders, so your sanction letter is the final word.`,
+  },
+  {
+    slug: 'pay-interest-during-moratorium',
+    title: 'Should you pay interest during the moratorium?',
+    summary: 'Paying while you study can lower every EMI that follows.',
+    category: 'Knowledge sharing',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `If you can afford it, paying interest during the moratorium usually makes the loan cheaper. It stops that interest being added to the amount your EMIs are worked out on.
+
+## An example
+Take ₹10,00,000 at 11% with 30 months before repayment, then 10 years of EMIs. This assumes the whole loan is released on day one and interest is simple.
+
+- Pay nothing until then: ₹12,75,000 is owed, the EMI is about ₹17,563, and you pay about ₹21.08 lakh in all.
+- Pay about ₹9,167 interest a month: ₹10,00,000 is owed, the EMI is about ₹13,775, and you pay about ₹19.28 lakh in all.
+
+The difference is about ₹1.8 lakh. A real loan released in parts will build less interest.
+
+## If you cannot pay it all
+Part payments still help. Ask your lender how they are applied, and whether any rate concession applies when you pay during study.
+
+## When not to
+Do not borrow on a card or skip essentials to do it. Keep some money for emergencies.
+
+Use the months field in the [loan calculator](/calculator) to see your own figures.`,
+  },
+  {
+    slug: 'pm-vidyalaxmi-csis-interest-subsidy',
+    title: 'PM Vidyalaxmi and CSIS: who can get an interest subsidy',
+    summary: 'Two central schemes can reduce moratorium interest. Check the conditions.',
+    category: 'Knowledge sharing',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `Two central government schemes can pay some or all of the interest during your moratorium, if you qualify. The [PM Vidyalaxmi guidelines](https://education.gov.in/sites/upload_files/mhrd/files/document-reports/PM_Vidyalaxmi_Scheme_Guidelines.pdf) set out the rules.
+
+## Full interest subsidy (PM-USP CSIS)
+- Family income up to ₹4.5 lakh a year.
+- Technical or professional courses at approved institutions.
+- Covers moratorium interest on loans up to ₹10 lakh.
+
+## 3% subvention (PM Vidyalaxmi)
+- Family income up to ₹8 lakh a year.
+- Admission to a listed quality institution.
+- Applies during the moratorium, on up to ₹10 lakh of the loan.
+- Limited to one lakh students a year, so qualifying does not guarantee it.
+
+## What rules you out
+Students already getting another government scholarship, interest subvention or fee reimbursement are not eligible. Later years also depend on satisfactory academic results.
+
+## How to apply
+Apply through the PM Vidyalaxmi portal and check that your college is on the list. Keep your income certificate ready.
+
+Rules and limits can change. Confirm them on the official portal before you plan around a subsidy.`,
+  },
+  {
+    slug: 'how-to-repay-education-loan-faster',
+    title: 'How to repay your education loan faster',
+    summary: 'A small extra payment each month can take years off the loan.',
+    category: 'Articles',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `Pay more than the EMI whenever you safely can, and make sure the extra reduces your principal.
+
+## Do these in order
+- Pay every EMI on time.
+- Keep a small emergency fund.
+- Clear costlier debt, such as credit card balances, first.
+- Then add a fixed extra amount to your loan each month.
+
+## An example
+₹10,00,000 at 11% over 10 years has an EMI of about ₹13,775. Paying ₹2,000 more each month closes it in about 8 years and saves about ₹1.49 lakh in interest. This assumes the rate stays the same.
+
+## Check with your lender
+- Is there a charge for paying early?
+- Will the extra shorten the term or lower the EMI? Shortening the term saves more.
+- How do you send it so that it is not treated as an advance EMI?
+
+With more than one loan, see [avalanche vs. snowball](/blog/avalanche-vs-snowball-which-saves-more).`,
+  },
+  {
+    slug: 'education-loan-prepayment-charges',
+    title: 'Prepayment and foreclosure charges: what to ask your lender',
+    summary: 'New RBI rules remove these charges for many floating rate loans.',
+    category: 'Industry updates',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `Under the [RBI Pre-payment Charges Directions, 2025](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878), lenders may not charge individuals for prepaying floating rate loans taken for non-business purposes, where the loan was sanctioned or renewed on or after 1 January 2026.
+
+## If your loan is older or fixed rate
+Charges may apply. Your sanction letter or Key Facts Statement should say.
+
+## Ask these before you pay early
+- Is my rate floating or fixed?
+- Is there any charge to part pay or close the loan?
+- Is there a minimum amount?
+- Will my term or my EMI change?
+- How do I get a closure letter and my collateral documents back?
+
+## A message you can send
+"Please confirm in writing whether any prepayment or foreclosure charge applies to my education loan, and how a part payment will be applied."
+
+Check the current RBI text if your lender's answer differs.`,
+  },
+  {
+    slug: 'first-emi-checklist',
+    title: 'Your first EMI: a 30 day checklist',
+    summary: 'What to do in the month before repayment starts.',
+    category: 'Articles',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `A month before repayment starts, confirm the date and amount, and set up the payment.
+
+## Four weeks before
+- Ask your lender for the first EMI date and the amount now owed.
+- Check that the rate matches your sanction letter.
+
+## Three weeks before
+- Set up auto debit from an account that will have money in it.
+- Fit the EMI into your monthly budget.
+
+## Two weeks before
+- Check whether you qualify for any [interest subsidy](/blog/pm-vidyalaxmi-csis-interest-subsidy).
+- Save your loan statement and note [the five numbers](/blog/five-numbers-to-find-before-planning).
+
+## The week of payment
+- Keep the balance ready two days early.
+- Confirm that the payment went through.
+
+If you cannot pay, contact your lender before the due date. Asking early gives you more choices.`,
+  },
+  {
+    slug: 'missed-emi-credit-score',
+    title: 'What a missed EMI can do to your credit score',
+    summary: 'Act early. A late payment can stay on your record for years.',
+    category: 'Knowledge sharing',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `A missed EMI can be reported to credit bureaus such as CIBIL and lower your score. There is no fixed number of points; it depends on how late you are and on your wider history.
+
+## Why it lasts
+A late payment can stay on your credit report for several years and can affect later loans or cards. A co-applicant may be affected too, so ask your lender how the loan is reported.
+
+## If you have missed one
+- Pay it as soon as you can, with any charge.
+- Ask the lender what has been reported.
+- Set up auto debit and a reminder.
+
+## If you are about to miss one
+Call the lender before the date and ask what options they offer.
+
+## If the report is wrong
+Raise a dispute with the credit bureau and keep your payment proof.`,
+  },
+  {
+    slug: 'study-abroad-loan-weak-rupee',
+    title: 'Studying abroad on a loan when the rupee moves',
+    summary: 'A weaker rupee raises your costs. Plan a buffer before you borrow.',
+    category: 'Knowledge sharing',
+    authorName: 'ClearPath Team',
+    publishedAt: '2026-12-20',
+    body: `If your fees are in a foreign currency and your loan is in rupees, a weaker rupee means you need more rupees for the same bill.
+
+## An example
+Suppose fees are $20,000. At ₹85 to the dollar that is ₹17,00,000. At ₹90 it is ₹18,00,000, so you need ₹1,00,000 more. These rates are only for illustration.
+
+## Plan for it
+- Ask how the lender releases money and at which exchange rate.
+- Ask whether the limit can be increased, and what that costs.
+- Keep a buffer in your budget for living costs.
+- Compare the EMI at a higher amount in the [loan calculator](/calculator).
+
+Earning abroad later can help, but do not count on a job or a rate that nobody can promise.`,
+  },
+  {
     slug: 'rbi-repo-rate-6-percent-education-loan-emi',
     title: 'The repo rate is now 6%. What that can do to your education loan EMI',
     summary: 'RBI raised its policy rate by half a point on 4 December 2026. Here is who is affected and what to check.',
@@ -101,7 +298,7 @@ Lenders differ on when interest is added and whether it compounds. Read your san
 - Keep the interest certificate from your lender as proof.
 
 ## Check these before you rely on it
-- A new Income-tax Act took effect on 1 April 2026, so section numbers have changed. Use the current form's wording.
+- A new Income-tax Act took effect on 1 April 2026. From tax year 2026-27 this deduction is in [section 129](https://www.incometaxindia.gov.in/w/section-129-94), for up to 8 tax years starting when you begin repaying interest.
 - Deductions like this are generally not available if you file under the new tax regime. Compare both regimes before you choose.
 - Who can claim depends on whose name the loan is in and who it was taken for.
 

@@ -73,6 +73,7 @@ export default async function LessonPage({ params }: Props) {
           </p>
           {position > 0 && <div aria-hidden="true" className="mt-2 flex gap-1">{inStage.map((l, i) => <span key={l.slug} className={`h-1.5 flex-1 rounded-full ${i < position ? 'bg-[#0f3d32]' : 'bg-[#e3e8da]'}`} />)}</div>}
         </div>
+        {/studentaid\.gov|consumerfinance\.gov|irs\.gov|collegescorecard/.test(lesson.sources) && <p className="rounded-xl bg-[#f3efe7] p-4 text-sm">This lesson uses US sources, so some rules and figures apply to US loans. For India, see <Link href="/blog/how-education-loans-work-in-india" className="font-semibold underline">how education loans work</Link>.</p>}
         <Picture item={lesson} className="w-full rounded-xl" />
         {intro.length > 0 && <div className="space-y-3 text-lg leading-relaxed">{intro.map((s) => <Blocks key={s.title} blocks={s.blocks} />)}</div>}
         {middle.map((s) => <Card key={s.title} section={s} className={s.title === 'A simple example' ? 'rounded-2xl bg-[#eef8dc]' : 'cp-card'} />)}
