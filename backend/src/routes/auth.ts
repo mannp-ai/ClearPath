@@ -45,6 +45,25 @@ const authLimiter = rateLimit({
 
 const loginAccountLimiter = emailLimiter(15 * 60 * 1000, 10, { skipSuccessfulRequests: true });
 const emailSendLimiter = emailLimiter(60 * 60 * 1000, 5, { skipFailedRequests: true });
+const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Reject protocol-relative and backslash redirects (e.g. //evil.com, /\evil.com)
+function safeRedirectPath(raw: unknown, fallback = '/loans'): string {
+  if (typeof raw !== 'string' || !raw.startsWith('/')) return fallback;
+  try {
+    const base = 'http://clearpath.invalid';
+    const url = new URL(raw, base);
+    const path = url.pathname + url.search + url.hash;
+    return url.origin === base && !path.startsWith('//') ? path : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function asyncHandler(
   handler: (req: import('express').Request, res: import('express').Response) => Promise<unknown>,
@@ -211,9 +230,7 @@ router.get('/auth/google', authLimiter, (req, res) => {
   if (!process.env.GOOGLE_CLIENT_ID) {
     return res.redirect(`${frontendUrl}/login?error=google_not_configured`);
   }
-  const redirect = typeof req.query.redirect === 'string' && req.query.redirect.startsWith('/')
-    ? req.query.redirect
-    : '/loans';
+  const redirect = safeRedirectPath(req.query.redirect, '/loans');
   const state = generateOAuthState(redirect);
   res.cookie('oauth_state', state, getCookieOptions(15 * 60 * 1000));
   const url = getGoogleAuthUrl(state);
@@ -264,9 +281,7 @@ router.get('/auth/google/callback', authLimiter, asyncHandler(async (req, res) =
     });
     issueSession(res, user, refresh);
 
-    const safeDestination = verifiedState.redirect.startsWith('/') && !verifiedState.redirect.startsWith('//')
-      ? verifiedState.redirect
-      : '/loans';
+    const safeDestination = safeRedirectPath(verifiedState.redirect, '/loans');
     return res.redirect(`${frontendUrl}${safeDestination}`);
   } catch (err: any) {
     console.error('Google OAuth callback error:', err?.message || err);
@@ -319,8 +334,8 @@ router.post('/auth/google/token', authLimiter, asyncHandler(async (req, res) => 
 // Session Refresh, Logout, and Recovery
 // ==========================================
 
-// Not rate limited: logged-out page loads call this, and sharing authLimiter would lock people out of login.
-router.post('/auth/refresh', asyncHandler(async (req, res) => {
+// Dedicated per-IP limiter so /auth/refresh does not share authLimiter with /auth/login.
+router.post('/auth/refresh', refreshLimiter, asyncHandler(async (req, res) => {
   const refresh = req.cookies?.refresh_token;
   if (!refresh) {
     clearSession(res);

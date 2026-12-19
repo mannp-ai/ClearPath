@@ -41,14 +41,30 @@ app.use(cors({
     if (corsOrigins.includes(origin) || corsOrigins.includes('*')) {
       return callback(null, true);
     }
-    // Allow preview deployments if configured
-    if (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && origin.endsWith('.vercel.app')) {
+    // Allow only this project's Vercel preview deployments if configured (never arbitrary *.vercel.app)
+    const previewSlug = (process.env.VERCEL_PROJECT_SLUG || 'clearpath').replace(/[^a-z0-9-]/gi, '');
+    const previewPattern = new RegExp(`^https://${previewSlug}(?:-[a-z0-9-]+)?\\.vercel\\.app$`, 'i');
+    if (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && previewPattern.test(origin)) {
       return callback(null, true);
     }
     return callback(new Error(`Origin ${origin} not allowed by CORS`));
   },
   credentials: true,
 }));
+
+// Defense-in-depth CSRF check: reject state-changing cookie-authenticated browser requests from untrusted origins.
+app.use('/api', (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const origin = req.headers.origin;
+  const hasSessionCookie = Boolean(req.cookies?.access_token || req.cookies?.refresh_token);
+  if (origin && hasSessionCookie) {
+    const previewSlug = (process.env.VERCEL_PROJECT_SLUG || 'clearpath').replace(/[^a-z0-9-]/gi, '');
+    const previewPattern = new RegExp(`^https://${previewSlug}(?:-[a-z0-9-]+)?\\.vercel\\.app$`, 'i');
+    const allowed = corsOrigins.includes(origin) || corsOrigins.includes('*') || (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && previewPattern.test(origin));
+    if (!allowed) return res.status(403).json({ error: 'Cross-origin request rejected' });
+  }
+  return next();
+});
 
 // File uploads need more room; the general parser below skips bodies that are already read.
 app.use(['/api/v1/cms/uploads', '/api/cms/uploads'], express.json({ limit: '4200kb' }));

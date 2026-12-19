@@ -2,6 +2,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import app from '../src/server';
+import { verifyOAuthState } from '../src/services/googleAuth';
 import { User } from '../src/models/User';
 import { Loan } from '../src/models/Loan';
 import { Scenario } from '../src/models/Scenario';
@@ -92,5 +93,51 @@ describe('security regressions', () => {
     const res = await request(app).post('/api/v1/loans').set('Cookie', cookie)
       .set('Content-Type', 'application/json').send(JSON.stringify({ pad: 'x'.repeat(1_100_000) }));
     expect(res.status).toBe(413);
+  });
+
+  it('rejects state-changing cookie-authenticated requests from untrusted Origin (SEC-02)', async () => {
+    const res = await request(app).post('/api/v1/loans').set('Cookie', cookie)
+      .set('Origin', 'https://evil.example').send(loan);
+    expect(res.status).toBe(403);
+    expect(Loan.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects arbitrary *.vercel.app origins even when ALLOW_VERCEL_PREVIEWS=true (SEC-01)', async () => {
+    const prev = process.env.ALLOW_VERCEL_PREVIEWS;
+    process.env.ALLOW_VERCEL_PREVIEWS = 'true';
+    try {
+      const evil = await request(app).get('/api/health').set('Origin', 'https://evil-attacker.vercel.app');
+      expect(evil.status).toBe(403);
+      const valid = await request(app).get('/api/health').set('Origin', 'https://clearpath-preview.vercel.app');
+      expect(valid.status).toBe(200);
+    } finally {
+      if (prev === undefined) delete process.env.ALLOW_VERCEL_PREVIEWS;
+      else process.env.ALLOW_VERCEL_PREVIEWS = prev;
+    }
+  });
+
+  it('rate-limits /api/v1/auth/refresh against flood requests (SEC-06)', async () => {
+    const ip = '198.51.100.250';
+    for (let i = 0; i < 60; i++) {
+      const res = await request(app).post('/api/v1/auth/refresh').set('X-Forwarded-For', ip);
+      expect(res.status).toBe(401);
+    }
+    const limited = await request(app).post('/api/v1/auth/refresh').set('X-Forwarded-For', ip);
+    expect(limited.status).toBe(429);
+  });
+
+  it('normalizes backslash redirects in /api/v1/auth/google (SEC-05)', async () => {
+    const prevId = process.env.GOOGLE_CLIENT_ID;
+    process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+    try {
+      const res = await request(app).get('/api/v1/auth/google?redirect=/%5cevil.example');
+      expect(res.status).toBe(302);
+      const stateParam = new URL(res.headers.location).searchParams.get('state')!;
+      const payload = verifyOAuthState(stateParam);
+      expect(payload?.redirect).toBe('/loans');
+    } finally {
+      if (prevId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevId;
+    }
   });
 });

@@ -48,10 +48,11 @@ async function store(file: z.infer<typeof fileSchema>, purpose: 'media' | 'resum
 }
 
 function send(res: Response, media: { fileId: mongoose.Types.ObjectId; mime: string; filename: string; size: number }, cache: string) {
+  const safeName = media.filename.replace(/["\r\n\\]+/g, '_');
   res.setHeader('Content-Type', media.mime);
   res.setHeader('Content-Length', media.size);
   res.setHeader('Cache-Control', cache);
-  res.setHeader('Content-Disposition', `${media.mime.startsWith('image/') ? 'inline' : 'attachment'}; filename="${media.filename}"`);
+  res.setHeader('Content-Disposition', `${media.mime.startsWith('image/') ? 'inline' : 'attachment'}; filename="${safeName}"`);
   bucket().openDownloadStream(media.fileId).on('error', () => res.destroy()).pipe(res);
 }
 
