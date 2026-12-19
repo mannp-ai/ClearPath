@@ -63,7 +63,7 @@ The Next.js and Express builds, frontend lint, Python suite, and current backend
 - Browser route smoke checks render forms, but the API at port 4000 is unavailable, preventing authenticated end-to-end tests.
 - Backend dependency audit currently reports two high-severity direct dependency findings (`nodemailer`, `zod`); frontend audit reports none.
 
-**Production cutover verdict: NOT READY FOR PRODUCTION CUTOVER.** See the [release checklist](./CLEARPATH_RELEASE_READINESS.md), [database migration report](./CLEARPATH_DATABASE_MIGRATION_REPORT.md), and [test report](./CLEARPATH_TEST_REPORT.md) for evidence and blockers.
+**Production cutover verdict: NOT READY FOR PRODUCTION CUTOVER.** See the [release checklist](./docs/CLEARPATH_RELEASE_READINESS.md), [database migration report](./docs/CLEARPATH_DATABASE_MIGRATION_REPORT.md), and [test report](./docs/CLEARPATH_TEST_REPORT.md) for evidence and blockers.
 
 ## Vercel deployment configuration
 
