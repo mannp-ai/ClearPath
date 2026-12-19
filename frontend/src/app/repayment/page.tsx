@@ -460,9 +460,8 @@ export default function RepaymentPage() {
 
           {/* 3 Strategy Comparison Cards */}
           {results && (
-            <details className="space-y-6">
-              <summary className="cp-card cursor-pointer p-4 font-semibold">Compare other ways and see every month</summary>
-              <div className="mt-6 flex items-center justify-between">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg font-bold text-[#0b0f1a]">
                   Your three options
                 </h2>
@@ -792,7 +791,7 @@ export default function RepaymentPage() {
                   )}
                 </section>
               )}
-            </details>
+            </div>
           )}
 
           {/* Saved Scenarios Archive */}
