@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
@@ -45,6 +45,15 @@ export function BuyPro({ period }: { period: 'monthly' | 'yearly' }) {
     }
   };
 
+  // Applies a payment that finished while the page was closed, and shows what the student already has.
+  const [until, setUntil] = useState('');
+  useEffect(() => {
+    if (!user) return;
+    api.get<{ plan: string; proUntil: string | null }>('/api/v1/billing/status')
+      .then(({ data }) => { if (data.plan === 'pro' && data.proUntil && new Date(data.proUntil) > new Date()) setUntil(new Date(data.proUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })); })
+      .catch(() => {});
+  }, [user, message]);
+
   const style = `${period === 'yearly' ? 'cp-btn-lime' : 'cp-btn-secondary'} mt-6 w-full justify-center text-center`;
   if (!ready) return null;
   if (!user) return <Link href="/register?redirect=/pricing" className={style}>Sign up to buy</Link>;
@@ -52,6 +61,7 @@ export function BuyPro({ period }: { period: 'monthly' | 'yearly' }) {
     <>
       <button type="button" className={style} disabled={busy} onClick={buy}>{period === 'yearly' ? 'Get a year' : 'Get 30 days'}</button>
       <p role="status" className="mt-2 text-sm empty:hidden">{message}</p>
+      {until && <p className="mt-2 text-sm">You have Pro until {until}. Buying adds more days.</p>}
     </>
   );
 }

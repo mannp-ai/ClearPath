@@ -18,6 +18,7 @@ export interface IUser extends Document {
   proUntil?: Date;
   proRequestedAt?: Date;
   razorpayOrders?: string[];
+  razorpayPending?: string[];
   totpEnabled?: boolean;
   totpSecret?: string;
   totpLastStep?: number;
@@ -41,6 +42,7 @@ const UserSchema = new Schema<IUser>({
   proUntil: Date,
   proRequestedAt: Date,
   razorpayOrders: { type: [String], default: undefined },
+  razorpayPending: { type: [String], default: undefined },
   totpEnabled: { type: Boolean },
   totpSecret: { type: String, select: false },
   totpLastStep: { type: Number, select: false },

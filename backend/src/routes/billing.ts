@@ -4,17 +4,53 @@ import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { AuditLog } from '../models/AuditLog';
 import { User } from '../models/User';
-import { createOrder, fetchOrder, paymentsEnabled, PRICES, validSignature, type Period } from '../services/razorpay';
+import { isPro } from '../middleware/entitlements';
+import { createOrder, fetchOrder, paymentsEnabled, PRICES, validSignature, type Order, type Period } from '../services/razorpay';
 import { mongoId } from './shared';
 
 const router = Router();
 
-// What the person's plan is.
+const ownOrder = (order: Order, userId: string) => {
+  const price = PRICES[order.notes?.period as Period];
+  return order.notes?.userId === userId && !!price && order.amount === price.amount && order.currency === 'INR';
+};
+
+// Adds the time a paid order bought. Callers check ownership and that Razorpay says it is paid.
+async function grant(order: Order, userId: string, ip?: string): Promise<boolean> {
+  const user = await User.findById(userId).select('plan proUntil');
+  if (!user) return false;
+  const period = order.notes!.period as Period;
+  // A pass with no end date was granted by an admin; paying must not shorten it.
+  const open = user.plan === 'pro' && !user.proUntil;
+  const from = Math.max(Date.now(), user.proUntil?.getTime() ?? 0);
+  const proUntil = open ? null : new Date(from + PRICES[period].days * 86400000);
+  // Filtering on the order id means the same payment can never add time twice.
+  const result = await User.updateOne(
+    { _id: user._id, razorpayOrders: { $ne: order.id } },
+    { $set: { plan: 'pro', ...(proUntil ? { proUntil } : {}) }, $addToSet: { razorpayOrders: order.id }, $pull: { razorpayPending: order.id } },
+  );
+  if (result.modifiedCount) await AuditLog.create({ actorId: userId, action: 'plan.purchased', target: userId, metadata: { orderId: order.id, period, amount: order.amount }, ip });
+  return true;
+}
+
+// A phone can close or reload the page while paying by UPI, so ask Razorpay about orders not yet applied.
+async function catchUp(userId: string, ip?: string) {
+  const user = await User.findById(userId).select('razorpayPending razorpayOrders');
+  for (const id of user?.razorpayPending ?? []) {
+    if (user!.razorpayOrders?.includes(id)) continue;
+    const order = await fetchOrder(id).catch(() => null);
+    if (order?.status === 'paid' && ownOrder(order, userId)) await grant(order, userId, ip);
+  }
+}
+
+// What the person's plan is. Looking also applies any payment that was made but not yet confirmed.
 router.get('/billing/status', authMiddleware, asyncHandler(async (req, res) => {
+  if (paymentsEnabled()) await catchUp(req.user!.id, req.ip);
   const user = await User.findById(req.user!.id).select('plan proUntil proRequestedAt');
+  const pro = isPro(user); // read again: catching up may just have switched it on
   res.json({
-    plan: req.user!.pro ? 'pro' : 'free',
-    pro: req.user!.pro,
+    plan: pro ? 'pro' : 'free',
+    pro,
     proUntil: user?.proUntil ?? null,
     requested: !!user?.proRequestedAt,
     paymentsEnabled: paymentsEnabled(),
@@ -31,7 +67,7 @@ router.post('/billing/request-pro', authMiddleware, asyncHandler(async (req, res
 router.get('/billing/config', (_req, res) => res.json({ paymentsEnabled: paymentsEnabled() }));
 
 const OFF = { error: 'Payments are not switched on yet.' };
-const UNAVAILABLE = { error: 'The payment service did not answer. You have not been charged twice; please try again in a minute.' };
+const UNAVAILABLE = { error: 'The payment service did not answer. If money left your account, refresh the Pricing page in a minute.' };
 
 router.post('/billing/checkout', authMiddleware, asyncHandler(async (req, res) => {
   if (!paymentsEnabled()) return res.status(503).json(OFF);
@@ -39,6 +75,7 @@ router.post('/billing/checkout', authMiddleware, asyncHandler(async (req, res) =
   if (!parsed.success) return res.status(422).json({ error: 'Choose monthly or yearly.' });
   const order = await createOrder(req.user!.id, parsed.data.period).catch(() => null);
   if (!order) return res.status(502).json(UNAVAILABLE);
+  await User.updateOne({ _id: req.user!.id }, { $push: { razorpayPending: { $each: [order.id], $slice: -5 } } });
   return res.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: order.id, amount: order.amount, currency: order.currency });
 }));
 
@@ -57,24 +94,9 @@ router.post('/billing/verify', authMiddleware, asyncHandler(async (req, res) => 
   }
   const order = await fetchOrder(parsed.data.razorpay_order_id).catch(() => null);
   if (!order) return res.status(502).json(UNAVAILABLE);
-  const price = PRICES[order.notes?.period as Period];
-  if (order.notes?.userId !== req.user!.id || !price || order.amount !== price.amount || order.currency !== 'INR') {
-    return res.status(400).json({ error: 'This payment could not be verified.' });
-  }
-  if (order.status !== 'paid') return res.status(409).json({ error: 'The payment is still processing. Try again in a minute.' });
-
-  const user = await User.findById(req.user!.id).select('plan proUntil razorpayOrders');
-  if (!user) return res.status(404).json({ error: 'Not found' });
-  // A pass with no end date was granted by an admin; paying must not shorten it.
-  const open = user.plan === 'pro' && !user.proUntil;
-  const from = Math.max(Date.now(), user.proUntil?.getTime() ?? 0);
-  const proUntil = open ? null : new Date(from + price.days * 86400000);
-  // Filtering on the order id means the same payment can never add time twice.
-  const result = await User.updateOne(
-    { _id: user._id, razorpayOrders: { $ne: order.id } },
-    { $set: { plan: 'pro', ...(proUntil ? { proUntil } : {}) }, $addToSet: { razorpayOrders: order.id } },
-  );
-  if (result.modifiedCount) await AuditLog.create({ actorId: req.user!.id, action: 'plan.purchased', target: String(user._id), metadata: { orderId: order.id, period: order.notes.period, amount: order.amount }, ip: req.ip });
+  if (!ownOrder(order, req.user!.id)) return res.status(400).json({ error: 'This payment could not be verified.' });
+  if (order.status !== 'paid') return res.status(409).json({ error: 'The payment is still processing. Refresh this page in a minute.' });
+  if (!(await grant(order, req.user!.id, req.ip))) return res.status(404).json({ error: 'Not found' });
   return res.json({ pro: true });
 }));
 

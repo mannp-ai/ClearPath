@@ -21,14 +21,14 @@ const ANSWERS = [
   ['Is ClearPath a lender?', 'No. It does not lend or take loan payments. Results are estimates from the figures you enter.'],
 ];
 
-// shortcut: if the server cannot be reached the page reads as "free during launch"; the server still decides what is locked.
+// The free server can take longer than this to wake, so only a clear "false" hides the buy buttons; the server still decides.
 async function paymentsOn(): Promise<boolean> {
   const base = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
   try {
     const res = await fetch(`${base}/api/v1/billing/config`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(8000) });
-    return res.ok && (await res.json()).paymentsEnabled === true;
+    return !res.ok || (await res.json()).paymentsEnabled !== false;
   } catch {
-    return false;
+    return true;
   }
 }
 
