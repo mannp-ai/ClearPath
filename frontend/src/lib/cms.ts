@@ -20,7 +20,7 @@ async function read<T>(path: string): Promise<T | null> {
   // from being baked into the page: an uncached fetch makes the page render per request instead.
   for (const cache of [{ next: { revalidate: 60 } }, { cache: 'no-store' as const }]) {
     try {
-      const res = await fetch(`${base}/api/v1/cms/public/${path}`, { ...cache, signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${base}/api/v1/cms/public/${path}`, { ...cache, signal: AbortSignal.timeout(3000) });
       if (res.status === 404) return {} as T;
       if (res.ok) return (await res.json()) as T;
     } catch {
@@ -30,8 +30,8 @@ async function read<T>(path: string): Promise<T | null> {
   return null;
 }
 
-export const listContent = async (type: ContentType, category?: string) =>
-  (await read<{ items: Content[] }>(`content?type=${type}${category ? `&category=${encodeURIComponent(category)}` : ''}`))?.items ?? null;
+export const listContent = cache(async (type: ContentType, category?: string) =>
+  (await read<{ items: Content[] }>(`content?type=${type}${category ? `&category=${encodeURIComponent(category)}` : ''}`))?.items ?? null);
 
 // undefined = not published; null = could not be loaded.
 export const getContent = cache(async (type: ContentType, slug: string): Promise<Content | null | undefined> => {
