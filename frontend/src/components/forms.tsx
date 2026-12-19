@@ -10,7 +10,13 @@ const readFile = (file: File) => new Promise<string>((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
-const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="block text-sm font-medium">{label}<span className="mt-1 block">{children}</span></label>;
+const Field = ({ label, required = true, children }: { label: string; required?: boolean; children: ReactNode }) => (
+  <label className="block text-sm font-semibold text-[#0b0f1a]">
+    {label}
+    {required && <span aria-hidden="true" className="ml-0.5 text-[#dc2626]">*</span>}
+    <span className="mt-1.5 block font-normal">{children}</span>
+  </label>
+);
 
 function PublicForm({ send, done, submit, children }: { send: (form: FormData) => Promise<unknown>; done: string; submit: string; children: ReactNode }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -21,16 +27,19 @@ function PublicForm({ send, done, submit, children }: { send: (form: FormData) =
     setState('busy'); setError('');
     try { await send(form); setState('done'); } catch (e) { setError(getApiErrorMessage(e)); setState('idle'); }
   };
-  if (state === 'done') return <p role="status" className="cp-card p-6">{done}</p>;
+  if (state === 'done') return <p role="status" className="cp-card border-[#a7f3d0] bg-[#ecfdf5] p-6 font-medium text-[#0f6b53] shadow-sm">{done}</p>;
   return (
-    <form onSubmit={onSubmit} className="cp-card space-y-4 p-6">
-      <Field label="Your name"><input name="name" className="cp-input w-full" autoComplete="name" required minLength={2} maxLength={100} /></Field>
-      <Field label="Email"><input name="email" type="email" className="cp-input w-full" autoComplete="email" required maxLength={200} /></Field>
+    <form onSubmit={onSubmit} className="cp-card space-y-5 border-[#d5ded9] border-t-4 border-t-[#0f3d32] bg-white p-6 shadow-md sm:p-8">
+      <p className="text-xs font-medium text-[#55606e]"><span aria-hidden="true" className="text-[#dc2626]">*</span> Required fields</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Your name"><input name="name" className="cp-input w-full" autoComplete="name" required minLength={2} maxLength={100} /></Field>
+        <Field label="Email"><input name="email" type="email" className="cp-input w-full" autoComplete="email" required maxLength={200} /></Field>
+      </div>
       {children}
       {/* Honeypot: hidden from people, filled in by bots. */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
-      {error && <p role="alert" className="text-sm text-[#b91c1c]">{error}</p>}
-      <p className="text-xs text-[#55606e]">What you send is stored so our team can respond. See our <a className="underline" href="/privacy">privacy page</a>. Do not include Social Security or account numbers.</p>
+      {error && <p role="alert" className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-3 text-sm text-[#b91c1c]">{error}</p>}
+      <p className="rounded-lg bg-[#f3efe7] px-3.5 py-2.5 text-xs text-[#4a5361]">What you send is stored so our team can respond. See our <a className="font-medium underline" href="/privacy">privacy page</a>. Do not include Social Security or account numbers.</p>
       <button type="submit" className="cp-btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : submit}</button>
     </form>
   );
@@ -54,7 +63,7 @@ export function ApplyForm({ jobSlug }: { jobSlug: string }) {
   };
   return (
     <PublicForm submit="Send application" done="Thank you. Your application has been received." send={send}>
-      <Field label="Anything you want us to know (optional)"><textarea name="message" className="cp-input min-h-32 w-full" maxLength={3000} /></Field>
+      <Field label="Anything you want us to know (optional)" required={false}><textarea name="message" className="cp-input min-h-32 w-full" maxLength={3000} /></Field>
       <Field label="Resume (PDF, up to 2 MB)"><input name="resume" type="file" accept="application/pdf" required /></Field>
     </PublicForm>
   );
@@ -80,7 +89,7 @@ export function ReviewForm() {
       <Field label="Your review"><textarea name="message" className="cp-input min-h-36 w-full" required minLength={10} maxLength={3000} /></Field>
       <label className="flex min-h-11 items-start gap-3 text-sm">
         <input type="checkbox" name="consent" required className="mt-1 h-5 w-5 shrink-0" />
-        <span>I give ClearPath permission to publish my review and name.</span>
+        <span>I give ClearPath permission to publish my review and name.<span aria-hidden="true" className="ml-0.5 text-[#dc2626]">*</span></span>
       </label>
     </PublicForm>
   );
