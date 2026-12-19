@@ -19,9 +19,9 @@ export function useStored(name: string, userId?: string | null): [string, (value
 
 export const useFirstPayment = (userId?: string | null) => useStored(EVENT, userId);
 
-// The extra monthly amount someone picked on My plan; $100 is only the example until they do.
+// The extra monthly amount someone picked on My plan; 100 (scaled to the loan's currency) is only the example until they do.
 export const EXTRA_KEY = 'clearpath-extra';
-export const extraFrom = (stored: string) => (stored !== '' && Number(stored) >= 0 ? Number(stored) : 100);
+export const extraFrom = (stored: string, scale = 1) => (stored !== '' && Number(stored) >= 0 ? Number(stored) : 100 * scale);
 
 // Months between "next month" (what the calculation assumes) and the chosen first payment. Never negative.
 export function monthsLater(first: string, today = new Date()): number {

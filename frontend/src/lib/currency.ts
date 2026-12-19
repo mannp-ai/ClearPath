@@ -13,6 +13,14 @@ export const COUNTRY_CURRENCY: Record<string, string> = {
 
 export const DEFAULT_CURRENCY = 'USD';
 
+// Sizes the suggested extra payments so they mean something in the loan's currency. Round presets, not exchange rates.
+const EXTRA_SCALE: Record<string, number> = {
+  AED: 5, ARS: 1000, BDT: 100, BRL: 5, CLP: 1000, CNY: 5, COP: 5000, CZK: 20, DKK: 5, EGP: 50, HKD: 10, HUF: 500,
+  IDR: 10000, INR: 20, ISK: 100, JPY: 100, KES: 100, KRW: 1000, LKR: 200, MXN: 20, MYR: 5, NGN: 1000, NOK: 10,
+  NPR: 100, PHP: 50, PKR: 200, RUB: 100, SAR: 5, SEK: 10, THB: 20, TRY: 20, TWD: 20, UAH: 20, VND: 10000, ZAR: 10,
+};
+export const extraScale = (currency?: string) => EXTRA_SCALE[currency ?? DEFAULT_CURRENCY] ?? 1;
+
 export function defaultCurrencyForCountry(country?: string | null): string {
   return (country && COUNTRY_CURRENCY[country.toUpperCase()]) || DEFAULT_CURRENCY;
 }

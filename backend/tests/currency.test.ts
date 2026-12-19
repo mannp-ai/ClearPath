@@ -10,6 +10,7 @@ import {
   defaultCurrencyForCountry,
   formatMoney,
   portfolioCurrency,
+  extraScale,
 } from '../../frontend/src/lib/currency';
 
 jest.mock('../src/models/User', () => ({
@@ -34,6 +35,12 @@ beforeEach(() => {
   mocked(User.findByIdAndUpdate).mockImplementation((_id: unknown, update: { $set: Record<string, string> }) => ({
     select: () => Promise.resolve({ _id: userId, preferences: { country: update.$set['preferences.country'], currency: update.$set['preferences.currency'] } }),
   }));
+});
+
+describe('suggested extra payment size', () => {
+  it('is sized to the loan currency, not converted', () => {
+    expect([extraScale('USD'), extraScale('INR'), extraScale('JPY'), extraScale(undefined), extraScale('MIXED')]).toEqual([1, 20, 100, 1, 1]);
+  });
 });
 
 describe('country-based currency defaults', () => {

@@ -19,7 +19,7 @@ import { EmptyState } from '@/components/empty-state';
 import { GettingStarted } from '@/components/getting-started';
 import { NextPayment } from '@/components/next-payment';
 import { STRATEGY_NAMES } from '@/lib/strategy';
-import { DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
+import { extraScale, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { useOnboarding } from '@/lib/onboarding';
 import { usePreferences } from '@/lib/preferences';
 
@@ -63,7 +63,7 @@ export default function OverviewPage() {
   const [rawPlan, setPlan] = useState<RepaymentComparison | null>(null);
   const [firstPayment] = useFirstPayment(userId);
   const [storedExtra] = useStored(EXTRA_KEY, userId);
-  const extra = extraFrom(storedExtra);
+  const extra = extraFrom(storedExtra, extraScale(portfolioCurrency(loans ?? [])));
   const plan = useMemo(() => rawPlan && fromFirstPayment(rawPlan, firstPayment), [rawPlan, firstPayment]);
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
   const [error, setError] = useState('');
@@ -78,7 +78,7 @@ export default function OverviewPage() {
         setLoans(current);
         setScenarios(saved);
         if (current.length === 0 || portfolioCurrency(current) === 'MIXED') return;
-        const comparison = await calculateRepayment(current, extra);
+        const comparison = await calculateRepayment(current, extraFrom(storedExtra, extraScale(portfolioCurrency(current))));
         if (!active) return;
         setPlan(comparison);
       } catch (loadError: unknown) {
@@ -93,7 +93,7 @@ export default function OverviewPage() {
     return () => {
       active = false;
     };
-  }, [router, extra]);
+  }, [router, storedExtra]);
 
   // The overview counts as reviewed once it has actually shown the person's own figures.
   useEffect(() => {

@@ -27,7 +27,7 @@ import {
 import { usePreferences } from '@/lib/preferences';
 import { EmptyState } from '@/components/empty-state';
 import { useOnboarding } from '@/lib/onboarding';
-import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
+import { extraScale, currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
 import { BalanceChart } from '@/components/balance-chart';
 import { EXTRA_KEY, extraFrom, fromFirstPayment, monthsLater, readStored, useFirstPayment, useStored } from '@/lib/first-payment';
 import { NextPayment } from '@/components/next-payment';
@@ -202,6 +202,7 @@ export default function RepaymentPage() {
   const mixed = pCur === 'MIXED';
   const cur = !pCur || mixed ? prefCurrency : pCur;
   const { money, moneyDetailed, symbol } = useMoney(cur);
+  const scale = extraScale(cur);
 
   useEffect(() => {
     let active = true;
@@ -211,7 +212,7 @@ export default function RepaymentPage() {
         setLoans(currentLoans);
         setScenarios(savedScenarios);
         if (currentLoans.length > 0 && portfolioCurrency(currentLoans) !== 'MIXED') {
-          const extra = extraFrom(readStored(EXTRA_KEY, userId));
+          const extra = extraFrom(readStored(EXTRA_KEY, userId), extraScale(portfolioCurrency(currentLoans)));
           setExtraPayment(String(extra));
           calculateRepayment(currentLoans, extra)
             .then((comparison) => {
@@ -412,8 +413,8 @@ export default function RepaymentPage() {
                     className="cp-input pl-[34px] font-display font-semibold tabular-nums"
                     type="number"
                     min="0"
-                    max="50000"
-                    step="10"
+                    max={50000 * scale}
+                    step={10 * scale}
                     value={extraPayment}
                     onChange={(e) => setExtraPayment(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && calculate()}
@@ -422,7 +423,7 @@ export default function RepaymentPage() {
 
                 {/* Quick select chips */}
                 <div className="flex items-center gap-1.5 pt-1">
-                  {[0, 50, 100, 200, 500].map((quick) => (
+                  {[0, 50, 100, 200, 500].map((n) => n * scale).map((quick) => (
                     <button
                       key={quick}
                       type="button"
@@ -470,7 +471,18 @@ export default function RepaymentPage() {
                 </span>
               </div>
 
-              {sameResult && <p className="text-sm text-[#2b3140]">With your loans, both ways of paying extra give the same result.</p>}
+              {results.avalanche.is_amortizing && results.snowball.is_amortizing && (
+                <div className="cp-card border-l-4 border-l-[#0f3d32] p-4 text-sm text-[#2b3140]">
+                  <p className="font-semibold text-[#0b0f1a]">
+                    {sameResult || Number(results.snowball.total_interest_paid) <= Number(results.avalanche.total_interest_paid)
+                      ? 'With your loans, both ways of paying extra give the same result.'
+                      : `Highest rate first pays ${money(Number(results.snowball.total_interest_paid) - Number(results.avalanche.total_interest_paid))} less interest than smallest loan first.`}
+                  </p>
+                  {results.baseline.is_amortizing && (
+                    <p className="mt-1">Compared with minimums only, highest rate first saves {money(results.avalanche.interest_saved_vs_baseline)} in interest and finishes {results.avalanche.time_saved_months_vs_baseline ?? 0} months sooner.</p>
+                  )}
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <StrategyCard
                   title="Minimums only"
