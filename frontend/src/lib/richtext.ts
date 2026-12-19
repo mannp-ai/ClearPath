@@ -4,13 +4,33 @@ export type Block = { kind: 'h' | 'p'; text: string } | { kind: 'ul'; items: str
 
 const YOUTUBE = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})(?:[?&]\S*)?$/;
 
+// Headings and lists are recognised line by line, so a missing blank line never leaves "##" on the page.
 export function parseBlocks(source: string): Block[] {
-  return source.replace(/\r\n/g, '\n').split(/\n{2,}/).map((chunk) => chunk.trim()).filter(Boolean).map((chunk) => {
-    const lines = chunk.split('\n');
-    if (lines.length === 1 && chunk.startsWith('## ')) return { kind: 'h', text: chunk.slice(3).trim() };
-    const video = lines.length === 1 && YOUTUBE.exec(chunk);
-    if (video) return { kind: 'video', id: video[1] };
-    if (lines.every((line) => line.startsWith('- '))) return { kind: 'ul', items: lines.map((line) => line.slice(2).trim()) };
-    return { kind: 'p', text: lines.join(' ') };
-  });
+  const blocks: Block[] = [];
+  let text: string[] = [];
+  let items: string[] = [];
+  const flush = () => {
+    if (items.length) blocks.push({ kind: 'ul', items });
+    if (text.length) {
+      const video = text.length === 1 && YOUTUBE.exec(text[0]);
+      blocks.push(video ? { kind: 'video', id: video[1] } : { kind: 'p', text: text.join(' ') });
+    }
+    text = [];
+    items = [];
+  };
+  for (const line of source.replace(/\r\n/g, '\n').split('\n').map((l) => l.trim())) {
+    if (!line) flush();
+    else if (line.startsWith('## ')) { flush(); blocks.push({ kind: 'h', text: line.slice(3).trim() }); }
+    else if (line.startsWith('- ')) { if (text.length) flush(); items.push(line.slice(2).trim()); }
+    else { if (items.length) flush(); text.push(line); }
+  }
+  flush();
+  return blocks;
 }
+
+// "[label](https://…)" inside a paragraph or list item becomes a link; anything else stays plain text.
+export type Inline = string | { label: string; href: string };
+export const splitLinks = (text: string): Inline[] => {
+  const parts = text.split(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+|\/[a-z0-9/-]*)\)/);
+  return parts.flatMap<Inline>((part, i) => (i % 3 === 0 ? (part ? [part] : []) : i % 3 === 1 ? [{ label: part, href: parts[i + 1] }] : []));
+};

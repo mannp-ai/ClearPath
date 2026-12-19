@@ -16,14 +16,14 @@ export default async function RefundsPage() {
     <>
       <p className="mb-8 max-w-2xl text-lg text-[#4a5361]">You can get a full refund of a Pro pass if you ask within 7 days of paying.</p>
       <div className="space-y-4 text-[#2b3140]">
-        <H>What you are buying</H>
+        <H>1. What you are buying</H>
         <p>ClearPath Pro is a one-time pass, paid in Indian rupees through Razorpay: ₹100 for 30 days, or ₹799 for 365 days.</p>
         <p>A pass does not renew by itself, and we do not take money again. If you buy another pass while Pro is active, the new days are added after your current ones. The Free plan costs nothing and needs no card or UPI.</p>
 
-        <H>Cancelling</H>
+        <H>2. Cancelling</H>
         <p>There is nothing to cancel to stop future charges, because there are none. When your pass ends, your account moves to Free and your loans stay in it.</p>
 
-        <H>Refunds</H>
+        <H>3. Refunds</H>
         <p><strong>Within 7 days of paying</strong> we refund the full amount. You do not need to give a reason. After 7 days the payment is not refunded, except in the cases below.</p>
         <p>We also refund in full, at any time, if:</p>
         <ul className="list-disc space-y-1 pl-6">
@@ -33,7 +33,7 @@ export default async function RefundsPage() {
         </ul>
         <p>When we refund a pass, Pro ends for that account. Deleting your account does not refund a pass automatically, so ask for the refund first. Nothing here limits any right you have under Indian consumer law.</p>
 
-        <H>How to ask for a refund</H>
+        <H>4. How to ask for a refund</H>
         <p>Contact us through <Link href="/contact" className="font-semibold underline">Contact Us</Link>. Include:</p>
         <ol className="list-decimal space-y-1 pl-6">
           <li>the email address on your ClearPath account;</li>
@@ -45,7 +45,7 @@ export default async function RefundsPage() {
 
         {GRIEVANCE_OFFICER && <><H>Complaints</H><p>Grievance officer: {GRIEVANCE_OFFICER}.</p></>}
         {BUSINESS && <p>Business: {BUSINESS}, India.</p>}
-        <p className="pt-4 text-sm text-[#55606e]">Effective from 19 December 2026.</p>
+        <p className="pt-4 text-sm text-[#55606e]">Effective date: 19 December 2026. Questions: feedback@clearpath.cv.</p>
       </div>
     </>
   );

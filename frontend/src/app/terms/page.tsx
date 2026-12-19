@@ -3,25 +3,33 @@ import { contentMetadata, getContent } from '@/lib/cms';
 
 export const generateMetadata = () => contentMetadata('page', 'terms', 'Terms of Use', 'ClearPath Terms of Use');
 
-const FALLBACK_TERMS = `Last updated: December 2026
+const FALLBACK_TERMS = `Effective date: 19 December 2026
 
-By using ClearPath, you agree to these terms. ClearPath is an educational and repayment-planning tool designed to help you compare student loan options.
+These terms apply when you use ClearPath. By creating an account or using the site, you agree to them.
 
-## Estimates only — not financial advice
-- ClearPath is not a bank, lender, loan servicer, or registered financial, tax, or legal adviser.
-- All payoff dates, interest totals, federal plan projections, and refinancing comparisons are estimates based on the numbers you enter and general rules.
-- Always confirm exact balances, eligibility, and terms directly with your loan servicer before making financial decisions or refinancing federal loans.
+## 1. What ClearPath is
+ClearPath is a planning and learning tool for people with student loans. It is not a bank, lender, loan servicer, or registered financial, tax or legal adviser. It does not lend money or take loan payments.
 
-## Accounts and acceptable use
-- You are responsible for keeping your login credentials secure and for the accuracy of the figures you enter.
-- Do not attempt to bypass rate limits, access controls, or upload malicious files through public forms.
+## 2. Results are estimates
+Payoff dates, interest totals and comparisons are calculated from the figures you enter and from general rules. Your lender or servicer's records decide what you actually owe. Check with them before you act, especially before refinancing a federal loan.
 
-## Pro passes and payments
-- ClearPath is free to start. Optional Pro passes are one-time purchases (such as 30-day or 1-year access) with no automatic renewal.
-- When a Pro pass expires, your account returns to the Free plan and your saved loan data remains intact.
+## 3. Your account
+You must give a working email address, keep your sign-in details private and enter information that is yours to enter. If you are under 18, you need a parent or guardian's permission.
 
-## Changes to these terms
-We may update these terms as ClearPath evolves. Continued use of the site after updates means you accept the revised terms. If you have questions, contact us through Contact Us.`;
+## 4. Acceptable use
+Do not try to get into another person's account, get around limits or access controls, upload harmful files, or use the service to break the law. We may suspend an account that does.
+
+## 5. Free and Pro
+ClearPath is free to start. Pro is a one-time pass for 30 days or one year, paid through Razorpay. It does not renew automatically. Prices are shown on the [Pricing](/pricing) page before you pay.
+
+## 6. Refunds
+Refunds and cancellation are covered by our [refund terms](/refunds), including a full refund if you ask within 7 days of paying.
+
+## 7. Availability and responsibility
+We work to keep ClearPath accurate and available, but we do not promise that it will never have errors or interruptions. To the extent the law allows, we are not responsible for losses from decisions made only on an estimate. Nothing in these terms removes rights you have as a consumer.
+
+## 8. Changes and contact
+We may update these terms and will change the date above when we do. Questions can go to feedback@clearpath.cv or [Contact Us](/contact).`;
 
 export default async function TermsPage() {
   return (

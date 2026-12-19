@@ -3,26 +3,52 @@ import { contentMetadata, getContent } from '@/lib/cms';
 
 export const generateMetadata = () => contentMetadata('page', 'privacy', 'Privacy Policy', 'ClearPath Privacy Policy');
 
-const FALLBACK_PRIVACY = `Last updated: December 2026
+const FALLBACK_PRIVACY = `Effective date: 19 December 2026
 
-ClearPath helps you organize your student loans and compare repayment estimates. We collect only what is needed to run the service and never sell your personal data.
+This policy explains what ClearPath collects, why we collect it, who handles it for us and what you can ask us to do with it. It applies to clearpath.cv and to your ClearPath account.
 
-## Information we collect
-- Account details: your email address, name (if provided), authentication details (password hash or Google sign-in ID), and preferences such as country and currency.
-- Loan and planning data: loan balances, interest rates, minimum payments, scenarios, and saved plans that you choose to enter.
-- Public forms: messages sent through Contact Us, job applications (including uploaded PDF resumes), and reviews submitted with your permission.
-- Payment records: if you purchase a Pro pass, payment processing is handled by Razorpay and we store order references needed to activate your pass.
+## 1. What we collect
+- Account details: your email address, your name if you give it, your country and currency, and either a scrambled (hashed) version of your password or your Google account identifier.
+- Loan details you type in: balances, interest rates, minimum payments, and the plans, comparisons and reminders you save.
+- Messages you send us: contact messages, reviews you submit, and job applications including your resume.
+- Payment records: if you buy Pro, the order and payment reference, the amount and the date.
+- Security records: basic technical information such as IP address, used to protect accounts and stop abuse.
 
-## What we do not ask for
-ClearPath does not connect to your bank account, run credit checks, or ask for Social Security, Aadhaar, or loan servicer login credentials.
+## 2. What we do not collect
+We do not ask for your bank login, loan servicer password, Social Security number, Aadhaar number or UPI PIN. We do not run credit checks. Card and UPI details are entered with Razorpay and do not reach our servers.
 
-## How we use your information
-- To calculate your repayment schedules, federal plan comparisons, and refinancing estimates.
-- To send account verification, password reset, or support replies you request.
-- To maintain security, prevent abuse, and keep audit logs for administrative actions.
+## 3. How we use it
+- To run your account and calculate your repayment results.
+- To send account emails, such as verification and password reset, and to answer you.
+- To give you Pro access after a payment and to handle refunds.
+- To keep the service secure and to meet legal duties.
 
-## Your choices and deletion
-You can update your preferences or delete your saved loans and account data from your account settings. For privacy questions, reach out via our Contact Us page.`;
+We do not sell your personal data and we do not show advertising.
+
+## 4. Who handles it for us
+We use these providers, each only for its part of the service:
+- Vercel and Render, which host the website and server.
+- MongoDB Atlas, which hosts our database.
+- Brevo, which sends our emails.
+- Razorpay, which processes payments.
+- Google, if you choose to sign in with Google.
+
+Some of these providers store data outside India.
+
+## 5. Cookies
+We use cookies that are needed to keep you signed in and protect your account. We do not use advertising or tracking cookies. The Razorpay payment window may set its own cookies.
+
+## 6. How long we keep it
+We keep your account and loan details while your account is open. You can delete your account in [Settings](/settings), which removes your account, loans, saved plans and reminders. Messages and job applications you sent us are removed when you ask. Payment and security records may be kept where the law or fraud prevention requires it.
+
+## 7. Your choices
+You can see and correct your details in the app, delete your account, or ask us for a copy of your data or to remove something you sent us. If you are under 18, use ClearPath only with a parent or guardian's permission.
+
+## 8. Security
+Connections are encrypted, passwords are stored hashed and each account can only reach its own records. No online service can promise perfect security.
+
+## 9. Changes and contact
+If this policy changes, we will update the date above. For privacy questions or complaints, email feedback@clearpath.cv or use [Contact Us](/contact).`;
 
 export default async function PrivacyPage() {
   return (
