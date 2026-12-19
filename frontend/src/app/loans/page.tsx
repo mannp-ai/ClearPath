@@ -410,12 +410,13 @@ export default function LoansPage() {
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e] select-none pointer-events-none">{symbol}</span>
                 <input id="loans-field-3" aria-describedby="loans-help-3"
-                  className="cp-input pl-[34px] tabular-nums font-mono"
+                  className="cp-input cp-no-spinner pl-[34px] tabular-nums font-mono"
                   type="number"
                   min="0.01"
                   step="0.01"
                   required
                   value={balance}
+                  onWheel={(e) => e.currentTarget.blur()}
                   onChange={(e) => setBalance(e.target.value)}
                 />
               </div>
@@ -451,12 +452,13 @@ export default function LoansPage() {
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e] select-none pointer-events-none">{symbol}</span>
                 <input id="loans-field-5" aria-describedby="loans-help-5"
-                  className="cp-input pl-[34px] tabular-nums font-mono"
+                  className="cp-input cp-no-spinner pl-[34px] tabular-nums font-mono"
                   type="number"
                   min="0.01"
                   step="0.01"
                   placeholder={estimateOfMinimum === null ? '' : `About ${estimateOfMinimum}`}
                   value={minPay}
+                  onWheel={(e) => e.currentTarget.blur()}
                   onChange={(e) => setMinPay(e.target.value)}
                 />
               </div>

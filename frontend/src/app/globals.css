@@ -105,6 +105,16 @@ h1, h2, h3, h4, h5, h6, .font-display {
   color: #55606e;
 }
 
+.cp-no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.cp-no-spinner::-webkit-inner-spin-button,
+.cp-no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* Primary Button */
 .cp-btn-primary {
   display: inline-flex;
