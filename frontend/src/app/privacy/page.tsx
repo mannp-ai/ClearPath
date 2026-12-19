@@ -10,7 +10,7 @@ ClearPath helps you organize your student loans and compare repayment estimates.
 ## Information we collect
 - Account details: your email address, name (if provided), authentication details (password hash or Google sign-in ID), and preferences such as country and currency.
 - Loan and planning data: loan balances, interest rates, minimum payments, scenarios, and saved plans that you choose to enter.
-- Public forms: messages sent through Customer Support, job applications (including uploaded PDF resumes), and reviews submitted with your permission.
+- Public forms: messages sent through Contact Us, job applications (including uploaded PDF resumes), and reviews submitted with your permission.
 - Payment records: if you purchase a Pro pass, payment processing is handled by Razorpay and we store order references needed to activate your pass.
 
 ## What we do not ask for
@@ -22,7 +22,7 @@ ClearPath does not connect to your bank account, run credit checks, or ask for S
 - To maintain security, prevent abuse, and keep audit logs for administrative actions.
 
 ## Your choices and deletion
-You can update your preferences or delete your saved loans and account data from your account settings. For privacy questions, reach out via our Customer Support page.`;
+You can update your preferences or delete your saved loans and account data from your account settings. For privacy questions, reach out via our Contact Us page.`;
 
 export default async function PrivacyPage() {
   return (

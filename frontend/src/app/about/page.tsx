@@ -61,7 +61,7 @@ export default async function AboutPage() {
         </ul>
       </section>
       <div className="mt-10"><StagePicker /></div>
-      <p className="mt-8 text-sm">Questions? <Link href="/contact" className="font-semibold underline">Customer support</Link>.</p>
+      <p className="mt-8 text-sm">Questions? <Link href="/contact" className="font-semibold underline">Contact Us</Link>.</p>
     </CmsPage>
   );
 }

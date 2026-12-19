@@ -32,7 +32,7 @@ export default function RefundsPage() {
         <p>When we refund a pass, Pro ends for that account. Deleting your account does not refund a pass automatically, so ask for the refund first. Nothing here limits any right you have under Indian consumer law.</p>
 
         <H>How to ask for a refund</H>
-        <p>Contact us through <Link href="/contact" className="font-semibold underline">Customer support</Link>. Include:</p>
+        <p>Contact us through <Link href="/contact" className="font-semibold underline">Contact Us</Link>. Include:</p>
         <ol className="list-decimal space-y-1 pl-6">
           <li>the email address on your ClearPath account;</li>
           <li>the date and amount of the payment;</li>

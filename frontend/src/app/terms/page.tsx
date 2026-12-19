@@ -21,7 +21,7 @@ By using ClearPath, you agree to these terms. ClearPath is an educational and re
 - When a Pro pass expires, your account returns to the Free plan and your saved loan data remains intact.
 
 ## Changes to these terms
-We may update these terms as ClearPath evolves. Continued use of the site after updates means you accept the revised terms. If you have questions, contact us through Customer Support.`;
+We may update these terms as ClearPath evolves. Continued use of the site after updates means you accept the revised terms. If you have questions, contact us through Contact Us.`;
 
 export default async function TermsPage() {
   return (
