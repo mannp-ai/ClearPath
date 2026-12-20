@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Eye, EyeOff, Lock, Mail, User, AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { getApiErrorMessage, register, getGoogleLoginUrl } from '@/lib/api';
 import { safeRedirect } from '@/lib/safe-redirect';
+import { track } from '@/lib/track';
 import { useSkipIfSignedIn } from '@/lib/use-skip-if-signed-in';
 
 function RegisterForm() {
@@ -46,6 +47,7 @@ function RegisterForm() {
     setMessage('');
     try {
       const result = await register(email, password, name || undefined);
+      track('sign_up', { method: 'email' });
       setMessage(result.message || 'Account created! Please check your email to verify your address.');
     } catch (registrationError: unknown) {
       setError(getApiErrorMessage(registrationError));
@@ -266,7 +268,8 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
+    // Holds the footer below the screen while the form loads, so the page does not jump.
+    <main className="flex min-h-svh flex-1 items-center justify-center px-4 py-12 sm:py-16">
       <Suspense fallback={<div className="cp-card p-8 text-center text-sm text-[#55606e]">Loading registration…</div>}>
         <RegisterForm />
       </Suspense>

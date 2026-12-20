@@ -21,6 +21,8 @@ import { actionsRouter } from './routes/actions';
 import { notificationsRouter } from './routes/notifications';
 import { billingRouter } from './routes/billing';
 import { reportsRouter } from './routes/reports';
+import { metricsRouter } from './routes/metrics';
+import { recordError } from './services/metrics';
 import { secretsMatch } from './services/notifications/service';
 
 const app = express();
@@ -132,16 +134,18 @@ app.use('/api/v1', billingRouter);
 app.use('/api', billingRouter);
 app.use('/api/v1', reportsRouter);
 app.use('/api', reportsRouter);
+app.use('/api/v1', metricsRouter);
 app.use('/api/v1', cmsRouter);
 app.use('/api', cmsRouter);
 
-app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Malformed JSON body' });
   if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large' });
   if (err?.message?.includes('CORS')) {
     return res.status(403).json({ error: err.message });
   }
   console.error(err);
+  recordError(`api ${req.method} ${req.baseUrl}${req.route?.path ?? ''}`, `${err?.name}: ${err?.message}`);
   res.status(500).json({ error: 'Internal server error' });
 });
 

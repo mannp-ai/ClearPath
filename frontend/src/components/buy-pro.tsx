@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { track } from '@/lib/track';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 
@@ -34,6 +35,7 @@ export function BuyPro({ period }: { period: 'monthly' | 'yearly' }) {
         handler: async (payment: object) => {
           try {
             await api.post('/api/v1/billing/verify', payment);
+            track('purchase', { currency: data.currency, value: data.amount / 100 });
             setMessage('Payment received. Pro is now on for your account.');
           } catch (e) { setMessage(getApiErrorMessage(e)); }
         },

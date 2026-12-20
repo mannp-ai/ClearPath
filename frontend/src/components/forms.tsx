@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { api, getApiErrorMessage } from '@/lib/api';
+import { track } from '@/lib/track';
 
 const readFile = (file: File) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader();
@@ -47,7 +48,7 @@ function PublicForm({ send, done, submit, children }: { send: (form: FormData) =
 
 export function ContactForm() {
   return (
-    <PublicForm submit="Send message" done="Thank you. Your message has been received." send={(form) => api.post('/api/v1/cms/public/contact', Object.fromEntries(form))}>
+    <PublicForm submit="Send message" done="Thank you. Your message has been received." send={async (form) => { await api.post('/api/v1/cms/public/contact', Object.fromEntries(form)); track('generate_lead'); }}>
       <Field label="Subject"><input name="subject" className="cp-input w-full" required minLength={2} maxLength={150} /></Field>
       <Field label="Message"><textarea name="message" className="cp-input min-h-40 w-full" required minLength={10} maxLength={3000} /></Field>
     </PublicForm>

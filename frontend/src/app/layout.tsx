@@ -6,6 +6,8 @@ import { Logo, LogoMark } from "@/components/logo";
 import { RouteLoader } from "@/components/route-loader";
 import { PreferencesProvider } from "@/lib/preferences";
 import { JsonLd } from "@/components/json-ld";
+import { Analytics } from "@/components/analytics";
+import { FeedbackBox } from "@/components/feedback-box";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
@@ -43,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
         </PreferencesProvider>
+        <Analytics />
         <footer className="cp-site-footer relative overflow-hidden border-t border-white/15 bg-[#0f3d32] text-[#c9d8d1]">
           <LogoMark className="pointer-events-none absolute -bottom-16 -right-8 h-72 w-72 text-[#d8f2a7] opacity-[0.07]" />
           <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6 lg:pt-16">
@@ -66,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 ))}
               </nav>
             </div>
+            <FeedbackBox />
             <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm sm:flex-row sm:justify-between sm:gap-8">
               <p className="max-w-2xl">ClearPath gives estimates from the figures you enter. It is not a lender, loan servicer or financial adviser.</p>
               <p className="shrink-0">&copy; 2026 ClearPath</p>

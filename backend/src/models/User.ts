@@ -15,6 +15,7 @@ export interface IUser extends Document {
   sessionVersion: number;
   // Subscription state. Pro is bought through Razorpay or granted by an administrator, and expires on proUntil if set.
   plan: 'free' | 'pro';
+  signupSource?: string;
   proUntil?: Date;
   proRequestedAt?: Date;
   razorpayOrders?: string[];
@@ -38,6 +39,7 @@ const UserSchema = new Schema<IUser>({
   status: { type: String, enum: ['active', 'deactivated'], default: 'active' },
   emailVerified: { type: Boolean, default: false },
   sessionVersion: { type: Number, default: 0 },
+  signupSource: { type: String },
   plan: { type: String, enum: ['free', 'pro'], default: 'free' },
   proUntil: Date,
   proRequestedAt: Date,

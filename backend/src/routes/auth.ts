@@ -29,6 +29,7 @@ import { requireUrl } from '../config/urls';
 import { AuditLog } from '../models/AuditLog';
 import { emailLimiter } from '../middleware/emailLimiter';
 import { matchingStep } from '../services/totp';
+import { signupSource } from '../services/metrics';
 
 const router = Router();
 // bcrypt hash of a random throwaway string (cost 12), only used to equalise login timing.
@@ -136,7 +137,8 @@ router.post('/auth/register', authLimiter, emailSendLimiter, asyncHandler(async 
   const exists = await User.findOne({ email });
   if (exists) return res.status(409).json({ error: 'Email already registered' });
   const passwordHash = await hashPassword(password);
-  const user = await User.create({ email, passwordHash, role: 'USER', authProvider: 'local', profile: { name } });
+  const source = signupSource(req);
+  const user = await User.create({ email, passwordHash, role: 'USER', authProvider: 'local', profile: { name }, ...(source ? { signupSource: source } : {}) });
   const token = newToken();
   await EmailVerificationToken.create({
     userId: user._id,
@@ -275,7 +277,9 @@ router.get('/auth/google/callback', authLimiter, asyncHandler(async (req, res) =
     const payload = await verifyGoogleIdToken(tokens.id_token);
 
     // 4. Safely handle/link user
-    const { user } = await handleGoogleIdentity(payload);
+    const { user, isNew } = await handleGoogleIdentity(payload);
+    const source = signupSource(req);
+    if (isNew && source) await User.updateOne({ _id: user._id }, { $set: { signupSource: source } });
 
     if (user.totpEnabled) return res.redirect(`${frontendUrl}/login?error=two_step_required`);
 
@@ -313,7 +317,9 @@ router.post('/auth/google/token', authLimiter, asyncHandler(async (req, res) => 
 
   try {
     const payload = await verifyGoogleIdToken(rawToken);
-    const { user } = await handleGoogleIdentity(payload);
+    const { user, isNew } = await handleGoogleIdentity(payload);
+    const source = signupSource(req);
+    if (isNew && source) await User.updateOne({ _id: user._id }, { $set: { signupSource: source } });
     if (user.totpEnabled) return res.status(401).json({ error: GOOGLE_NEEDS_PASSWORD });
 
     const refresh = newToken();

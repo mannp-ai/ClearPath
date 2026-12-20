@@ -1,0 +1,42 @@
+name: Weekly quality checks
+
+# GitHub emails the repository owner when a run fails.
+on:
+  schedule:
+    - cron: '0 3 * * 1' # Mondays, 08:30 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: No critical flaws in packages
+        run: |
+          for dir in backend frontend; do (cd "$dir" && npm audit --package-lock-only --audit-level=critical) || failed=1; done
+          exit ${failed:-0}
+
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Lighthouse on the main pages
+        run: |
+          npm i --no-audit --no-fund lighthouse@12
+          failed=0
+          for path in / /calculator /learn /blog /pricing /contact; do
+            # Blocking the counter keeps these runs out of the visit figures.
+            npx lighthouse "https://www.clearpath.cv$path" --quiet --output=json --output-path=report.json --chrome-flags="--headless=new" --blocked-url-patterns='*/api/v1/metrics/*'
+            node -e '
+              const scores = Object.values(require("./report.json").categories).map((c) => [c.id, Math.round(c.score * 100)]);
+              console.log(process.argv[1], scores.map((s) => s.join("=")).join(" "));
+              // Speed varies between runs, so only the steady scores can fail the job.
+              const low = scores.filter(([id, score]) => id !== "performance" && score < 90);
+              if (low.length) { console.log("::error::" + process.argv[1] + " below 90: " + low.join("; ")); process.exit(1); }
+            ' "$path" || failed=1
+          done
+          exit $failed

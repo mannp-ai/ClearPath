@@ -18,10 +18,13 @@ const nextConfig: NextConfig = {
       }
     })();
     const devApi = process.env.NODE_ENV !== 'production' ? ' http://localhost:4000' : '';
-    const connectSrc = `'self'${apiOrigin ? ` ${apiOrigin}` : ''}${devApi} https://api.razorpay.com https://lumberjack.razorpay.com`;
+    // Google Analytics is allowed by the policy only when a measurement ID is configured.
+    const ga = process.env.NEXT_PUBLIC_GA_ID;
+    const gaConnect = ga ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
+    const connectSrc = `'self'${apiOrigin ? ` ${apiOrigin}` : ''}${devApi} https://api.razorpay.com https://lumberjack.razorpay.com${gaConnect}`;
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
+      `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${ga ? ' https://www.googletagmanager.com' : ''}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",

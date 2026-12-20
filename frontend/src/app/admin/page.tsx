@@ -105,7 +105,10 @@ export default function AdminPage() {
             Review registered accounts, role entitlements, and operational status.
           </p>
         </div>
-        <Link href="/admin/cms" className="cp-btn-primary">Website content</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/reports" className="cp-btn-secondary">Reports</Link>
+          <Link href="/admin/cms" className="cp-btn-primary">Website content</Link>
+        </div>
       </div>
 
       {error && (

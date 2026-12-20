@@ -1,0 +1,35 @@
+name: Uptime and daily report
+
+# GitHub emails the repository owner when a run fails. Scheduled runs can start a few minutes late.
+on:
+  schedule:
+    - cron: '*/15 * * * *' # uptime check
+    - cron: '30 2 * * *' # 08:00 in India: yesterday's report by email
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  uptime:
+    if: github.event.schedule != '30 2 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Website, API and database answer
+        run: |
+          # The free API host sleeps, so give it time to wake before calling it down.
+          for url in https://www.clearpath.cv/ https://www.clearpath.cv/api/health 'https://www.clearpath.cv/api/v1/cms/public/content?type=faq'; do
+            curl -fsS --retry 3 --retry-all-errors --retry-delay 20 --max-time 90 -o /dev/null "$url" || { echo "::error::Down: $url"; exit 1; }
+          done
+
+  daily-report:
+    if: github.event.schedule == '30 2 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+    steps:
+      - name: Send yesterday's report
+        run: |
+          if [ -z "$JOBS_SECRET" ]; then echo "::warning::Add the JOBS_SECRET repository secret to get the daily report."; exit 0; fi
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 20 --max-time 90 -X POST -H "x-jobs-secret: $JOBS_SECRET" https://www.clearpath.cv/api/v1/internal/reports/daily

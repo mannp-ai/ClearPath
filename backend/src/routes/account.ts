@@ -8,6 +8,7 @@ import { audit } from '../middleware/audit';
 import { ActionItem } from '../models/Actions';
 import { AnalyticsEvent } from '../models/AnalyticsEvent';
 import { Loan } from '../models/Loan';
+import { Feedback } from '../models/Metric';
 import { Notification, Reminder } from '../models/Notifications';
 import { FederalAnalysis, GraduationPlan, WindfallScenario } from '../models/Planning';
 import { BorrowerProfile } from '../models/Programs';
@@ -25,7 +26,7 @@ const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: 
 const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
 
 // Everything stored against a person's id. A new per-user model belongs in this list.
-const OWNED = [Loan, Scenario, FederalAnalysis, GraduationPlan, WindfallScenario, ActionItem, Reminder, Notification, BorrowerProfile, AnalyticsEvent] as unknown as Array<{
+const OWNED = [Loan, Scenario, FederalAnalysis, GraduationPlan, WindfallScenario, ActionItem, Reminder, Notification, BorrowerProfile, AnalyticsEvent, Feedback] as unknown as Array<{
   modelName: string;
   find: (f: object) => PromiseLike<unknown[]>;
   deleteMany: (f: object) => PromiseLike<unknown>;

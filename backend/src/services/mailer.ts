@@ -202,6 +202,11 @@ export async function sendReminderEmail(email: string, subject: string, body: st
   });
 }
 
+// Plain message to the team, for example the daily report.
+export async function sendPlain(to: string, subject: string, text: string): Promise<void> {
+  await createTransport().sendMail({ from: process.env.EMAIL_FROM || 'noreply@clearpath.local', to, subject, text });
+}
+
 // Tells the team a Contact message arrived. Plain text, sent to ENQUIRY_NOTIFY_EMAIL; does nothing when that is unset.
 export async function sendEnquiryAlert(e: { name: string; email: string; subject: string; message: string }): Promise<void> {
   const to = process.env.ENQUIRY_NOTIFY_EMAIL;
