@@ -21,10 +21,13 @@ import {
   type LoanRecord,
 } from '@/lib/api';
 import { useCurrencyOptions, usePreferences } from '@/lib/preferences';
-import { currencySymbol, DEFAULT_CURRENCY, formatMoney, portfolioCurrency } from '@/lib/currency';
+import { currencySymbol, DEFAULT_CURRENCY, formatMoney, inIndia, portfolioCurrency } from '@/lib/currency';
 
 import { EmptyState } from '@/components/empty-state';
 import { estimateMinimumPayment } from '@/lib/loan-help';
+
+// "Federal" is a US category, so rupee loans are shown and saved without it.
+const typeLabel = (type: string, currency?: string) => (currency !== 'INR' ? type : type === 'Private' ? 'Bank or NBFC' : 'Other');
 
 const SHARE_COLORS = ['#0f3d32', '#8fbf3f', '#3b82f6', '#0b0f1a', '#2f8f9d', '#9aa3af'];
 
@@ -37,7 +40,10 @@ export default function LoansPage() {
   const [type, setType] = useState<LoanInput['type']>('Federal');
   const { currency: prefCurrency, locale } = usePreferences();
   const [loanCurrency, setLoanCurrency] = useState<string | null>(null);
-  const formCurrency = loanCurrency ?? prefCurrency;
+  // Loans already on file decide first; a saved US-dollar default is overridden for someone in India.
+  const formCurrency = loanCurrency ?? loans[0]?.currency ?? (prefCurrency === 'USD' && inIndia() ? 'INR' : prefCurrency);
+  const india = formCurrency === 'INR';
+  const formType: LoanInput['type'] = india && type === 'Federal' ? 'Private' : type;
   const symbol = currencySymbol(formCurrency, locale);
   const fmt = (value: number, cur?: string) => formatMoney(value, cur ?? DEFAULT_CURRENCY, locale);
   const currencyOptions = useCurrencyOptions(formCurrency);
@@ -120,7 +126,7 @@ export default function LoansPage() {
         interest_rate: Number(rate),
         // Students still in college have no minimum yet, so a blank field uses the standard 10-year estimate.
         minimum_payment: minPay.trim() ? Number(minPay) : (estimateOfMinimum ?? 0),
-        type,
+        type: formType,
         currency: formCurrency,
       };
       if (editingId) {
@@ -234,7 +240,7 @@ export default function LoansPage() {
 
           <div className="cp-card p-4 sm:p-5">
             <span className="text-xs font-medium text-[#55606e]">
-              Minimum payment
+              {pCur === 'INR' ? 'Monthly EMI' : 'Minimum payment'}
             </span>
             <div className="mt-1 font-display text-xl sm:text-2xl font-bold tabular-nums text-[#0b0f1a]">
               {formatMoney(totalMinPayment, pCur ?? DEFAULT_CURRENCY, locale, 0)}
@@ -265,13 +271,13 @@ export default function LoansPage() {
               )}
               {loans.some((l) => l.type === 'Private') && (
                 <span className="rounded bg-[#eaf1fa] px-2 py-0.5 text-xs font-medium text-[#2563a8]">
-                  Private
+                  {typeLabel('Private', pCur)}
                 </span>
               )}
             </div>
             <span className="mt-1 text-xs text-[#55606e]">
-              {loans.filter((l) => l.type === 'Federal').length} Federal,{' '}
-              {loans.filter((l) => l.type === 'Private').length} Private
+              {pCur !== 'INR' && `${loans.filter((l) => l.type === 'Federal').length} Federal, `}
+              {loans.filter((l) => l.type === 'Private').length} {typeLabel('Private', pCur)}
             </span>
           </div>
         </div>
@@ -356,7 +362,7 @@ export default function LoansPage() {
                 className="cp-input"
                 required
                 maxLength={100}
-                placeholder="e.g. Direct Subsidized Loan #1"
+                placeholder={india ? 'e.g. My education loan' : 'e.g. Direct Subsidized Loan #1'}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -369,14 +375,14 @@ export default function LoansPage() {
               </label>
               <select id="loans-field-2"
                 className="cp-input"
-                value={type}
+                value={formType}
                 onChange={(e) => setType(e.target.value as LoanInput['type'])}
               >
-                <option value="Federal">Federal (Direct/PLUS)</option>
-                <option value="Private">Private lender</option>
-                <option value="Unknown">Not sure</option>
+                {!india && <option value="Federal">Federal (Direct/PLUS)</option>}
+                <option value="Private">{india ? 'Bank or NBFC loan' : 'Private lender'}</option>
+                <option value="Unknown">{india ? 'Other or not sure' : 'Not sure'}</option>
               </select>
-              <p className="mt-1 text-xs text-[#55606e]">Federal loans come from the U.S. government. Private loans come from a bank or lender.</p>
+              <p className="mt-1 text-xs text-[#55606e]">{india ? 'Most education loans come from a bank or an NBFC.' : 'Federal loans come from the U.S. government. Private loans come from a bank or lender.'}</p>
             </div>
 
             {/* Field: Currency (per loan; never converts amounts) */}
@@ -420,7 +426,7 @@ export default function LoansPage() {
                   onChange={(e) => setBalance(e.target.value)}
                 />
               </div>
-              <p id="loans-help-3" className="mt-1 text-xs text-[#55606e]">From your latest statement or servicer account. A rounded figure is fine; you can update it later.</p>
+              <p id="loans-help-3" className="mt-1 text-xs text-[#55606e]">{india ? 'From your loan statement or your bank’s app.' : 'From your latest statement or servicer account.'} A rounded figure is fine; you can update it later.</p>
             </div>
 
             {/* Field: Rate */}
@@ -442,13 +448,13 @@ export default function LoansPage() {
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e]">%</span>
               </div>
-              <p id="loans-help-4" className="mt-1 text-xs text-[#55606e]">Also called APR. It is listed with each loan at your servicer or lender, and federal loans also show it on studentaid.gov.</p>
+              <p id="loans-help-4" className="mt-1 text-xs text-[#55606e]">{india ? 'It is on your sanction letter or loan statement.' : 'Also called APR. It is listed with each loan at your servicer or lender, and federal loans also show it on studentaid.gov.'}</p>
             </div>
 
             {/* Field: Minimum Payment */}
             <div className="sm:col-span-2 lg:col-span-2">
               <label htmlFor="loans-field-5" className="block text-xs font-medium text-[#2b3140] mb-1.5">
-                Monthly minimum payment ({symbol})
+                {india ? 'Monthly EMI' : 'Monthly minimum payment'} ({symbol})
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e] select-none pointer-events-none">{symbol}</span>
@@ -464,7 +470,7 @@ export default function LoansPage() {
                 />
               </div>
               <p id="loans-help-5" className="mt-1 text-xs text-[#55606e]">
-                Not paying yet, or can&rsquo;t find it? Leave this blank and we estimate it, based on paying over 10 years.
+                {india ? 'Still studying, or don’t know your EMI?' : 'Not paying yet, or can’t find it?'} Leave this blank and we estimate it, based on paying over 10 years.
               </p>
             </div>
 
@@ -524,12 +530,20 @@ export default function LoansPage() {
           </div>
         ) : loans.length === 0 ? (
           <EmptyState id="find-details-title" title="Where to find your loan details">
+            {india ? (
+            <ul className="list-disc space-y-2 pl-5">
+              <li><strong>Balance and interest rate:</strong> on your loan statement, or in your bank’s or NBFC’s app.</li>
+              <li><strong>Sanction letter:</strong> shows your rate and when EMIs start.</li>
+              <li><strong>Still studying?</strong> Leave the EMI blank. ClearPath estimates it, and you can correct it later with Edit.</li>
+            </ul>
+            ) : (
             <ul className="list-disc space-y-2 pl-5">
               <li><strong>Federal loans:</strong> sign in to your servicer&rsquo;s website, or to studentaid.gov, to see each loan&rsquo;s balance, rate and minimum payment.</li>
               <li><strong>Private loans:</strong> look at your latest statement or your lender&rsquo;s website.</li>
               <li><strong>No minimum payment to hand?</strong> Leave it blank. ClearPath estimates it, and you can correct it later with Edit.</li>
               <li><strong>Not sure whether a loan is federal or private?</strong> Choose Not sure.</li>
             </ul>
+            )}
           </EmptyState>
         ) : (
           <>
@@ -563,7 +577,7 @@ export default function LoansPage() {
                                 : 'bg-[#eef0ec] text-[#2b3140]'
                             }`}
                           >
-                            {loan.type}
+                            {typeLabel(loan.type, loan.currency)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right font-display font-semibold tabular-nums text-[#0b0f1a]">
@@ -621,7 +635,7 @@ export default function LoansPage() {
                             : 'bg-[#eef0ec] text-[#2b3140]'
                         }`}
                       >
-                        {loan.type} Loan
+                        {typeLabel(loan.type, loan.currency)} loan
                       </span>
                     </div>
 

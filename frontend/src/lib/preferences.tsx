@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { fetchCurrentUser, updatePreferences, type Preferences, type SessionUser } from './api';
-import { allCurrencies, countryFromLocale, defaultCurrencyForCountry, DEFAULT_CURRENCY, localeFor } from './currency';
+import { allCurrencies, countryFromLocale, defaultCurrencyForCountry, DEFAULT_CURRENCY, inIndia, localeFor } from './currency';
 
 type Ctx = {
   currency: string;
@@ -41,7 +41,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       return;
     }
     // Initial setup only: derive from the browser locale once, then persist so it is never silently overwritten.
-    const country = countryFromLocale(navigator.language);
+    const country = inIndia() ? 'IN' : countryFromLocale(navigator.language);
     const initial = { ...(country ? { country } : {}), currency: defaultCurrencyForCountry(country) };
     setPrefs(initial);
     try {

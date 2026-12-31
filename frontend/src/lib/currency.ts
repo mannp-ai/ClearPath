@@ -21,6 +21,8 @@ const EXTRA_SCALE: Record<string, number> = {
 };
 export const extraScale = (currency?: string) => EXTRA_SCALE[currency ?? DEFAULT_CURRENCY] ?? 1;
 
+export const inIndia = () => ['Asia/Kolkata', 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
 export function defaultCurrencyForCountry(country?: string | null): string {
   return (country && COUNTRY_CURRENCY[country.toUpperCase()]) || DEFAULT_CURRENCY;
 }
