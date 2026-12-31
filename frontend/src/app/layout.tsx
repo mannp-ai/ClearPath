@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "ClearPath", type: "website", locale: "en_IN", url: "./" },
   twitter: { card: "summary_large_image" },
   title: "ClearPath | Student loan repayment planning",
-  description: "Put your student loans in one place, compare Avalanche and Snowball repayment, and test a refinance rate. Estimates only. Not a lender.",
+  description: "Put your education loans in one place, see your EMI, compare Avalanche and Snowball repayment, and test a refinance rate. Estimates only. Not a lender.",
 };
 
 const FOOTER: [string, [string, string][]][] = [

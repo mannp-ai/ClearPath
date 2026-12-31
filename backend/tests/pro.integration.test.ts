@@ -49,7 +49,7 @@ beforeAll(async () => {
   await make('other', { plan: 'pro' });
   await make('expired', { plan: 'pro', proUntil: new Date(Date.now() - 86_400_000) });
   await make('admin', { role: 'ADMIN' });
-  await Loan.create({ userId: ids.pro, ...loans[0] });
+  await Loan.create({ userId: ids.pro, ...loans[0], type: loans[0].type as 'Federal' | 'Private' });
 });
 
 afterAll(async () => {

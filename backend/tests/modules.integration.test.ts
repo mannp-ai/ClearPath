@@ -43,7 +43,7 @@ beforeAll(async () => {
     tokens[who] = signAccess(ids[who], u.sessionVersion);
   }
   const mk = async (who: string, name: string, type: string, balance: number, rate: number, min: number, currency = 'USD') => {
-    const l = await Loan.create({ userId: ids[who], name, type, balance, interest_rate: rate, minimum_payment: min, currency });
+    const l = await Loan.create({ userId: ids[who], name, type: type as 'Federal' | 'Private', balance, interest_rate: rate, minimum_payment: min, currency });
     loanIds[who].push(String(l._id));
   };
   await mk('a', 'Federal A', 'Federal', 30000, 6.5, 330);

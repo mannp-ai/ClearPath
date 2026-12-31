@@ -9,9 +9,9 @@ import { QUESTIONS } from '@/lib/faq';
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 
 const STEPS = [
-  ['Find your loan details', 'Each balance, interest rate and minimum payment, from your statement or servicer account.'],
+  ['Find your loan details', 'Each balance, interest rate and EMI, from your statement or your lender’s app.'],
   ['Type them in', 'Create a free account. No bank login and no credit check.'],
-  ['Compare and decide', 'Try extra amounts, compare federal repayment plans and check a refinance rate.'],
+  ['Compare and decide', 'Try extra amounts above your EMI and check a refinance rate.'],
 ];
 
 // Real questions, each leading to the page that answers it.
@@ -42,10 +42,10 @@ export default async function Home() {
         {/* Phones get a tighter first screen so the top of the live example is visible without scrolling. */}
         <div className={`${wrap} grid items-center gap-8 py-8 sm:gap-12 sm:py-12 lg:grid-cols-[1fr_1.05fr] lg:py-16`}>
           <div className="cp-rise">
-            <h1 className="font-editorial text-[2.125rem] leading-[1.1] sm:text-5xl sm:leading-[1.06] lg:text-[3.5rem]">Know when your student loans will be paid off.</h1>
+            <h1 className="font-editorial text-[2.125rem] leading-[1.1] sm:text-5xl sm:leading-[1.06] lg:text-[3.5rem]">Know when your education loan will be paid off.</h1>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-[#d5ded9] sm:mt-6">
-              <span className="sm:hidden">Add your loans to see your debt-free date, and what paying extra changes.</span>
-              <span className="hidden sm:inline">ClearPath is a free planning tool. Type in your loans to see your debt-free date, the interest you will pay, and how paying a little extra changes both.</span>
+              <span className="sm:hidden">Add your education loans to see your debt-free date, and what paying above your EMI changes.</span>
+              <span className="hidden sm:inline">ClearPath is a free planning tool. Type in your education loans to see your debt-free date, the interest you will pay, and how paying a little above your EMI changes both.</span>
             </p>
             <Link href="/register" className="cp-btn-lime mt-6 w-full sm:mt-8 sm:w-auto">Check my loans</Link>
             <p className="mt-3 text-sm text-[#c3d3cc] sm:mt-6">Not a lender. No bank linking. No credit check.</p>
