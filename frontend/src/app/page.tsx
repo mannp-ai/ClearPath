@@ -1,10 +1,10 @@
 import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { PayoffDemo } from '@/components/payoff-demo';
 import { ProductTabs } from '@/components/product-tabs';
 import { RichText } from '@/components/site';
 import { Slider } from '@/components/slider';
 import { getContent, listContent, mediaUrl } from '@/lib/cms';
-import { QUESTIONS } from '@/lib/faq';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 
@@ -14,15 +14,7 @@ const STEPS = [
   ['Compare and decide', 'Try extra amounts above your EMI and check a refinance rate.'],
 ];
 
-// Real questions, each leading to the page that answers it.
-const ASKED = [
-  ['How much will my EMI be?', '/calculator'],
-  ['Why did my loan grow while I was studying?', '/blog/moratorium-interest-what-studying-costs'],
-  ['Which loan should I pay first?', '/blog/avalanche-vs-snowball-which-saves-more'],
-  ['Does the new repo rate change my payment?', '/blog/rbi-repo-rate-6-percent-education-loan-emi'],
-  ['Can a credit card hurt my score?', '/blog/gen-z-first-credit-card-before-first-emi'],
-  ['Is my loan interest tax deductible?', '/blog/education-loan-interest-tax-deduction'],
-];
+const TRUST = ['Not a lender', 'No bank login', 'No credit check', 'Download or delete your data any time'];
 
 const CHECKS = ['Any interest subsidy you get now', 'Your tax deduction under Section 80E', 'Concessions from your current lender', 'Processing and prepayment charges'];
 
@@ -48,11 +40,14 @@ export default async function Home() {
               <span className="hidden sm:inline">ClearPath is a free planning tool. Type in your education loans to see your debt-free date, the interest you will pay, and how paying a little above your EMI changes both.</span>
             </p>
             <Link href="/start" className="cp-btn-lime mt-6 w-full sm:mt-8 sm:w-auto">Find my last EMI</Link>
-            <p className="mt-3 text-sm text-[#c3d3cc] sm:mt-6">Not a lender. No bank linking. No credit check.</p>
           </div>
           <PayoffDemo />
         </div>
       </section>
+
+      <ul aria-label="What we never ask for" className={`${wrap} flex flex-wrap justify-center gap-x-8 gap-y-2 py-5 text-sm font-medium text-[#2b3140]`}>
+        {TRUST.map((item) => <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 text-[#0f3d32]" aria-hidden="true" />{item}</li>)}
+      </ul>
 
       <section id="features" className="scroll-mt-16 py-16 lg:py-20">
         <div className={wrap}>
@@ -78,6 +73,28 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* The signed-in plan panel, filled with the same made-up sample loans as the example above. */}
+      <section aria-labelledby="after" className="py-16 lg:py-20">
+        <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]`}>
+          <div>
+            <h2 id="after" className="font-editorial text-3xl sm:text-4xl">What you see after you sign up</h2>
+            <p className="mt-4 max-w-md text-lg text-[#4a5361]">One clear instruction: what to pay this month, which loan gets the extra, and when you finish.</p>
+          </div>
+          <figure>
+            <div className="rounded-3xl bg-[#0f3d32] p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,61,50,0.5)] sm:p-9">
+              <p className="text-sm font-semibold text-[#d8f2a7]">Your plan</p>
+              <p className="font-head mt-2 text-4xl font-semibold tabular-nums text-[#d8f2a7] sm:text-5xl">Pay ₹20,970 a month</p>
+              <p className="mt-2 text-[#d5e2dc]">That is every minimum, plus ₹2,000 extra on <strong className="text-white">NBFC loan</strong> (your highest rate, 12.5%).</p>
+              <dl className="mt-5 grid gap-4 border-t border-white/20 pt-4 sm:grid-cols-2">
+                <div><dt className="text-sm text-[#d5e2dc]">Debt-free date</dt><dd className="font-head text-2xl font-semibold">May 2035</dd></div>
+                <div><dt className="text-sm text-[#d5e2dc]">Time to pay off</dt><dd className="font-head text-2xl font-semibold">8 years 5 months</dd></div>
+              </dl>
+            </div>
+            <figcaption className="mt-3 text-sm text-[#55606e]">An example with made-up loans.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section className="bg-[#f3efe7] py-16 lg:py-20">
         <div className={`${wrap} grid gap-10 lg:grid-cols-2 lg:items-center`}>
           <div>
@@ -92,19 +109,6 @@ export default async function Home() {
             ))}
           </ul>
         </div>
-      </section>
-
-      <section aria-labelledby="asked" className="border-t border-[#e5e8ee] bg-white py-16">
-        <h2 id="asked" className={`${wrap} font-editorial text-3xl sm:text-4xl`}>What students want to know</h2>
-        <Slider label="Common questions" items={ASKED.map(([question, href]) => ({
-          key: href,
-          content: (
-            <Link href={href} className="flex h-full min-h-40 flex-col justify-between rounded-2xl border border-[#d5ded9] bg-[#f3efe7] p-6 transition-colors hover:bg-[#eef8dc]">
-              <span className="font-head text-xl font-semibold leading-snug">{question}</span>
-              <span className="mt-4 text-sm font-semibold text-[#0f3d32]">Find the answer</span>
-            </Link>
-          ),
-        }))} />
       </section>
 
       {!!reviews?.length && (
@@ -135,25 +139,12 @@ export default async function Home() {
         </section>
       )}
 
-      <section id="questions" className="scroll-mt-16 py-16 lg:py-20">
-        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          <h2 className="font-editorial text-3xl sm:text-4xl">Questions</h2>
-          <div className="mt-6 divide-y divide-[#e5e8ee] border-y border-[#e5e8ee]">
-            {QUESTIONS.map(([question, answer]) => (
-              <details key={question}>
-                <summary className="flex min-h-14 cursor-pointer items-center py-3 text-lg font-semibold">{question}</summary>
-                <p className="pb-5 text-[#4a5361]">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="cp-lines bg-[#0f3d32] py-16 text-center text-white">
         <div className={wrap}>
           <h2 className="font-editorial text-3xl sm:text-4xl">See your own debt-free date</h2>
           <p className="mx-auto mt-3 max-w-md text-[#d5ded9]">Have your balances, rates and minimum payments ready.</p>
           <Link href="/start" className="cp-btn-lime mt-7">Find my last EMI</Link>
+          <p className="mt-4"><Link href="/faqs" className="inline-flex min-h-11 items-center text-sm text-[#d5ded9] underline underline-offset-4">Read common questions</Link></p>
         </div>
       </section>
     </main>

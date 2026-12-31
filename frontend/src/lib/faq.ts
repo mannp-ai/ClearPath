@@ -1,11 +1,11 @@
 // Shown on the home page, and on /faqs until administrators publish their own.
 export const QUESTIONS = [
-  ['Who is ClearPath for?', 'People repaying student loans, mainly in the United States, who want to see what their choices could cost before making them.'],
-  ['What does ClearPath not do?', 'It does not lend money, arrange refinancing, take or move payments, or connect to your bank or loan servicer.'],
+  ['Who is ClearPath for?', 'Students and graduates in India with an education loan, or about to take one, who want to see what their choices could cost before making them.'],
+  ['What does ClearPath not do?', 'It does not lend money, arrange refinancing, take or move payments, or connect to your bank or lender.'],
   ['Does it cost anything?', 'The basics are free. Saved plans, reminders and PDF reports are part of Pro: ₹100 for 30 days or ₹799 for a year. The Pricing page shows what is free right now.'],
-  ['What do I need to start?', 'The balance, interest rate and minimum monthly payment for each loan. No account numbers or Social Security number.'],
-  ['Does it cover federal repayment plans?', 'Partly. It estimates the Standard plans and the Repayment Assistance Plan from published rules, and says how well each rule could be verified. It does not model forgiveness programs such as PSLF, and your servicer decides your actual plan and payment.'],
-  ['Are the results guaranteed?', 'No. They are estimates from the figures you enter. Your loan servicer decides your actual terms.'],
+  ['What do I need to start?', 'The balance, interest rate and minimum monthly payment for each loan. No account numbers or bank login.'],
+  ['Does it work for Indian education loans?', 'Yes. Add loans from a bank or an NBFC in rupees, with the EMI. The calculator can add interest for the months before your EMIs start. Confirm any interest subsidy or tax benefit with your lender.'],
+  ['Are the results guaranteed?', 'No. They are estimates from the figures you enter. Your lender decides your actual terms.'],
 ];
 
 // Only on /faqs, so the home page stays short. Grouped as [heading, [question, answer][]].
@@ -18,7 +18,7 @@ export const MORE_QUESTIONS: [string, [string, string][]][] = [
     ['Can I add two-step sign-in?', 'If you use "Continue with Google", turn on 2-Step Verification in your Google account. ClearPath\'s own authenticator codes are currently for staff accounts.'],
   ]],
   ['Your data', [
-    ['What does ClearPath store about me?', 'Your email address, your name if you give one, your preferences, and the loans, plans and reminders you save. It never asks for a Social Security number or bank login.'],
+    ['What does ClearPath store about me?', 'Your email address, your name if you give one, your preferences, and the loans, plans and reminders you save. It never asks for your bank login or account numbers.'],
     ['How is my account protected?', 'Passwords are stored only as a one-way hash, and your sign-in is kept in cookies that page scripts cannot read. No online service can promise complete security, so use a password you do not use elsewhere.'],
     ['Can I download my data?', 'Yes. Sign in, open Settings and choose "Download my data". You get one file with your account details and everything saved in it.'],
     ['Can I delete my account?', 'Yes. In Settings, choose "Delete my account" and confirm with your password, or your email address if you only use Google. Your account, loans, plans and reminders are removed and cannot be recovered.'],

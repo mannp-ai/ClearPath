@@ -252,6 +252,8 @@ function RegisterForm() {
           </>
         )}
 
+        <p className="text-center text-xs text-[#55606e]">No bank login and no credit check. You can download or delete your data any time.</p>
+
         <div className="pt-4 border-t border-[#eef0ec] text-center text-xs text-[#55606e]">
           Already have an account?{' '}
           <Link

@@ -24,7 +24,7 @@ const QUESTIONS = [
   ['What will I pay each month?', 'Loan calculator', '/calculator'],
   ['What does this word on my loan mean?', 'Short lessons', '/learn'],
   ['Can I save my plan and get reminders?', 'Pro tools', '/pricing'],
-  ['What can ClearPath do for US loans?', 'Federal plan and refinancing estimates', '/product'],
+  ['What happens to my loan while I study?', 'Moratorium calculator', '/calculator'],
 ];
 const DIFFERENCE = [
   ['A monthly amount', 'The total you will pay back'],

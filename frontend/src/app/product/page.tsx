@@ -9,8 +9,8 @@ export const generateMetadata = () => contentMetadata('page', 'product', 'Produc
 
 const GROUPS = [
   [ListChecks, 'What do I owe?', ['Add and manage all your loans', 'Payoff timeline and month-by-month schedule', 'Personalised PDF reports']],
-  [Route, 'What is my way out?', ['Repayment planner: minimums, Avalanche, Snowball and extra payments', 'Federal repayment plan comparison, including Standard and RAP', 'Refinancing check, with a warning about the federal protections you would lose', 'Saved plans and side-by-side comparison']],
-  [BellRing, 'How do I stay on track?', ['Deadline and recertification reminders, shown in the app', 'Federal rule-change alerts, shown in the app']],
+  [Route, 'What is my way out?', ['Repayment planner: minimums, Avalanche, Snowball and extra payments', 'Check a refinance or balance transfer offer', 'Saved plans and side-by-side comparison']],
+  [BellRing, 'How do I stay on track?', ['Deadline reminders, shown in the app', 'For US federal loans: plan comparison and rule-change alerts']],
 ] as const;
 
 export default async function ProductPage() {

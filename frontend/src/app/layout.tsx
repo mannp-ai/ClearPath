@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 const FOOTER: [string, [string, string][]][] = [
-  ['Company', [['/about', 'About'], ['/testimonials', 'Reviews'], ['/partners', 'Partners'], ['/careers', 'Careers'], ['/contact', 'Contact Us']]],
+  ['Company', [['/about', 'About'], ['/contact', 'Contact Us']]],
   ['Product', [['/product', 'What it does'], ['/pricing', 'Pricing'], ['/#how-it-works', 'How it works']]],
   ['Resources', [['/learn', 'Learning centre'], ['/blog', 'Blog'], ['/calculator', 'Loan calculator'], ['/faqs', 'FAQs']]],
   ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds'], ['/editorial-standards', 'How we check content']]],
@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <FeedbackBox />
             <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm sm:flex-row sm:justify-between sm:gap-8">
               <p className="max-w-2xl">ClearPath gives estimates from the figures you enter. It is not a lender, loan servicer or financial adviser.</p>
-              <p className="shrink-0">&copy; 2026 ClearPath</p>
+              <p className="shrink-0">&copy; {new Date().getFullYear()} ClearPath</p>
             </div>
           </div>
         </footer>
