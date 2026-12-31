@@ -269,7 +269,7 @@ function RegisterForm() {
 export default function RegisterPage() {
   return (
     // Holds the footer below the screen while the form loads, so the page does not jump.
-    <main className="flex min-h-svh flex-1 items-center justify-center px-4 py-12 sm:py-16">
+    <main className="flex min-h-svh flex-1 items-start justify-center px-4 py-6 sm:items-center sm:py-16">
       <Suspense fallback={<div className="cp-card p-8 text-center text-sm text-[#55606e]">Loading registration…</div>}>
         <RegisterForm />
       </Suspense>

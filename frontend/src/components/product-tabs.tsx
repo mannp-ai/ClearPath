@@ -2,20 +2,19 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-// Every figure is ClearPath's engine output for the same four sample loans as the hero ($45,000, $541 a month
-// minimum). The refinance example assumes a made-up 5.25% offer over 7 years with no fees.
+// Every figure is ClearPath's engine output for the same three sample loans as the hero (₹14,00,000, ₹18,970 a month
+// minimum). The refinance example assumes a made-up 9% offer over 7 years with no fees.
 // shortcut: figures are typed in; recompute them if the engine changes.
 const LOANS = [
-  { name: 'Grad PLUS', balance: '$18,000', rate: '8.08%', share: 40, color: '#0f3d32' },
-  { name: 'Direct Unsubsidized', balance: '$12,000', rate: '6.53%', share: 27, color: '#8fbf3f' },
-  { name: 'Private loan', balance: '$9,500', rate: '9.25%', share: 21, color: '#3b82f6' },
-  { name: 'Direct Subsidized', balance: '$5,500', rate: '4.99%', share: 12, color: '#0b0f1a' },
+  { name: 'Public bank loan', balance: '₹7,50,000', rate: '9.5%', share: 54, color: '#0f3d32' },
+  { name: 'NBFC loan', balance: '₹4,00,000', rate: '12.5%', share: 29, color: '#8fbf3f' },
+  { name: 'Private bank loan', balance: '₹2,50,000', rate: '10.75%', share: 18, color: '#3b82f6' },
 ];
 
 const PLANS = [
-  { name: 'Minimums only', how: '$541 a month', date: 'Dec 2036', months: 121, interest: '$18,928', color: '#9aa3af' },
-  { name: 'Snowball', how: '$100 extra, smallest balance first', date: 'Sep 2034', months: 94, interest: '$14,985', color: '#3b82f6' },
-  { name: 'Avalanche', how: '$100 extra, highest rate first', date: 'Jul 2034', months: 92, interest: '$13,908', color: '#0f3d32' },
+  { name: 'Minimums only', how: '₹18,970 a month', date: 'Dec 2036', months: 120, interest: '₹8,76,024', color: '#9aa3af' },
+  { name: 'Snowball', how: '₹2,000 extra, smallest balance first', date: 'May 2035', months: 101, interest: '₹7,16,329', color: '#3b82f6' },
+  { name: 'Avalanche', how: '₹2,000 extra, highest rate first', date: 'May 2035', months: 101, interest: '₹6,99,824', color: '#0f3d32' },
 ];
 
 const OWE = (
@@ -23,16 +22,16 @@ const OWE = (
     <div className="space-y-5">
       <p>
         <span className="block text-sm text-[#55606e]">You owe</span>
-        <span className="font-editorial block text-5xl tabular-nums text-[#0f3d32] sm:text-6xl">$45,000</span>
+        <span className="font-editorial block text-5xl tabular-nums text-[#0f3d32] sm:text-6xl">₹14,00,000</span>
       </p>
       <dl className="flex gap-10">
         <div>
           <dt className="text-sm text-[#55606e]">Minimum each month</dt>
-          <dd className="text-2xl font-semibold tabular-nums">$541</dd>
+          <dd className="text-2xl font-semibold tabular-nums">₹18,970</dd>
         </div>
         <div>
           <dt className="text-sm text-[#55606e]">Average rate</dt>
-          <dd className="text-2xl font-semibold tabular-nums">7.54%</dd>
+          <dd className="text-2xl font-semibold tabular-nums">10.58%</dd>
         </div>
       </dl>
     </div>
@@ -68,7 +67,7 @@ const EXTRA = (
         </div>
         <div>
           <div className="h-3 rounded-full bg-[#eef0ec]" aria-hidden="true">
-            <div className="h-3 rounded-full" style={{ width: `${(plan.months / 121) * 100}%`, backgroundColor: plan.color }} />
+            <div className="h-3 rounded-full" style={{ width: `${(plan.months / 120) * 100}%`, backgroundColor: plan.color }} />
           </div>
           <p className="mt-1.5 text-sm text-[#55606e]">Paid off {plan.date}, after {plan.months} months</p>
         </div>
@@ -83,11 +82,11 @@ const EXTRA = (
 
 const REFINANCE = (
   <div>
-    <p className="text-center text-sm text-[#55606e]">Both pay the same $641.33 a month</p>
+    <p className="text-center text-sm text-[#55606e]">Both pay the same ₹22,525 a month</p>
     <div className="mt-4 grid gap-4 md:grid-cols-2">
       {[
-        { name: 'Keep your loans', note: 'Extra to the highest rate first', interest: '$13,896', total: '$58,896', months: 92, best: false },
-        { name: 'Take a 5.25% offer', note: 'Seven years, no fees', interest: '$8,871', total: '$53,871', months: 84, best: true },
+        { name: 'Keep your loans', note: 'Extra to the highest rate first', interest: '₹6,10,766', total: '₹20,10,766', months: 90, best: false },
+        { name: 'Take a 9% offer', note: 'Seven years, no fees', interest: '₹4,92,100', total: '₹18,92,100', months: 84, best: true },
       ].map((option) => (
         <dl key={option.name} className={`rounded-xl border p-5 ${option.best ? 'border-[#0f3d32] bg-[#eef8dc]' : 'border-[#e5e8ee]'}`}>
           <dt className="font-semibold">{option.name}</dt>
@@ -98,7 +97,7 @@ const REFINANCE = (
       ))}
     </div>
     <p className="mt-4 rounded-xl border border-[#f2d58a] bg-[#fffbeb] p-4 text-sm text-[#6b4300]">
-      <strong>The offer shows $5,025 less interest, but there is a catch:</strong> refinancing federal loans privately permanently gives up their federal protections.
+      <strong>The offer shows ₹1,18,666 less interest, but check first:</strong> processing fees, prepayment charges, and any concession your current lender gives.
     </p>
   </div>
 );

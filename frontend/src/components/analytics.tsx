@@ -87,9 +87,9 @@ export function Analytics() {
   // Shown until answered, and always on the privacy page so the answer can be changed.
   if (!GA_ID || choice === 'unknown' || (choice !== null && pathname !== '/privacy')) return null;
   return (
-    <section aria-label="Analytics choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-xl border border-[#d5ded9] bg-white p-4 text-sm text-[#0b0f1a] shadow-lg">
-      <p>May we use Google Analytics to see which pages help? It sets cookies. We never send your loan details or email.{choice && ` You chose: ${choice === 'yes' ? 'allow' : 'no thanks'}.`} <a href="/privacy" className="font-medium underline">Privacy</a></p>
-      <div className="mt-3 flex flex-wrap gap-2">
+    <section aria-label="Analytics choice" className="fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-xl flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[#d5ded9] bg-white px-3 py-2 text-sm text-[#0b0f1a] shadow-lg">
+      <p className="min-w-40 flex-1">Allow Google Analytics cookies?{choice && ` You chose: ${choice === 'yes' ? 'allow' : 'no thanks'}.`} <a href="/privacy" className="font-medium underline">Privacy</a></p>
+      <div className="flex gap-2">
         <button type="button" className="cp-btn-secondary" onClick={() => decide('yes')}>Allow</button>
         <button type="button" className="cp-btn-secondary" onClick={() => decide('no')}>No thanks</button>
       </div>
