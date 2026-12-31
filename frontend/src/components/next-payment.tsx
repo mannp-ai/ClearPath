@@ -33,9 +33,9 @@ export function NextPayment({ loans, plan, extra, money, children }: { loans: Lo
   const target = [...loans].sort((a, b) => b.interest_rate - a.interest_rate || a.balance - b.balance)[0];
 
   return (
-    <section aria-labelledby="pay-title" className="rounded-2xl bg-[#0f3d32] p-6 text-white sm:p-8">
+    <section aria-labelledby="pay-title" className="rounded-3xl bg-[#0f3d32] p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,61,50,0.5)] sm:p-9">
       <h2 id="pay-title" className="text-sm font-semibold text-[#d8f2a7]">Your plan</h2>
-      <p className="font-head mt-2 text-3xl font-semibold sm:text-4xl">Pay {money(first.total_payment)} a month</p>
+      <p className="font-head mt-2 text-4xl font-semibold tabular-nums text-[#d8f2a7] sm:text-5xl">Pay {money(first.total_payment)} a month</p>
       <p className="mt-2 text-[#d5e2dc]">
         {extra > 0
           ? <>That is every minimum, plus {money(extra)} extra on <strong className="text-white">{target.name}</strong> (your highest rate, {target.interest_rate}%).</>

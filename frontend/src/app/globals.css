@@ -235,8 +235,8 @@ details[open] > summary ~ * { animation: cp-rise 200ms ease both; }
 }
 /* Page header: a plain title block */
 .cp-masthead h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
+  font-size: 2.25rem;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #0b0f1a;

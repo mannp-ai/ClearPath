@@ -270,7 +270,7 @@ export default function LoansPage() {
                 </span>
               )}
               {loans.some((l) => l.type === 'Private') && (
-                <span className="rounded bg-[#eaf1fa] px-2 py-0.5 text-xs font-medium text-[#2563a8]">
+                <span className="rounded bg-[#eef0ec] px-2 py-0.5 text-xs font-medium text-[#0f3d32]">
                   {typeLabel('Private', pCur)}
                 </span>
               )}
@@ -573,7 +573,7 @@ export default function LoansPage() {
                               loan.type === 'Federal'
                                 ? 'bg-[#eef8dc] text-[#0a2e25]'
                                 : loan.type === 'Private'
-                                ? 'bg-[#eaf1fa] text-[#2563a8]'
+                                ? 'bg-[#eef0ec] text-[#0f3d32]'
                                 : 'bg-[#eef0ec] text-[#2b3140]'
                             }`}
                           >
@@ -631,7 +631,7 @@ export default function LoansPage() {
                           loan.type === 'Federal'
                             ? 'bg-[#eef8dc] text-[#0a2e25]'
                             : loan.type === 'Private'
-                            ? 'bg-[#eaf1fa] text-[#2563a8]'
+                            ? 'bg-[#eef0ec] text-[#0f3d32]'
                             : 'bg-[#eef0ec] text-[#2b3140]'
                         }`}
                       >
