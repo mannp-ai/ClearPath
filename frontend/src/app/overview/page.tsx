@@ -156,6 +156,16 @@ export default function OverviewPage() {
         <Link href="/repayment" className="cp-btn-lime">Change the extra amount</Link>
       </NextPayment>
       <p className="text-sm text-[#55606e]">{storedExtra === '' ? `${money(extra)} extra a month is only an example. Choose your own amount on My plan.` : 'This uses the extra amount you chose on My plan.'}</p>
+      {!canPlan && (
+        <div role="alert" className="cp-card border-[#fed7aa] bg-[#fff7ed] p-4 text-sm text-[#9a3412]">
+          {baseline.warning_message ?? avalanche.warning_message ?? 'At least one payment does not cover its interest.'}
+        </div>
+      )}
+
+      <GettingStarted loansCount={loans.length} scenariosCount={scenarios.length} />
+      <details>
+        <summary className="cp-btn-secondary w-full cursor-pointer sm:w-auto">See all my numbers</summary>
+        <div className="mt-4 space-y-4">
       <dl className="cp-stats grid grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="cp-card p-4 sm:p-5">
@@ -165,12 +175,6 @@ export default function OverviewPage() {
           </div>
         ))}
       </dl>
-
-      {!canPlan && (
-        <div role="alert" className="cp-card border-[#fed7aa] bg-[#fff7ed] p-4 text-sm text-[#9a3412]">
-          {baseline.warning_message ?? avalanche.warning_message ?? 'At least one payment does not cover its interest.'}
-        </div>
-      )}
 
       {canPlan && (
         <section className="cp-card min-w-0 p-5" aria-labelledby="balance-title">
@@ -222,8 +226,9 @@ export default function OverviewPage() {
           <Link href="/repayment" className="inline-flex min-h-11 items-center text-sm font-medium text-[#0f3d32] underline-offset-4 hover:underline">Go to My plan</Link>
         </section>
       </div>
-      <GettingStarted loansCount={loans.length} scenariosCount={scenarios.length} />
       <LearnNudge />
+        </div>
+      </details>
     </div>,
   );
 }

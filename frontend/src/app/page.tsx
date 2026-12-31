@@ -47,7 +47,7 @@ export default async function Home() {
               <span className="sm:hidden">Add your education loans to see your debt-free date, and what paying above your EMI changes.</span>
               <span className="hidden sm:inline">ClearPath is a free planning tool. Type in your education loans to see your debt-free date, the interest you will pay, and how paying a little above your EMI changes both.</span>
             </p>
-            <Link href="/register" className="cp-btn-lime mt-6 w-full sm:mt-8 sm:w-auto">Check my loans</Link>
+            <Link href="/start" className="cp-btn-lime mt-6 w-full sm:mt-8 sm:w-auto">Find my last EMI</Link>
             <p className="mt-3 text-sm text-[#c3d3cc] sm:mt-6">Not a lender. No bank linking. No credit check.</p>
           </div>
           <PayoffDemo />
@@ -153,7 +153,7 @@ export default async function Home() {
         <div className={wrap}>
           <h2 className="font-editorial text-3xl sm:text-4xl">See your own debt-free date</h2>
           <p className="mx-auto mt-3 max-w-md text-[#d5ded9]">Have your balances, rates and minimum payments ready.</p>
-          <Link href="/register" className="cp-btn-lime mt-7">Check my loans</Link>
+          <Link href="/start" className="cp-btn-lime mt-7">Find my last EMI</Link>
         </div>
       </section>
     </main>
