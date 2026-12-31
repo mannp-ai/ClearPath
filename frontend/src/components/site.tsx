@@ -22,9 +22,9 @@ export function SitePage({ title, intro, children }: { title: string; intro?: st
     <main className="w-full flex-1">
       {/* One header band on every inner page, on the same edges as the content below it. */}
       <header className="cp-lines bg-[#0f3d32] text-white">
-        <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-          <h1 className="font-head text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-          {intro && <p className="mt-4 max-w-2xl text-lg text-[#d5ded9]">{intro}</p>}
+        <div className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
+          <h1 className="font-head text-4xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
+          {intro && <p className="mt-5 max-w-2xl text-lg text-[#d5ded9] sm:text-xl">{intro}</p>}
         </div>
       </header>
       <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">{children}</div>

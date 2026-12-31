@@ -84,19 +84,19 @@ export function Journey() {
 
       {step === 1 && (
         <>
-          <div className="cp-card p-5">
-            <p className="text-sm text-[#4a5361]">Your last EMI, around</p>
-            <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="font-head text-5xl font-semibold text-[#0f3d32]">{lastDay}</h1>
+          <div className="rounded-3xl bg-[#0f3d32] p-6 text-white sm:p-8">
+            <p className="text-sm text-[#d5e2dc]">Your last EMI, around</p>
+            <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="font-head text-5xl font-semibold text-[#d8f2a7] sm:text-6xl">{lastDay}</h1>
             <div aria-hidden="true" className="mt-4 flex h-3 overflow-hidden rounded-full">
-              <span className="bg-[#d8f2a7]" style={{ flexGrow: wait }} />
-              <span className="bg-[#0f3d32]" style={{ flexGrow: plan.months }} />
+              <span className="bg-[#5f8f7b]" style={{ flexGrow: wait }} />
+              <span className="bg-[#d8f2a7]" style={{ flexGrow: plan.months }} />
             </div>
-            <dl className="mt-2 flex justify-between gap-2 text-xs text-[#55606e]">
-              <div><dt>Today</dt><dd className="font-semibold text-[#0b0f1a]">{monthYear(0)}</dd></div>
-              <div className="text-center"><dt>EMIs start</dt><dd className="font-semibold text-[#0b0f1a]">{monthYear(wait)}</dd></div>
-              <div className="text-right"><dt>Done</dt><dd className="font-semibold text-[#0b0f1a]">{lastDay}</dd></div>
+            <dl className="mt-2 flex justify-between gap-2 text-xs text-[#b9cfc5]">
+              <div><dt>Today</dt><dd className="font-semibold text-white">{monthYear(0)}</dd></div>
+              <div className="text-center"><dt>EMIs start</dt><dd className="font-semibold text-white">{monthYear(wait)}</dd></div>
+              <div className="text-right"><dt>Done</dt><dd className="font-semibold text-white">{lastDay}</dd></div>
             </dl>
-            <p className="mt-4 border-t border-[#eef0ec] pt-3 text-sm text-[#4a5361]">Every month you pay<strong className="block text-xl text-[#0b0f1a]">{emiText}</strong></p>
+            <p className="mt-4 border-t border-white/15 pt-3 text-sm text-[#d5e2dc]">Every month you pay<strong className="block text-xl text-white">{emiText}</strong></p>
           </div>
           <Choices label="Guess your first monthly pay" columns={3} value={pay} onPick={setPay} options={PAYS.map((p) => [rupees(p), p] as const)} />
           <div className="cp-card flex items-center gap-4 p-5">
@@ -113,16 +113,16 @@ export function Journey() {
         <>
           <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className={title}>{base.months - plan.months} months sooner</h1>
           <Choices label="Pay this much extra each month" columns={3} value={extra} onPick={setExtra} options={EXTRAS.map((x) => [rupees(x), x] as const)} />
-          <div role="status" className="cp-card space-y-4 p-5">
-            {([['EMI only', base.months, 'bg-[#9aa3af]'], [`With ${rupees(extra)} extra`, plan.months, 'bg-[#0f3d32]']] as const).map(([label, months, color]) => (
+          <div role="status" className="space-y-4 rounded-3xl bg-[#0f3d32] p-6 text-white sm:p-8">
+            {([['EMI only', base.months, 'bg-[#5f8f7b]'], [`With ${rupees(extra)} extra`, plan.months, 'bg-[#d8f2a7]']] as const).map(([label, months, color]) => (
               <div key={label}>
                 <p className="flex justify-between text-sm"><span>{label}</span><strong>{monthYear(wait + months)}</strong></p>
-                <div aria-hidden="true" className="mt-1 h-4 rounded-full bg-[#d8f2a7]">
+                <div aria-hidden="true" className="mt-1 h-4 rounded-full bg-white/10">
                   <div className={`h-4 rounded-full ${color}`} style={{ width: `${(months / base.months) * 100}%` }} />
                 </div>
               </div>
             ))}
-            <p className="border-t border-[#eef0ec] pt-3 text-sm text-[#4a5361]">Interest you keep<strong className="block text-2xl text-[#0f3d32]">about {rupees(base.total - plan.total)}</strong></p>
+            <p className="border-t border-white/15 pt-3 text-sm text-[#d5e2dc]">Interest you keep<strong className="block text-3xl text-[#d8f2a7]">about {rupees(base.total - plan.total)}</strong></p>
           </div>
           <Link href="/register" className="cp-btn-primary w-full">Save my plan</Link>
           <p className="text-center text-sm text-[#55606e]">Free to start. No card and no bank linking.</p>

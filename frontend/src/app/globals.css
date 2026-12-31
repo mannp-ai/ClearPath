@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* 1. Self-Hosted High-Craft Typography (Geist Sans & Geist Mono) */
+/* 1. Self-Hosted High-Craft Typography (Geist; Bricolage Grotesque for headings) */
 @font-face {
   font-family: 'Geist';
   src: url('/fonts/geist-latin.woff2') format('woff2');
@@ -9,12 +9,14 @@
   font-display: swap;
 }
 
+/* The rupee sign lives in this second file; without it ₹ falls back to a system font. */
 @font-face {
-  font-family: 'Geist Mono';
-  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-ext.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* 2. ClearPath Design System Tokens */
@@ -23,7 +25,8 @@
   --font-display: var(--font-bricolage), 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-head: var(--font-bricolage), 'Geist', system-ui, sans-serif;
   --font-editorial: var(--font-bricolage), 'Geist', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Two fonts only: older font-mono classes render in Geist. */
+  --font-mono: 'Geist', system-ui, sans-serif;
 
   /* Surfaces */
   --color-surface-canvas: #fafbf9;
@@ -77,8 +80,9 @@ h1, h2, h3, h4, h5, h6, .font-display {
 /* Clean, high-precision card surfaces */
 .cp-card {
   background-color: #ffffff;
-  border: 1px solid #e5e8ee;
-  border-radius: 0.75rem;
+  border: 1px solid #e6e8e2;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(15, 61, 50, 0.04), 0 18px 40px -28px rgba(15, 61, 50, 0.3);
 }
 
 /* Form inputs */
@@ -86,7 +90,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   box-sizing: border-box;
   display: block;
   width: 100%;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   border: 1px solid #8b95a1;
   background-color: #ffffff;
   min-height: 2.75rem;
@@ -112,7 +116,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background-color: #0f3d32;
   min-height: 2.75rem;
   padding: 0.5625rem 1.125rem;
@@ -142,7 +146,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background-color: #d8f2a7;
   min-height: 2.75rem;
   padding: 0.5625rem 1.25rem;
@@ -158,7 +162,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   border: 1px solid #cfd4dc;
   background-color: #ffffff;
   min-height: 2.75rem;
@@ -295,8 +299,8 @@ body:has(.cp-sidebar) .cp-site-footer { display: none; }
 }
 
 /* One ruled band for key figures */
-.cp-stats { gap: 1px; overflow: hidden; border: 1px solid #e5e8ee; border-radius: 0.75rem; background: #e5e8ee; }
-.cp-stats > * { border: 0; border-radius: 0; background: #ffffff; }
+.cp-stats { gap: 1px; overflow: hidden; border: 1px solid #e5e8ee; border-radius: 1.25rem; background: #e5e8ee; }
+.cp-stats > * { border: 0; border-radius: 0; background: #ffffff; box-shadow: none; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
