@@ -20,7 +20,7 @@ export default function CalculatorPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>A fixed rate, equal monthly payments and interest charged monthly.</li>
           <li>No fees, no pauses and no extra payments. Moratorium interest is simple, not compounded.</li>
-          <li>It is not a federal repayment plan or a quote. Federal plans and private lenders calculate differently.</li>
+          <li>It is not a quote. Your lender may calculate differently.</li>
         </ul>
       </section>
     </SitePage>

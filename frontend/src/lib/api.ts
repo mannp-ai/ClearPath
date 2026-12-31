@@ -173,6 +173,7 @@ export async function register(email: string, password: string, name?: string) {
 }
 
 export async function verifyEmail(token: string, password: string) {
+  sessionFailed = false;
   const { data } = await api.post('/api/v1/auth/verify-email', { token, password });
   return data;
 }

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Calculator as CalcIcon } from 'lucide-react';
 import { CARRY_KEY, estimate } from '@/lib/calculator';
-import { currencySymbol, formatMoney } from '@/lib/currency';
+import { currencySymbol, extraScale, formatMoney } from '@/lib/currency';
+import { payOff } from '@/lib/learnMath';
 import { useCurrencyOptions, usePreferences } from '@/lib/preferences';
 
 export function Calculator() {
@@ -23,9 +24,12 @@ export function Calculator() {
   const isSample = typedAmount === null && typedRate === null;
   const [years, setYears] = useState('10');
   const [moratorium, setMoratorium] = useState('');
+  const [extraStep, setExtraStep] = useState(100);
   const out = estimate(amount, rate, years, currency, moratorium || '0');
   const started = amount !== '' && rate !== '';
   const money = (n: number) => formatMoney(n, currency, locale);
+  const extra = extraStep * extraScale(currency);
+  const faster = 'error' in out ? null : payOff(out.owed, out.rate, out.monthly + extra);
   const carry = () => {
     if (isSample || 'error' in out) return;
     try { localStorage.setItem(CARRY_KEY, JSON.stringify({ balance: out.owed, rate: out.rate, payment: out.monthly, currency })); } catch {}
@@ -110,6 +114,18 @@ export function Calculator() {
                 <div><dt className="text-xs text-[#55606e]">Total repaid</dt><dd className="font-semibold text-[#0f3d32]">{money(out.total)}</dd></div>
               </dl>
             </div>
+            {faster && (
+              <div className="rounded-xl bg-white/80 p-4">
+                <p id="extra-label" className="text-sm font-semibold text-[#0b0f1a]">Pay extra each month</p>
+                <div role="group" aria-labelledby="extra-label" className="mt-2 flex flex-wrap gap-2">
+                  {[50, 100, 250].map((step) => (
+                    <button key={step} type="button" aria-pressed={extraStep === step} className={extraStep === step ? 'cp-btn-primary' : 'cp-btn-secondary bg-white'} onClick={() => setExtraStep(step)}>{formatMoney(step * extraScale(currency), currency, locale, 0)}</button>
+                  ))}
+                </div>
+                <p className="mt-3 text-sm text-[#0b0f1a]">Debt-free <strong>{out.months - faster.months} months sooner</strong>, saving <strong>{money(out.total - faster.total)}</strong> in interest.</p>
+                <p className="mt-1 text-xs text-[#55606e]">Assumes your lender takes the extra off the loan with no prepayment charge.</p>
+              </div>
+            )}
             <Link href="/register" onClick={carry} className="cp-btn-primary inline-flex">Create an account and save this</Link>
             <p className="text-xs text-[#4a5361]">{isSample ? 'These are sample numbers. Type your own above.' : 'Your figures stay in this browser and fill in the Add a loan form after you sign in here.'}</p>
           </div>

@@ -24,7 +24,7 @@ const ASKED = [
   ['Is my loan interest tax deductible?', '/blog/education-loan-interest-tax-deduction'],
 ];
 
-const LOST = ['Income-driven repayment', 'Public Service Loan Forgiveness', 'Federal deferment and forbearance', 'Disability and death discharge'];
+const CHECKS = ['Any interest subsidy you get now', 'Your tax deduction under Section 80E', 'Concessions from your current lender', 'Processing and prepayment charges'];
 
 export default async function Home() {
   // An announcement administrators can publish as the page with web address "home".
@@ -81,13 +81,13 @@ export default async function Home() {
       <section className="bg-[#f3efe7] py-16 lg:py-20">
         <div className={`${wrap} grid gap-10 lg:grid-cols-2 lg:items-center`}>
           <div>
-            <h2 className="font-editorial text-3xl sm:text-4xl">Before you refinance federal loans</h2>
+            <h2 className="font-editorial text-3xl sm:text-4xl">Before you move your education loan</h2>
             <p className="mt-4 max-w-md text-lg text-[#4a5361]">
-              A lower rate can look like an easy win. Moving federal loans to a private lender gives up these protections for good, and ClearPath says so before it shows any saving.
+              A lower rate can look like an easy win. Ask both lenders about these first, because a switch can change what you get and what you pay.
             </p>
           </div>
           <ul className="grid gap-px overflow-hidden rounded-2xl bg-[#e3ddd0] sm:grid-cols-2">
-            {LOST.map((item) => (
+            {CHECKS.map((item) => (
               <li key={item} className="bg-white p-5 text-lg font-semibold">{item}</li>
             ))}
           </ul>

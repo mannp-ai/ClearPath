@@ -167,7 +167,7 @@ router.post('/auth/verify-email', authLimiter, asyncHandler(async (req, res) => 
   const invalid = { error: 'Verification link is invalid or expired' };
   const live = { tokenHash: tokenHash(parsed.data.token), used: false, expiresAt: { $gt: new Date() } };
   const pending = await EmailVerificationToken.findOne(live);
-  const account = pending ? await User.findById(pending.userId).select('passwordHash') : null;
+  const account = pending ? await User.findById(pending.userId).select('passwordHash email role status totpEnabled sessionVersion') : null;
   if (!account?.passwordHash) return res.status(400).json(invalid);
   if (!(await verifyPassword(parsed.data.password, account.passwordHash))) {
     return res.status(400).json({ error: 'That password is not the one used to sign up. If you did not create this account, use "Forgot password" to take it over.' });
@@ -175,7 +175,12 @@ router.post('/auth/verify-email', authLimiter, asyncHandler(async (req, res) => 
   const verification = await EmailVerificationToken.findOneAndUpdate(live, { $set: { used: true } }, { new: false });
   if (!verification) return res.status(400).json(invalid);
   await User.updateOne({ _id: verification.userId }, { $set: { emailVerified: true } });
-  return res.json({ message: 'Email verified. You can now sign in.' });
+  // Same conditions as a password sign-in; anyone else is sent to the sign-in page.
+  if (account.status !== 'active' || account.totpEnabled) return res.json({ message: 'Email verified. You can now sign in.' });
+  const refresh = newToken();
+  await RefreshToken.create({ userId: account._id, tokenHash: tokenHash(refresh), expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS) });
+  issueSession(res, account, refresh);
+  return res.json({ message: 'Email verified. You are signed in.', user: { id: account._id, email: account.email, role: account.role } });
 }));
 
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1), code: z.string().trim().max(40).optional() });

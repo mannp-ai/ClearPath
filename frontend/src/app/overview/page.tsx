@@ -47,8 +47,8 @@ function FirstRun() {
         <p className="mt-1 text-sm">Let&rsquo;s work out when you could be debt-free.</p>
       </div>
       <EmptyState id="first-loan-title" title="Start with one loan" actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your first loan</Link>}>
-        <p>You need its balance and interest rate, from your statement or studentaid.gov. ClearPath then tells you what to pay and when it ends.</p>
-        <p className="text-sm text-[#55606e]">No bank linking, no credit check and no Social Security number.</p>
+        <p>You need its balance and interest rate, from your loan statement or your lender’s app. ClearPath then tells you what to pay and when it ends.</p>
+        <p className="text-sm text-[#55606e]">No bank linking and no credit check.</p>
       </EmptyState>
       <LearnNudge />
     </main>
@@ -77,6 +77,10 @@ export default function OverviewPage() {
         if (!active) return;
         setLoans(current);
         setScenarios(saved);
+        if (current.length === 0 && !sessionStorage.getItem('clearpath:sent-to-add-loan')) {
+          sessionStorage.setItem('clearpath:sent-to-add-loan', '1');
+          return router.replace('/loans#add-loan');
+        }
         if (current.length === 0 || portfolioCurrency(current) === 'MIXED') return;
         const comparison = await calculateRepayment(current, extraFrom(storedExtra, extraScale(portfolioCurrency(current))));
         if (!active) return;

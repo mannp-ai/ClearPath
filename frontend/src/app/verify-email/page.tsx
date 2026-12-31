@@ -12,6 +12,7 @@ function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const [password, setPassword] = useState('');
+  const [signIn, setSignIn] = useState(false);
   const [state, setState] = useState<VerificationState>({
     status: 'ready',
     message: 'Enter the password you chose when you signed up.',
@@ -24,6 +25,10 @@ function VerifyEmailContent() {
     try {
       const result = await verifyEmail(token, password);
       setState({ status: 'success', message: result.message });
+      // A full load, so the header and settings pick up the new session.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      if (result.user) window.location.assign('/overview');
+      else setSignIn(true);
     } catch (error: unknown) {
       setState({ status: 'error', message: getApiErrorMessage(error) });
     }
@@ -71,7 +76,7 @@ function VerifyEmailContent() {
           </form>
         )}
 
-        {status === 'success' && (
+        {status === 'success' && signIn && (
           <Link
             href="/login"
             className="cp-btn-primary w-full"

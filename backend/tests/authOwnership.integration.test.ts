@@ -358,7 +358,7 @@ describe('Mongo-backed authentication and ownership route contracts', () => {
 
     mocked(EmailVerificationToken.findOne).mockResolvedValue({ userId: 'new-user' });
     mocked(EmailVerificationToken.findOneAndUpdate).mockResolvedValue({ userId: 'new-user' });
-    mocked(User.findById).mockReturnValue({ select: async () => ({ passwordHash: knownPasswordHash }) });
+    mocked(User.findById).mockReturnValue({ select: async () => ({ _id: 'new-user', passwordHash: knownPasswordHash, status: 'active', sessionVersion: 0 }) });
 
     // whoever clicks the link without the sign-up password gets nothing, and the link stays usable
     const stranger = await request(app).post('/api/v1/auth/verify-email').send({ token: 'single-use-token', password: 'not the password' });
@@ -370,6 +370,8 @@ describe('Mongo-backed authentication and ownership route contracts', () => {
       .post('/api/v1/auth/verify-email')
       .send({ token: 'single-use-token', password: 'correct horse battery staple' });
     expect(verification.status).toBe(200);
+    expect(String(verification.headers['set-cookie'])).toContain('access_token=');
+    expect(stranger.headers['set-cookie']).toBeUndefined();
     expect(User.updateOne).toHaveBeenCalledWith({ _id: 'new-user' }, { $set: { emailVerified: true } });
   });
 
