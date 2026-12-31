@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Calculator as CalcIcon } from 'lucide-react';
 import { CARRY_KEY, estimate } from '@/lib/calculator';
 import { currencySymbol, extraScale, formatMoney } from '@/lib/currency';
 import { payOff } from '@/lib/learnMath';
@@ -27,7 +26,11 @@ export function Calculator() {
   const [extraStep, setExtraStep] = useState(100);
   const out = estimate(amount, rate, years, currency, moratorium || '0');
   const started = amount !== '' && rate !== '';
-  const money = (n: number) => formatMoney(n, currency, locale);
+  // Rupees are grouped the Indian way (₹5,00,000), and whole amounts read cleaner than paise.
+  const moneyLocale = isInr ? 'en-IN' : locale;
+  const money = (n: number) => formatMoney(n, currency, moneyLocale, 0);
+  const scale = extraScale(currency);
+  const slider = isInr ? { min: 50_000, max: 5_000_000, step: 50_000 } : { min: 1_000 * scale, max: 200_000 * scale, step: 1_000 * scale };
   const extra = extraStep * extraScale(currency);
   const faster = 'error' in out ? null : payOff(out.owed, out.rate, out.monthly + extra);
   const carry = () => {
@@ -41,93 +44,87 @@ export function Calculator() {
   };
   const principalPct = !('error' in out) && out.total > 0 ? Math.round((out.amount / out.total) * 100) : 0;
 
+  const box = 'cp-input cp-no-spinner w-36 text-right font-semibold tabular-nums';
+  const range = 'h-6 w-full cursor-pointer accent-[#0f3d32]';
+
   return (
-    <div className="grid gap-6 md:grid-cols-2 md:items-start">
-      <form className="cp-card grid gap-4 border-[#d5ded9] border-t-4 border-t-[#0f3d32] bg-white p-6 shadow-md" onSubmit={(e) => e.preventDefault()} noValidate>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef0ec] pb-3">
-          <span className="font-head text-sm font-semibold text-[#0b0f1a]">Loan details</span>
-          <button
-            type="button"
-            onClick={resetToSample}
-            className="rounded-full bg-[#eef8dc] px-3 py-1 text-xs font-semibold text-[#0f3d32] transition-colors hover:bg-[#d8f2a7]"
-          >
-            Reset to sample
-          </button>
+    <div className="overflow-hidden rounded-3xl border border-[#e3ddd0] bg-white shadow-[0_30px_60px_-30px_rgba(15,61,50,0.35)] md:grid md:grid-cols-[1.05fr_1fr]">
+      <form className="space-y-7 p-6 sm:p-9" onSubmit={(e) => e.preventDefault()} noValidate>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-head text-xl font-semibold text-[#0b0f1a]">Your loan</h2>
+          <button type="button" onClick={resetToSample} className="inline-flex min-h-11 items-center text-sm font-medium text-[#0f3d32] underline-offset-4 hover:underline">Reset</button>
         </div>
-        {/* On phones the full result sits below the form, so the headline figure is repeated here. */}
-        {!('error' in out) && started && (
-          <p className="rounded-lg bg-[#eef8dc] px-3 py-2 text-sm text-[#0b0f1a] md:hidden">Monthly payment: <strong className="text-lg text-[#0f3d32]">{money(out.monthly)}</strong></p>
-        )}
+        {/* On phones the result sits below the form, so the headline figure is repeated here. */}
+        {!('error' in out) && <p className="rounded-2xl bg-[#0f3d32] px-4 py-3 text-sm text-[#d5e2dc] md:hidden">Monthly payment <strong className="font-head block text-3xl text-[#d8f2a7]">{money(out.monthly)}</strong></p>}
         <div>
-          <label htmlFor="calc-amount" className="block text-sm font-semibold text-[#0b0f1a]">Loan amount ({symbol})</label>
-          <input id="calc-amount" className="cp-input cp-no-spinner mt-1" type="number" inputMode="decimal" placeholder={isInr ? 'e.g. 500000' : 'e.g. 25000'} min={100} max={1000000} value={amount} onFocus={(e) => e.target.select()} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setAmount(e.target.value)} />
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="calc-amount" className="text-sm font-medium text-[#4a5361]">Loan amount ({symbol})</label>
+            <input id="calc-amount" className={box} type="number" inputMode="decimal" value={amount} onFocus={(e) => e.target.select()} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setAmount(e.target.value)} />
+          </div>
+          <input type="range" aria-label="Loan amount slider" aria-valuetext={money(Number(amount))} className={range} {...slider} value={Number(amount) || 0} onChange={(e) => setAmount(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="calc-rate" className="block text-sm font-semibold text-[#0b0f1a]">Interest rate (% a year)</label>
-          <input id="calc-rate" className="cp-input cp-no-spinner mt-1" type="number" inputMode="decimal" placeholder={isInr ? 'e.g. 9.5' : 'e.g. 6.5'} min={0} max={30} step="0.01" value={rate} onFocus={(e) => e.target.select()} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setRate(e.target.value)} />
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="calc-rate" className="text-sm font-medium text-[#4a5361]">Interest rate (% a year)</label>
+            <input id="calc-rate" className={box} type="number" inputMode="decimal" min={0} max={30} step="0.01" value={rate} onFocus={(e) => e.target.select()} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setRate(e.target.value)} />
+          </div>
+          <input type="range" aria-label="Interest rate slider" aria-valuetext={`${rate}%`} className={range} min={0} max={20} step={0.25} value={Number(rate) || 0} onChange={(e) => setRate(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="calc-years" className="block text-sm font-semibold text-[#0b0f1a]">Years to repay</label>
-          <select id="calc-years" className="mt-1 inline-flex h-11 w-full items-center rounded-lg border border-[#8b95a1] bg-white px-[13px] text-base text-[#0b0f1a] focus:border-[#0f3d32] focus:outline-none" value={years} onChange={(e) => setYears(e.target.value)}>{[5, 10, 15, 20, 25].map((y) => <option key={y}>{y}</option>)}</select>
+          <p id="years-label" className="text-sm font-medium text-[#4a5361]">Years to repay</p>
+          <div role="group" aria-labelledby="years-label" className="mt-2 grid grid-cols-5 gap-1 rounded-full bg-[#f3efe7] p-1">
+            {['5', '10', '15', '20', '25'].map((y) => (
+              <button key={y} type="button" aria-pressed={years === y} onClick={() => setYears(y)} className={`h-11 rounded-full text-sm font-semibold ${years === y ? 'bg-[#0f3d32] text-white' : 'text-[#0b0f1a] hover:bg-white'}`}>{y}</button>
+            ))}
+          </div>
         </div>
-        <div>
-          <label htmlFor="calc-moratorium" className="block text-sm font-semibold text-[#0b0f1a]">Months before EMIs start (optional)</label>
-          <input id="calc-moratorium" className="cp-input cp-no-spinner mt-1" type="number" inputMode="numeric" placeholder="e.g. 30" min={0} max={96} value={moratorium} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setMoratorium(e.target.value)} />
-          <p className="mt-1 text-xs text-[#55606e]">Simple interest is added for these months.</p>
-        </div>
-        <div>
-          <label htmlFor="calc-currency" className="block text-sm font-semibold text-[#0b0f1a]">Currency</label>
-          <select id="calc-currency" className="mt-1 inline-flex h-11 w-full items-center rounded-lg border border-[#8b95a1] bg-white px-[13px] text-base text-[#0b0f1a] focus:border-[#0f3d32] focus:outline-none" value={currency} onChange={(e) => setSelectedCurrency(e.target.value)}>{currencyOptions.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select>
+        <div className="grid gap-4 border-t border-[#eef0ec] pt-6 sm:grid-cols-[2fr_3fr]">
+          <div>
+            <label htmlFor="calc-moratorium" className="block text-sm font-medium text-[#4a5361]">Months before EMIs start</label>
+            <input id="calc-moratorium" className="cp-input cp-no-spinner mt-1" type="number" inputMode="numeric" placeholder="Optional, e.g. 30" min={0} max={96} value={moratorium} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setMoratorium(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="calc-currency" className="block text-sm font-medium text-[#4a5361]">Currency</label>
+            <select id="calc-currency" className="cp-input mt-1" value={currency} onChange={(e) => setSelectedCurrency(e.target.value)}>{currencyOptions.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}</select>
+          </div>
         </div>
       </form>
-      <div aria-live="polite">
-        {!started ? (
-          <div className="cp-card space-y-4 border-[#e3ddd0] bg-[#f3efe7] p-6 shadow-sm">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0f3d32] text-[#d8f2a7]">
-              <CalcIcon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-head text-lg font-semibold text-[#0b0f1a]">Your repayment estimate</h2>
-              <p className="mt-1 text-sm text-[#4a5361]">Enter a loan amount and interest rate to see your monthly payment, total interest, and principal-to-interest split.</p>
-            </div>
-          </div>
-        ) : 'error' in out ? (
-          <p role="alert" className="cp-card border-[#fecaca] bg-[#fef2f2] p-5 text-sm font-medium text-[#b91c1c]">{out.error}</p>
+      <div aria-live="polite" className="bg-[#0f3d32] p-6 text-white sm:p-9">
+        {'error' in out ? (
+          <p role="alert" className="text-base font-medium text-[#d8f2a7]">{started ? out.error : 'Enter a loan amount and interest rate to see your monthly payment.'}</p>
         ) : (
-          <div className="cp-card space-y-5 border-[#cbe39c] bg-[#eef8dc] p-6 shadow-md">
+          <div className="space-y-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#0f3d32]">{isSample ? 'Sample loan: monthly payment' : 'Estimated monthly payment'}</p>
-              <p className="font-head mt-1 text-4xl font-semibold text-[#0f3d32]">{money(out.monthly)}</p>
+              <p className="text-sm text-[#b9cfc5]">{isSample ? 'Monthly payment on a sample loan' : 'Your monthly payment'}</p>
+              <p className="font-head mt-1 text-5xl font-semibold tabular-nums text-[#d8f2a7] sm:text-6xl">{money(out.monthly)}</p>
+              {out.owed > out.amount && <p className="mt-2 text-sm text-[#d5e2dc]">You would owe <strong>{money(out.owed)}</strong> when EMIs start.</p>}
             </div>
-            <div className="space-y-2 rounded-xl bg-white/80 p-4">
-              <div className="flex justify-between text-xs font-medium text-[#4a5361]">
-                <span>Principal ({principalPct}%)</span>
-                <span>Interest ({100 - principalPct}%)</span>
+            <div className="flex items-center gap-6">
+              <div role="img" aria-label={`Principal is ${principalPct}% and interest is ${100 - principalPct}% of total repaid`} className="grid h-28 w-28 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#d8f2a7 ${principalPct}%, #5f8f7b 0)` }}>
+                <div className="grid h-20 w-20 place-items-center rounded-full bg-[#0f3d32] text-center text-xs text-[#b9cfc5]">{principalPct}%<br />principal</div>
               </div>
-              <div className="flex h-3 overflow-hidden rounded-full bg-[#d8f2a7]" role="img" aria-label={`Principal is ${principalPct}% and interest is ${100 - principalPct}% of total repaid`}>
-                <div className="bg-[#0f3d32]" style={{ width: `${principalPct}%` }} />
-              </div>
-              {out.owed > out.amount && <p className="pt-2 text-sm text-[#0b0f1a]">You would owe <strong>{money(out.owed)}</strong> when EMIs start.</p>}
-              <dl className="grid grid-cols-3 gap-2 pt-2 text-sm">
-                <div><dt className="text-xs text-[#55606e]">Principal</dt><dd className="font-semibold text-[#0b0f1a]">{money(out.amount)}</dd></div>
-                <div><dt className="text-xs text-[#55606e]">Interest</dt><dd className="font-semibold text-[#0b0f1a]">{money(out.interest)}</dd></div>
-                <div><dt className="text-xs text-[#55606e]">Total repaid</dt><dd className="font-semibold text-[#0f3d32]">{money(out.total)}</dd></div>
+              <dl className="flex-1 space-y-2 text-sm tabular-nums">
+                <div className="flex justify-between gap-3"><dt className="flex items-center gap-2 text-[#d5e2dc]"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#d8f2a7]" />Principal</dt><dd className="font-semibold">{money(out.amount)}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="flex items-center gap-2 text-[#d5e2dc]"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#5f8f7b]" />Interest</dt><dd className="font-semibold">{money(out.interest)}</dd></div>
+                <div className="flex justify-between gap-3 border-t border-white/15 pt-2"><dt className="text-[#d5e2dc]">Total repaid</dt><dd className="font-semibold">{money(out.total)}</dd></div>
               </dl>
             </div>
             {faster && (
-              <div className="rounded-xl bg-white/80 p-4">
-                <p id="extra-label" className="text-sm font-semibold text-[#0b0f1a]">Pay extra each month</p>
-                <div role="group" aria-labelledby="extra-label" className="mt-2 flex flex-wrap gap-2">
+              <div className="rounded-2xl bg-white/[0.07] p-4">
+                <p id="extra-label" className="text-sm text-[#d5e2dc]">Pay extra each month</p>
+                <div role="group" aria-labelledby="extra-label" className="mt-2 grid grid-cols-3 gap-2">
                   {[50, 100, 250].map((step) => (
-                    <button key={step} type="button" aria-pressed={extraStep === step} className={extraStep === step ? 'cp-btn-primary' : 'cp-btn-secondary bg-white'} onClick={() => setExtraStep(step)}>{formatMoney(step * extraScale(currency), currency, locale, 0)}</button>
+                    <button key={step} type="button" aria-pressed={extraStep === step} onClick={() => setExtraStep(step)} className={`h-11 rounded-full border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#d8f2a7] ${extraStep === step ? 'border-[#d8f2a7] bg-[#d8f2a7] text-[#0f3d32]' : 'border-white/25 text-white hover:bg-white/10'}`}>{formatMoney(step * scale, currency, moneyLocale, 0)}</button>
                   ))}
                 </div>
-                <p className="mt-3 text-sm text-[#0b0f1a]">Debt-free <strong>{out.months - faster.months} months sooner</strong>, saving <strong>{money(out.total - faster.total)}</strong> in interest.</p>
-                <p className="mt-1 text-xs text-[#55606e]">Assumes your lender takes the extra off the loan with no prepayment charge.</p>
+                <p className="mt-3"><strong className="text-[#d8f2a7]">{out.months - faster.months} months sooner</strong>, saving <strong className="text-[#d8f2a7]">{money(out.total - faster.total)}</strong>.</p>
+                <p className="mt-1 text-xs text-[#b9cfc5]">If your lender takes the extra off the loan with no prepayment charge.</p>
               </div>
             )}
-            <Link href="/register" onClick={carry} className="cp-btn-primary inline-flex">Create an account and save this</Link>
-            <p className="text-xs text-[#4a5361]">{isSample ? 'These are sample numbers. Type your own above.' : 'Your figures stay in this browser and fill in the Add a loan form after you sign in here.'}</p>
+            <div>
+              <Link href="/register" onClick={carry} className="cp-btn-lime w-full">Create an account and save this</Link>
+              <p className="mt-3 text-center text-xs text-[#b9cfc5]">{isSample ? 'Sample numbers. Change them to see yours.' : 'Your figures stay in this browser and fill in the Add a loan form after you sign in here.'}</p>
+            </div>
           </div>
         )}
       </div>

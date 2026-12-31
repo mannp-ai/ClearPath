@@ -54,15 +54,17 @@ export function Journey() {
   const plan = payOff(owed(range.mid), RATE, emi(range.mid) + (step === 2 ? extra : 0))!;
   const base = payOff(owed(range.mid), RATE, emi(range.mid))!;
   const now = new Date();
-  const lastDay = new Date(now.getFullYear(), now.getMonth() + wait + plan.months, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+  const monthYear = (after: number) => new Date(now.getFullYear(), now.getMonth() + after, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+  const lastDay = monthYear(wait + plan.months);
   const emiText = !range.lo ? `up to ${rupees(emi(range.hi))}` : !range.hi ? `${rupees(emi(range.lo))} or more` : `${rupees(emi(range.lo))} to ${rupees(emi(range.hi))}`;
   const per100 = (a: number) => Math.round((emi(a) / pay) * 100);
-  const share = range.lo && per100(range.lo) >= 100 ? 'more than your whole pay'
-    : !range.lo ? `up to ₹${per100(range.hi)} of every ₹100`
-    : range.hi && per100(range.hi) < 100 ? `₹${per100(range.lo)} to ₹${per100(range.hi)} of every ₹100`
-    : `₹${per100(range.lo)} or more of every ₹100`;
+  // Rupees out of every 100 earned: surely the EMI (low), and possibly (high). An open top range has no high.
+  const low = range.lo ? per100(range.lo) : 0;
+  const high = range.hi ? per100(range.hi) : low;
+  const share = low >= 100 ? 'more than your whole pay'
+    : !range.lo ? `up to ₹${high}` : !range.hi ? `₹${low} or more` : `₹${low} to ₹${high}`;
 
-  const title = 'font-head text-3xl font-semibold text-[#0f3d32] outline-none sm:text-4xl';
+  const title = 'font-head text-3xl font-semibold text-[#0f3d32] sm:text-4xl';
 
   return (
     <div className="space-y-6">
@@ -71,7 +73,7 @@ export function Journey() {
       {step === 0 && (
         <>
           <div>
-            <h1 ref={heading} tabIndex={-1} className={title}>Your loan has a last day.</h1>
+            <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className={title}>Your loan has a last day.</h1>
             <p className="mt-2 text-[#4a5361]">Answer two questions to find yours. No sign-up needed.</p>
           </div>
           <Choices label="Roughly how much is your loan?" columns={2} value={amount} onPick={setAmount} options={AMOUNTS.map((a, i) => [a.label, i] as const)} />
@@ -82,29 +84,46 @@ export function Journey() {
 
       {step === 1 && (
         <>
-          <div>
-            <p className="text-[#4a5361]">Your last EMI would be around</p>
-            <h1 ref={heading} tabIndex={-1} className="font-head mt-1 text-5xl font-semibold text-[#0f3d32] outline-none">{lastDay}</h1>
-            <p className="mt-3">Your EMI would be <strong>{emiText}</strong> a month.</p>
+          <div className="cp-card p-5">
+            <p className="text-sm text-[#4a5361]">Your last EMI, around</p>
+            <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className="font-head text-5xl font-semibold text-[#0f3d32]">{lastDay}</h1>
+            <div aria-hidden="true" className="mt-4 flex h-3 overflow-hidden rounded-full">
+              <span className="bg-[#d8f2a7]" style={{ flexGrow: wait }} />
+              <span className="bg-[#0f3d32]" style={{ flexGrow: plan.months }} />
+            </div>
+            <dl className="mt-2 flex justify-between gap-2 text-xs text-[#55606e]">
+              <div><dt>Today</dt><dd className="font-semibold text-[#0b0f1a]">{monthYear(0)}</dd></div>
+              <div className="text-center"><dt>EMIs start</dt><dd className="font-semibold text-[#0b0f1a]">{monthYear(wait)}</dd></div>
+              <div className="text-right"><dt>Done</dt><dd className="font-semibold text-[#0b0f1a]">{lastDay}</dd></div>
+            </dl>
+            <p className="mt-4 border-t border-[#eef0ec] pt-3 text-sm text-[#4a5361]">Every month you pay<strong className="block text-xl text-[#0b0f1a]">{emiText}</strong></p>
           </div>
           <Choices label="Guess your first monthly pay" columns={3} value={pay} onPick={setPay} options={PAYS.map((p) => [rupees(p), p] as const)} />
-          <p role="status" className="rounded-lg bg-[#eef8dc] p-3">Your EMI could take <strong>{share}</strong> you earn.</p>
+          <div className="cp-card flex items-center gap-4 p-5">
+            <div aria-hidden="true" className="grid w-32 shrink-0 grid-cols-10 gap-0.5">
+              {Array.from({ length: 100 }, (_, i) => <span key={i} className={`aspect-square rounded-[2px] ${i < low ? 'bg-[#0f3d32]' : i < high ? 'bg-[#6f9a45]' : 'bg-[#e4efd2]'}`} />)}
+            </div>
+            <p role="status" className="text-sm">{low >= 100 ? 'Your EMI could be' : 'Out of every ₹100 you earn'}<strong className="block text-2xl text-[#0f3d32]">{share}</strong>{low >= 100 ? '' : 'goes to your EMI.'}</p>
+          </div>
           <button type="button" className="cp-btn-primary w-full" onClick={() => go(2)}>Finish sooner</button>
         </>
       )}
 
       {step === 2 && (
         <>
-          <div role="status">
-            <p className="text-[#4a5361]">Your new last EMI</p>
-            <h1 ref={heading} tabIndex={-1} className="font-head mt-1 text-5xl font-semibold text-[#0f3d32] outline-none">{lastDay}</h1>
-            <p className="mt-3"><strong>{base.months - plan.months} months sooner</strong>, saving about {rupees(base.total - plan.total)} in interest.</p>
+          <h1 ref={heading} tabIndex={-1} style={{ outline: 'none' }} className={title}>{base.months - plan.months} months sooner</h1>
+          <Choices label="Pay this much extra each month" columns={3} value={extra} onPick={setExtra} options={EXTRAS.map((x) => [rupees(x), x] as const)} />
+          <div role="status" className="cp-card space-y-4 p-5">
+            {([['EMI only', base.months, 'bg-[#9aa3af]'], [`With ${rupees(extra)} extra`, plan.months, 'bg-[#0f3d32]']] as const).map(([label, months, color]) => (
+              <div key={label}>
+                <p className="flex justify-between text-sm"><span>{label}</span><strong>{monthYear(wait + months)}</strong></p>
+                <div aria-hidden="true" className="mt-1 h-4 rounded-full bg-[#d8f2a7]">
+                  <div className={`h-4 rounded-full ${color}`} style={{ width: `${(months / base.months) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+            <p className="border-t border-[#eef0ec] pt-3 text-sm text-[#4a5361]">Interest you keep<strong className="block text-2xl text-[#0f3d32]">about {rupees(base.total - plan.total)}</strong></p>
           </div>
-          <Choices label="Pay a little more each month" columns={3} value={extra} onPick={setExtra} options={EXTRAS.map((x) => [rupees(x), x] as const)} />
-          <div aria-hidden="true" className="grid grid-cols-12 gap-1.5">
-            {Array.from({ length: YEARS * 12 }, (_, i) => <span key={i} className={`h-3 rounded-sm ${i < plan.months ? 'bg-[#0f3d32]' : 'bg-[#a5d24a]'}`} />)}
-          </div>
-          <p className="text-sm text-[#55606e]">Each block is one month of EMI. Green blocks are months you get back.</p>
           <Link href="/register" className="cp-btn-primary w-full">Save my plan</Link>
           <p className="text-center text-sm text-[#55606e]">Free to start. No card and no bank linking.</p>
         </>
