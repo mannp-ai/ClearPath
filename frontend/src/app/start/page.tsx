@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { Journey } from './journey';
 
 export const metadata: Metadata = {
-  title: 'When will your last education loan EMI be? | ClearPath',
-  description: 'Pick a rough loan amount and when your course ends to see your likely last EMI month. No account needed.',
+  title: 'Education loan EMI and how to pay less | ClearPath',
+  description: 'Tap your loan range, lender and course end to see your likely EMI, last EMI month and three ways to pay less. No account needed.',
 };
 
 export default function StartPage() {

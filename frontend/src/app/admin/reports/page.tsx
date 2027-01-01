@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import axios from 'axios';
+import { AdminNav } from '@/components/admin-nav';
 import { api, getApiErrorMessage } from '@/lib/api';
 
 type Count = { key: string; count: number };
@@ -74,9 +74,10 @@ export default function ReportsPage() {
               <option value={90}>Last 90 days</option>
             </select>
           </label>
-          <Link href="/admin" className="cp-btn-secondary">User accounts</Link>
         </div>
       </div>
+
+      <AdminNav />
 
       {error && <p role="alert" className="rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#b91c1c]">{error}</p>}
       {!report ? (!error && <p className="cp-card p-10 text-center text-sm text-[#55606e]">Loading report…</p>) : (

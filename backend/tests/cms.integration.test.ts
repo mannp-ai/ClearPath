@@ -125,6 +125,22 @@ describe('CMS', () => {
     const left = (await User.find({ email: /^(stale|recent|verified|holder)@/ }).select('email')).map((u) => u.email).sort();
     expect(left).toEqual(['holder@example.test', 'recent@example.test', 'verified@example.test']);
   });
+
+  it_('lets an admin delete only unconfirmed accounts without loans', async () => {
+    const { User } = await import('../src/models/User');
+    const { Loan } = await import('../src/models/Loan');
+    const remove = (id: unknown, who = 'SUPER_ADMIN') => request(app).delete(`/api/v1/admin/users/${id}`).set('Authorization', `Bearer ${token[who]}`);
+    const make = async (email: string, extra: object = {}) => (await User.collection.insertOne({ email, role: 'USER', status: 'active', emailVerified: false, ...extra })).insertedId;
+    const junk = await make('junk@example.test');
+    const confirmed = await make('confirmed@example.test', { emailVerified: true });
+    const holder = await make('borrower@example.test');
+    await Loan.collection.insertOne({ userId: holder });
+    await remove(junk, 'USER').expect(403);
+    await remove(confirmed).expect(409);
+    await remove(holder).expect(409);
+    await remove(junk).expect(204);
+    expect(await User.findById(junk)).toBeNull();
+  });
 });
 
 describe('page text formatting', () => {

@@ -186,8 +186,9 @@ const publishBlocker = (c: z.infer<typeof contentSchema>) => {
 router.get('/cms/admin/summary', ...admin(STAFF), asyncHandler(async (req, res) => {
   const role = req.user!.role;
   const grouped = await Content.aggregate<{ _id: { type: ContentType; status: string }; count: number }>([{ $group: { _id: { type: '$type', status: '$status' }, count: { $sum: 1 } } }]);
+  const missingLessons = may(role, 'lesson') ? STARTER_LESSONS.length - await Content.countDocuments({ type: 'lesson', slug: { $in: STARTER_LESSONS.map((l) => l.slug) } }) : 0;
   return res.json({
-    role,
+    role, missingLessons,
     can: { types: CONTENT_TYPES.filter((t) => may(role, t)), media: CONTENT.includes(role), enquiries: SUPPORT.includes(role), applications: HR.includes(role), activity: ['ADMIN', 'SUPER_ADMIN'].includes(role) },
     content: grouped.filter((g) => may(role, g._id.type)).map((g) => ({ type: g._id.type, status: g._id.status, count: g.count })),
     newEnquiries: SUPPORT.includes(role) ? await Enquiry.countDocuments({ status: 'new' }) : null,

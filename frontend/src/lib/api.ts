@@ -65,6 +65,7 @@ export type AdminUser = {
   email: string;
   role: Role;
   status: 'active' | 'deactivated';
+  emailVerified?: boolean;
   plan?: 'free' | 'pro';
   proUntil?: string;
 };
@@ -78,6 +79,7 @@ export type SessionUser = {
   preferences?: Preferences;
   role: Role;
   status: 'active' | 'deactivated';
+  emailVerified?: boolean;
 };
 
 export type MoneyValue = number | string;

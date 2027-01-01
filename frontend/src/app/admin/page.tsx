@@ -3,250 +3,111 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  fetchAdminUsers,
-  fetchCurrentUser,
-  getApiErrorMessage,
-  setUserPlan,
-  updateUserRole,
-  updateUserStatus,
-  type AdminUser,
-  type SessionUser,
-} from '@/lib/api';
-import { AlertCircle } from 'lucide-react';
+import axios from 'axios';
+import { AdminNav } from '@/components/admin-nav';
+import { api, fetchAdminUsers, getApiErrorMessage, type AdminUser } from '@/lib/api';
 
-export default function AdminPage() {
-  const [users, setUsers] = useState<AdminUser[]>([]);
-  const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [updatingId, setUpdatingId] = useState('');
-  const [error, setError] = useState('');
+type Day = { visits: number; signups: number; addedLoan: number; errors: number };
+type Report = { funnel: { step: string; count: number }[]; daily: Day[]; feedback: unknown[]; averageRating: number | null };
+type Summary = { content: { type: string; status: string; count: number }[]; newEnquiries: number | null; newApplications: number | null; missingLessons?: number };
+
+// What to try when people stop at a step of the journey.
+const ADVICE: Record<string, string> = {
+  'Signed up': 'Many visitors leave before signing up. Send them to the “last EMI” questions first, and share that link with students.',
+  'Verified email': 'People sign up but do not confirm. Check that the email arrives and is not in spam.',
+  'Added a loan': 'Verified people are not adding a loan. Ask a few students what stops them, and keep that form short.',
+  'Saved a plan': 'Loans are added but plans are not saved. Make saving the plan the obvious next step.',
+};
+
+const LABELS: Record<string, string> = { lesson: 'lessons', post: 'articles', page: 'pages', testimonial: 'reviews', faq: 'FAQs', job: 'jobs', partner: 'partners', team: 'team profiles' };
+
+export default function AdminHome() {
   const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState('');
+  // Drafts only: a person still checks and publishes each one.
+  const addLessons = async () => {
+    setAdding(true); setAddError('');
+    try { await api.post('/api/v1/cms/admin/learn/starter'); router.push('/admin/cms?tab=lesson'); } catch (e) { setAddError(getApiErrorMessage(e)); setAdding(false); }
+  };
+  const [data, setData] = useState<{ report?: Report; summary?: Summary; users?: AdminUser[] } | null>(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchAdminUsers(), fetchCurrentUser()])
-      .then(([result, signedInUser]) => {
-        if (active) {
-          setUsers(result);
-          setCurrentUser(signedInUser);
-        }
-      })
-      .catch((loadError: unknown) => {
-        if (!active) return;
-        if (typeof loadError === 'object' && loadError !== null && 'response' in loadError) {
-          const res = (loadError as { response?: { status?: number } }).response;
-          if (res?.status === 401) {
-            router.push('/login?redirect=/admin');
-            return;
-          }
-        }
-        setError(getApiErrorMessage(loadError));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+    // Staff roles see different things, so each part is allowed to fail on its own.
+    Promise.allSettled([api.get<Report>('/api/v1/admin/reports?days=30'), api.get<Summary>('/api/v1/cms/admin/summary'), fetchAdminUsers()]).then(([report, summary, users]) => {
+      if (!active) return;
+      if (summary.status === 'rejected' && axios.isAxiosError(summary.reason) && summary.reason.response?.status === 401) return router.push('/login?redirect=/admin');
+      setData({
+        report: report.status === 'fulfilled' ? report.value.data : undefined,
+        summary: summary.status === 'fulfilled' ? summary.value.data : undefined,
+        users: users.status === 'fulfilled' ? users.value : undefined,
       });
-    return () => {
-      active = false;
-    };
+    });
+    return () => { active = false; };
   }, [router]);
 
-  const setStatus = async (user: AdminUser) => {
-    const status = user.status === 'active' ? 'deactivated' : 'active';
-    setUpdatingId(user._id);
-    setError('');
-    try {
-      const updated = await updateUserStatus(user._id, status);
-      setUsers((current) => current.map((item) => (item._id === user._id ? updated : item)));
-    } catch (updateError: unknown) {
-      setError(getApiErrorMessage(updateError));
-    } finally {
-      setUpdatingId('');
-    }
-  };
+  const { report, summary, users } = data ?? {};
+  const sum = (days: Day[], key: keyof Day) => days.reduce((n, d) => n + d[key], 0);
+  // The report lists the newest day first.
+  const week = report?.daily.slice(0, 7) ?? [];
+  const before = report?.daily.slice(7, 14) ?? [];
 
-  const setRole = async (user: AdminUser, role: AdminUser['role']) => {
-    setUpdatingId(user._id);
-    setError('');
-    try {
-      const updated = await updateUserRole(user._id, role);
-      setUsers((current) => current.map((item) => (item._id === user._id ? updated : item)));
-    } catch (updateError: unknown) {
-      setError(getApiErrorMessage(updateError));
-    } finally {
-      setUpdatingId('');
-    }
-  };
+  const todo: [string, string][] = [];
+  for (const c of summary?.content ?? []) if (c.status === 'draft' && c.count) todo.push([`${c.count} ${LABELS[c.type] ?? c.type} waiting as drafts. Check and publish.`, `/admin/cms?tab=${c.type}`]);
+  if (summary?.newEnquiries) todo.push([`${summary.newEnquiries} new messages to answer.`, '/admin/cms?tab=enquiries']);
+  if (summary?.newApplications) todo.push([`${summary.newApplications} new job applications.`, '/admin/cms?tab=applications']);
+  const unverified = users?.filter((u) => u.role === 'USER' && !u.emailVerified).length ?? 0;
+  if (unverified) todo.push([`${unverified} accounts never confirmed their email.`, '/admin/users?show=unverified']);
+  if (sum(week, 'errors')) todo.push([`${sum(week, 'errors')} errors in the last 7 days.`, '/admin/reports']);
 
-  // For a payment that did not switch Pro on, or to end Pro after a refund.
-  const setPlan = async (user: AdminUser, days: number) => {
-    if (!window.confirm(days ? `Give ${user.email} Pro for ${days} days?` : `End Pro for ${user.email}?`)) return;
-    setUpdatingId(user._id);
-    setError('');
-    try {
-      const updated = await setUserPlan(user._id, days);
-      setUsers((current) => current.map((item) => (item._id === user._id ? { ...item, plan: updated.plan, proUntil: updated.proUntil ?? undefined } : item)));
-    } catch (updateError: unknown) {
-      setError(getApiErrorMessage(updateError));
-    } finally {
-      setUpdatingId('');
-    }
-  };
+  // The step that loses the largest share of people. Steps with under 10 people say too little.
+  const steps = report?.funnel.filter((f) => f.step !== 'Paid') ?? [];
+  const drop = steps.slice(1)
+    .map((f, i) => ({ step: f.step, from: steps[i].count, lost: steps[i].count ? 1 - f.count / steps[i].count : 0 }))
+    .filter((d) => d.from >= 10 && d.lost > 0)
+    .sort((a, b) => b.lost - a.lost)[0];
+  const most = Math.max(1, ...steps.map((s) => s.count));
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 space-y-6">
-      {/* Page Header */}
-      <div className="cp-masthead flex items-center justify-between">
-        <div>
-          <h1 className="font-head">
-            User accounts
-          </h1>
-          <p className="mt-1 text-sm text-[#55606e]">
-            Review registered accounts, role entitlements, and operational status.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/reports" className="cp-btn-secondary">Reports</Link>
-          <Link href="/admin/cms" className="cp-btn-primary">Website content</Link>
-        </div>
-      </div>
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="cp-masthead"><h1 className="font-head">Admin home</h1><p className="mt-1 text-sm text-[#55606e]">What needs you, and how students are moving through ClearPath.</p></div>
+      <AdminNav />
+      {!data ? <p className="cp-card p-10 text-center text-sm text-[#55606e]">Loading…</p> : (
+        <>
+          {!!summary?.missingLessons && (
+            <section className="cp-card flex flex-wrap items-center gap-3 p-5" aria-labelledby="lessons-h">
+              <div className="min-w-0 flex-1"><h2 id="lessons-h" className="font-head text-xl font-semibold">{summary.missingLessons} new India lessons are ready</h2><p className="mt-1 text-sm text-[#55606e]">Add them as private drafts, then check and publish each one. The US lessons stay until all are published.</p>{addError && <p role="alert" className="mt-1 text-sm text-[#b91c1c]">{addError}</p>}</div>
+              <button type="button" className="cp-btn-primary" disabled={adding} onClick={addLessons}>{adding ? 'Adding…' : 'Add as drafts'}</button>
+            </section>
+          )}
+          <section className="cp-card p-5" aria-labelledby="todo-h">
+            <h2 id="todo-h" className="font-head text-xl font-semibold">Do next</h2>
+            {todo.length === 0 ? <p className="mt-2 text-sm text-[#55606e]">{summary || users || report ? 'Nothing is waiting for you.' : 'This could not be loaded. Try again.'}</p> : (
+              <ol className="mt-3 divide-y divide-[#eef0ec]">
+                {todo.map(([text, href], i) => <li key={text} className="flex flex-wrap items-center gap-3 py-3"><span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-[#eef8dc] text-sm font-semibold">{i + 1}</span><span className="min-w-0 flex-1 text-sm">{text}</span><Link href={href} className="cp-btn-secondary" aria-label={`Open: ${text}`}>Open</Link></li>)}
+              </ol>
+            )}
+          </section>
 
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-[#fecaca] bg-[#fef2f2] p-4 text-xs sm:text-sm text-[#b91c1c]"
-        >
-          <AlertCircle className="h-5 w-5 shrink-0 text-[#b91c1c]" />
-          <div>
-            <strong className="font-semibold">Administration alert: </strong>
-            <span>{error}</span>
-          </div>
-        </div>
-      )}
-
-      {loading ? (
-        <div className="cp-card p-12 text-center text-sm text-[#55606e]">
-          <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-[#0a2e25] border-t-transparent mb-3" />
-          <p>Loading user directories…</p>
-        </div>
-      ) : users.length === 0 ? (
-        <div className="cp-card p-10 text-center text-sm text-[#55606e]">
-          No user accounts found.
-        </div>
-      ) : (
-        <div className="cp-card overflow-hidden">
-          <div className="overflow-x-auto" role="region" aria-label="User accounts" tabIndex={0}>
-            <table className="w-full text-left text-xs sm:text-sm">
-              <caption className="sr-only">User accounts and roles</caption>
-              <thead>
-                <tr className="border-b border-[#e5e8ee] bg-[#f3efe7] text-xs font-semibold text-[#55606e]r">
-                  <th scope="col" className="py-3.5 px-4 sm:px-6">User Account</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6">Role Entitlement</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6">Account Status</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6">Plan</th>
-                  <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">Access Controls</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#eef0ec]">
-                {users.map((user) => {
-                  const canManageAccount =
-                    currentUser?.role === 'SUPER_ADMIN' || user.role === 'USER';
-                  return (
-                    <tr key={user._id} className="hover:bg-[#f3efe7] transition-colors">
-                      <td className="py-3.5 px-4 sm:px-6 font-medium text-[#172033]">
-                        {user.email}
-                      </td>
-                      <td className="py-3.5 px-4 sm:px-6">
-                        {currentUser?.role === 'SUPER_ADMIN' ? (
-                          <select
-                            aria-label={`Role for ${user.email}`}
-                            className="cp-input py-1 px-2 text-xs w-auto font-medium"
-                            disabled={updatingId === user._id}
-                            value={user.role}
-                            onChange={(event) =>
-                              setRole(user, event.target.value as AdminUser['role'])
-                            }
-                          >
-                            <option value="USER">USER</option>
-                            <option value="CONTENT_ADMIN">CONTENT_ADMIN</option>
-                            <option value="HR_ADMIN">HR_ADMIN</option>
-                            <option value="SUPPORT_ADMIN">SUPPORT_ADMIN</option>
-                            <option value="ADMIN">ADMIN</option>
-                            <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-                          </select>
-                        ) : (
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              user.role === 'SUPER_ADMIN'
-                                ? 'bg-[#eef8dc] text-[#0a2e25]'
-                                : user.role === 'ADMIN'
-                                ? 'bg-[#eaf1fa] text-[#2563a8]'
-                                : 'bg-[#eef0ec] text-[#55606e]'
-                            }`}
-                          >
-                            {user.role}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 sm:px-6">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            user.status === 'active'
-                              ? 'bg-[#ecfdf5] text-[#0f6b53]'
-                              : 'bg-[#fef2f2] text-[#b91c1c]'
-                          }`}
-                        >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              user.status === 'active' ? 'bg-[#0f6b53]' : 'bg-[#dc2626]'
-                            }`}
-                          />
-                          <span className="capitalize">{user.status}</span>
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 sm:px-6">
-                        {user.plan === 'pro' && (!user.proUntil || new Date(user.proUntil) > new Date()) ? (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span>Pro{user.proUntil ? ` until ${user.proUntil.slice(0, 10)}` : ''}</span>
-                            <button type="button" className="rounded px-3 py-2 text-xs font-medium text-[#b91c1c] hover:bg-[#fef2f2]" disabled={updatingId === user._id} onClick={() => setPlan(user, 0)}>End Pro</button>
-                          </div>
-                        ) : (
-                          <select aria-label={`Give Pro to ${user.email}`} className="cp-input py-1 px-2 text-xs w-auto" disabled={updatingId === user._id} value="" onChange={(event) => setPlan(user, Number(event.target.value))}>
-                            <option value="" disabled>Free. Give Pro…</option>
-                            <option value="30">30 days</option>
-                            <option value="365">1 year</option>
-                          </select>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 sm:px-6 text-right">
-                        {canManageAccount ? (
-                          <button
-                            type="button"
-                            className={`rounded px-3 py-2 text-xs font-medium transition-colors ${
-                              user.status === 'active'
-                                ? 'text-[#b91c1c] hover:bg-[#fef2f2]'
-                                : 'text-[#0f6b53] hover:bg-[#ecfdf5]'
-                            }`}
-                            disabled={updatingId === user._id}
-                            onClick={() => setStatus(user)}
-                          >
-                            {updatingId === user._id
-                              ? 'Saving…'
-                              : user.status === 'active'
-                              ? 'Deactivate'
-                              : 'Activate'}
-                          </button>
-                        ) : (
-                          <span className="text-xs text-[#55606e]">Protected</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          {report && (
+            <>
+              <dl className="grid gap-3 sm:grid-cols-3">
+                {([['Visits', 'visits'], ['Sign-ups', 'signups'], ['Added a loan', 'addedLoan']] as const).map(([label, key]) => (
+                  <div key={key} className="cp-card p-4"><dt className="text-xs font-semibold text-[#55606e]">{label}, last 7 days</dt><dd className="font-head mt-1 text-3xl font-semibold tabular-nums">{sum(week, key)}</dd><dd className="text-xs text-[#55606e]">{sum(before, key)} in the 7 days before</dd></div>
+                ))}
+              </dl>
+              <section className="cp-card space-y-3 p-5" aria-labelledby="journey-h">
+                <h2 id="journey-h" className="font-head text-xl font-semibold">Student journey, last 30 days</h2>
+                {steps.map((s) => (
+                  <div key={s.step}><p className="flex justify-between text-sm"><span>{s.step}</span><span className="font-semibold tabular-nums">{s.count}</span></p><div aria-hidden="true" className="mt-1 h-2 rounded-full bg-[#eef0ec]"><div className="h-2 rounded-full bg-[#0f3d32]" style={{ width: `${(s.count / most) * 100}%` }} /></div></div>
+                ))}
+                <p className="rounded-lg bg-[#eef8dc] p-3 text-sm">{drop ? <><strong>Biggest drop: {Math.round(drop.lost * 100)}% do not reach “{drop.step}”.</strong> {ADVICE[drop.step]}</> : 'Not enough people yet to say where they stop. Share the site with a first group of students.'}</p>
+                <p className="text-sm text-[#55606e]">{report.feedback.length ? `${report.feedback.length} pieces of feedback, average ${report.averageRating} out of 5. ` : 'No feedback yet. '}<Link href="/admin/reports" className="font-semibold underline">See the full report</Link></p>
+              </section>
+            </>
+          )}
+        </>
       )}
     </main>
   );

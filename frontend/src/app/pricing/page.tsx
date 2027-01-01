@@ -8,16 +8,17 @@ export const metadata: Metadata = { title: 'Pricing | ClearPath', description: '
 
 // India pilot prices; the amounts actually charged live in backend/src/services/razorpay.ts.
 // Three tickets, one highlighted. The small line under each price breaks it down so it can be judged at a glance.
-const PRO = ['Save your plans and compare them', 'Deadline reminders in the app', 'PDF reports to keep or show at home', 'Compare US federal repayment plans'];
+const PRO = ['Save your plans and compare them side by side', 'Reminders for your loan dates, in the app', 'PDF report to show your parents or bank'];
 const PLANS = [
-  { id: 'free', name: 'Free', when: 'Find your way out', price: '₹0', unit: 'No card or UPI needed', head: 'You get:', features: ['All your loans in one place', 'How much to pay each month', 'Which loan to pay extra on', 'Your debt-free date', 'Lessons and calculator'] },
+  { id: 'free', name: 'Free', when: 'Find your way out', price: '₹0', unit: 'No card or UPI needed', head: 'You get:', features: ['All your education loans in one place, in rupees', 'Your monthly EMI and debt-free date', 'Which loan to pay extra on', 'A plan for before your first EMI', 'Balance transfer check', 'Lessons and calculator'] },
   { id: 'yearly', name: 'Pro · 1 year', when: 'Stay on track all year', price: '₹799', unit: 'About ₹67 a month · save ₹401', head: 'Everything in Free, plus:', features: PRO },
   { id: 'monthly', name: 'Pro · 30 days', when: 'Try it once', price: '₹100', unit: 'About ₹3.30 a day', head: 'Everything in Free, plus:', features: PRO },
 ] as const;
 
 const ANSWERS = [
   ['Do I have to pay to start?', 'No. Make an account and add your loans without a card or UPI.'],
-  ['Will money be taken every month?', 'No. You pay once for 30 days or a year. It ends by itself and nothing renews automatically.'],
+  ['Will money be taken every month?', 'No. You pay once for 30 days or a year. There is no auto-debit or UPI AutoPay, and nothing renews by itself.'],
+  ['Can a parent pay for it?', 'Yes. Sign in to your account, and whoever is paying can approve the UPI or card payment.'],
   ['What happens when my Pro ends?', 'You go back to Free. Your loans stay where they are.'],
   ['Is ClearPath a lender?', 'No. It does not lend or take loan payments. Results are estimates from the figures you enter.'],
 ];

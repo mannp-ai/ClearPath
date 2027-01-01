@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { User } from '../models/User';
 import { RefreshToken } from '../models/RefreshToken';
+import { EmailVerificationToken } from '../models/Token';
+import { Loan } from '../models/Loan';
 import { authMiddleware, requireRole } from '../middleware/auth';
 import { audit } from '../middleware/audit';
 
@@ -74,6 +76,20 @@ router.patch('/admin/users/:id/role', authMiddleware, requireRole('SUPER_ADMIN')
   await endSessions(req.params.id);
   await audit(req, 'user.role', req.params.id, { from: target.role, to: parsed.data.role });
   return res.json({ user });
+}));
+
+// Removes junk sign-ups only: staff, confirmed accounts and anyone holding a loan stay (deactivate those instead).
+router.delete('/admin/users/:id', authMiddleware, requireRole('ADMIN', 'SUPER_ADMIN'), asyncHandler(async (req, res) => {
+  if (!mongoId.test(req.params.id)) return res.status(404).json({ error: 'Not found' });
+  const target = await User.findById(req.params.id).select('role emailVerified');
+  if (!target) return res.status(404).json({ error: 'Not found' });
+  if (target.role !== 'USER' || target.emailVerified || await Loan.exists({ userId: req.params.id })) {
+    return res.status(409).json({ error: 'Only unconfirmed accounts without loans can be deleted. Deactivate this one instead.' });
+  }
+  await EmailVerificationToken.deleteMany({ userId: req.params.id });
+  await User.deleteOne({ _id: req.params.id, emailVerified: false, role: 'USER' });
+  await audit(req, 'user.delete', req.params.id);
+  return res.status(204).end();
 }));
 
 export const adminRouter = router;

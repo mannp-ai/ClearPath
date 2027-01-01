@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { mediaUrl, type Content, type ContentType } from '@/lib/cms';
 import { RichText } from '@/components/site';
+import { AdminNav } from '@/components/admin-nav';
 import { STAGES, TOOL_NAMES, TOPICS } from '@/lib/learn';
 
 const V = '/api/v1/cms';
@@ -21,6 +22,17 @@ const FIELDS: Record<ContentType, string[]> = {
 };
 const PAGE_SLUGS = 'Page addresses the website uses: home, about, product, pricing (headline and intro only), contact, refunds, privacy, terms. A YouTube link on its own line shows as a video.';
 const EMPTY = { title: '', slug: '', summary: '', body: '', category: '', image: '', url: '', location: '', employmentType: '', authorName: '', rating: 0, consent: false, verified: false, order: 0, seoTitle: '', seoDescription: '', stage: 0, minutes: 0, takeaways: '', related: '', tool: '', sources: '', reviewedAt: '' };
+// One line on what each section is for, shown when it is opened.
+const HELP: Record<ContentType, string> = {
+  lesson: 'Open a lesson, read it, check its sources, set the date, tick the fact check, then Publish.',
+  post: 'Blog articles. Write, Preview, then Publish. Two useful posts a month is plenty.',
+  page: PAGE_SLUGS,
+  team: 'The summary is the person’s role. Once one person is published, only published people show on About, so add everyone.',
+  testimonial: 'Reviews sent by people arrive here as drafts. Publish only real ones, with permission.',
+  faq: 'Questions students ask. Lower order numbers show first.',
+  job: 'Open roles. A published role accepts applications.',
+  partner: 'Publish a partner only after the partnership is confirmed.',
+};
 type Draft = typeof EMPTY & { _id?: string; status: 'draft' | 'published' };
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
@@ -34,7 +46,9 @@ const readFile = (file: File) => new Promise<string>((resolve, reject) => {
 
 export default function CmsAdminPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [tab, setTab] = useState('dashboard');
+  const [tab, setTab] = useState(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab')) || 'dashboard');
+  const [query, setQuery] = useState('');
+  const [draftsOnly, setDraftsOnly] = useState(false);
   const [items, setItems] = useState<Content[]>([]);
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
@@ -65,7 +79,7 @@ export default function CmsAdminPage() {
     try { await fn(); await load(); setMessage(done); return true; } catch (e) { setError(getApiErrorMessage(e)); return false; } finally { setBusy(false); }
   };
 
-  const open = (next: string) => { setTab(next); setDraft(null); setRows([]); setItems([]); setError(''); setMessage(''); };
+  const open = (next: string) => { setQuery(''); setDraftsOnly(false); setTab(next); setDraft(null); setRows([]); setItems([]); setError(''); setMessage(''); };
   const saveDraft = async (status: Draft['status']) => {
     if (!draft || !type) return;
     const { _id, ...rest } = draft;
@@ -107,11 +121,14 @@ export default function CmsAdminPage() {
       {extra?.hint && <span className="mt-1 block text-xs font-normal text-[#55606e]">{extra.hint}</span>}
     </label>
   );
+  const listed = items.filter((i) => (!draftsOnly || i.status === 'draft') && i.title.toLowerCase().includes(query.trim().toLowerCase()));
+  const missing = draft && type === 'lesson' ? [!/https:\/\//.test(draft.sources) && 'a source link', !draft.reviewedAt && 'the date you checked it', !draft.verified && 'the fact-check tick'].filter(Boolean) : [];
   const has = (f: string) => type !== null && FIELDS[type].includes(f);
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-8">
       <h1 className="font-head text-3xl font-semibold">Website content</h1>
+      <AdminNav />
       <nav aria-label="Content sections" className="flex flex-wrap gap-2">
         {tabs.map(([id, label]) => (<button key={id} type="button" onClick={() => open(id)} aria-current={tab === id ? 'page' : undefined} className={tab === id ? 'cp-btn-primary' : 'cp-btn-secondary'}>{label}</button>))}
       </nav>
@@ -122,7 +139,7 @@ export default function CmsAdminPage() {
         <ul className="grid gap-3 sm:grid-cols-3">
           {summary.can.types.map((t) => {
             const count = (status: string) => summary.content.find((c) => c.type === t && c.status === status)?.count ?? 0;
-            return <li key={t} className="cp-card p-4"><h2 className="font-head font-semibold">{LABELS[t]}</h2><p className="mt-1 text-sm">{count('published')} published, {count('draft')} drafts</p></li>;
+            return <li key={t}><button type="button" onClick={() => open(t)} className="cp-card cp-lift h-full w-full p-4 text-left"><span className="font-head block font-semibold">{LABELS[t]}</span><span className="mt-1 block text-sm">{count('published')} published, {count('draft')} drafts</span><span className="mt-2 block text-xs text-[#55606e]">{count('draft') ? 'Open to review the drafts' : 'Open'}</span></button></li>;
           })}
           {summary.newEnquiries !== null && <li className="cp-card p-4"><h2 className="font-head font-semibold">Enquiries</h2><p className="mt-1 text-sm">{summary.newEnquiries} new</p></li>}
           {summary.newApplications !== null && <li className="cp-card p-4"><h2 className="font-head font-semibold">Applications</h2><p className="mt-1 text-sm">{summary.newApplications} new</p></li>}
@@ -133,11 +150,14 @@ export default function CmsAdminPage() {
         <section className="space-y-4" aria-label={LABELS[type]}>
           <button type="button" className="cp-btn-primary" onClick={() => { setDraft({ ...EMPTY, status: 'draft' }); setPreview(false); setMessage(''); }}>New</button>
           {type === 'lesson' && <button type="button" className="cp-btn-secondary ml-2" disabled={busy} onClick={() => run(() => api.post(`${V}/admin/learn/starter`), 'Starter lessons added as drafts. Check each one before publishing.')}>Load starter lessons</button>}
-          {type === 'page' && <p className="text-sm text-[#55606e]">{PAGE_SLUGS}</p>}
-          {type === 'team' && <p className="text-sm text-[#55606e]">The summary is the person’s role. Once one person is published, only published people show on About, so add everyone.</p>}
-          {items.length === 0 ? <p className="cp-card p-6 text-sm">Nothing here yet.</p> : (
+          <p className="rounded-lg bg-[#eef8dc] p-3 text-sm">{HELP[type]}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <input type="search" aria-label="Search by title" placeholder="Search by title" className="cp-input w-64" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-6 w-6" checked={draftsOnly} onChange={(e) => setDraftsOnly(e.target.checked)} />Drafts only</label>
+          </div>
+          {listed.length === 0 ? <p className="cp-card p-6 text-sm">{items.length ? 'Nothing matches.' : 'Nothing here yet.'}</p> : (
             <ul className="cp-card divide-y divide-[#eef0ec]">
-              {items.map((item) => (
+              {listed.map((item) => (
                 <li key={item._id} className="flex flex-wrap items-center gap-3 p-4">
                   <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.title}</p><p className="text-xs text-[#55606e]">{item.status === 'published' ? 'Published' : 'Draft'}{type === 'lesson' && !item.verified && ' · needs fact check'} · {item.slug} · updated {day(item.updatedAt)}</p></div>
                   <button type="button" className="cp-btn-secondary" onClick={() => { setDraft({ ...EMPTY, ...item }); setPreview(false); setMessage(''); }} aria-label={`Edit ${item.title}`}>Edit</button>
@@ -191,6 +211,7 @@ export default function CmsAdminPage() {
           {has('verified') && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-6 w-6" checked={draft.verified} onChange={(e) => setDraft({ ...draft, verified: e.target.checked })} />{type === 'lesson' ? 'I checked every fact, number and date against the sources.' : 'I have confirmed this partnership is real and approved.'}</label>}
           {has('seo') && (<fieldset className="space-y-4"><legend className="font-head font-semibold">Search and sharing</legend>{field('seoTitle', 'Page title for search engines', { max: 70 })}{field('seoDescription', 'Description', { max: 170 })}</fieldset>)}
           {preview && (<section aria-label="Preview" className="rounded-xl border border-dashed border-[#d5ded9] p-5"><p className="mb-3 text-xs font-semibold uppercase text-[#55606e]">Preview, not public</p><h2 className="font-head mb-4 text-3xl font-semibold">{draft.title}</h2>{draft.summary && <p className="mb-4 text-lg text-[#4a5361]">{draft.summary}</p>}{draft.image && <img src={mediaUrl(draft.image)} alt="" className="mb-4 w-full rounded-xl" />}<RichText source={draft.body} /></section>)}
+          {missing.length > 0 && <p role="status" className="rounded-lg bg-[#fff3d6] p-3 text-sm text-[#6b4300]">Before you can publish, add {missing.join(', ')}.</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className="cp-btn-primary" disabled={busy || !draft.title} onClick={() => saveDraft('published')}>{draft.status === 'published' ? 'Update live page' : 'Publish'}</button>
             <button type="button" className="cp-btn-secondary" disabled={busy || !draft.title} onClick={() => saveDraft('draft')}>{draft.status === 'published' ? 'Unpublish' : 'Save draft'}</button>
