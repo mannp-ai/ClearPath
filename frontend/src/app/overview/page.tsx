@@ -30,8 +30,8 @@ function LearnNudge() {
   return (
     <aside aria-labelledby="learn-title" className="cp-card flex flex-wrap items-center justify-between gap-3 bg-[#eef8dc] p-5">
       <div className="min-w-0 flex-1">
-        <h2 id="learn-title" className="text-base font-semibold">Recommended: the five-stage money journey</h2>
-        <p className="mt-1 text-sm text-[#2b3140]">Short lessons from before college to financial independence. Start at whichever stage fits you.</p>
+        <h2 id="learn-title" className="text-base font-semibold">Recommended: four short lessons on your loan</h2>
+        <p className="mt-1 text-sm text-[#2b3140]">From borrowing to repayment. Start at whichever stage fits you.</p>
       </div>
       <Link href="/learn/roadmap" className="cp-btn-secondary">Take a look</Link>
     </aside>

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { CARRY_KEY } from '@/lib/calculator';
 import { monthlyPayment, payOff } from '@/lib/learnMath';
 
 // Rough answers on purpose: nobody needs their exact figures to get a useful first answer.
@@ -63,6 +64,11 @@ export function Journey() {
   const monthYear = (after: number) => new Date(now.getFullYear(), now.getMonth() + after, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' });
   const emiText = !range.lo ? `up to ${rupees(emi(range.hi))}` : !range.hi ? `${rupees(emi(range.lo))} or more` : `${rupees(emi(range.lo))} to ${rupees(emi(range.hi))}`;
 
+  // The loan form picks these up after sign-up, so the person only has to correct them and save.
+  const carry = () => {
+    try { localStorage.setItem(CARRY_KEY, JSON.stringify({ name: 'My education loan', balance: range.mid, rate, payment: '', currency: 'INR' })); } catch {}
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -104,8 +110,8 @@ export function Journey() {
       </section>
 
       <div className="space-y-2 text-center">
-        <Link href="/register" className="cp-btn-primary w-full">Add my real loan</Link>
-        <p className="text-sm text-[#55606e]">Free to start. No card and no bank linking.</p>
+        <Link href="/register" onClick={carry} className="cp-btn-primary w-full">Save this loan</Link>
+        <p className="text-sm text-[#55606e]">Free to start. We fill in your answers; you correct them. No card and no bank linking.</p>
       </div>
 
       <p className="text-xs text-[#55606e]">A rough estimate over {YEARS} years, using the middle of your range, with the whole loan paid out today and simple interest until EMIs start. Real loans are often paid out in parts, which costs less. Not a quote.</p>

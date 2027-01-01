@@ -13,7 +13,6 @@ type Summary = { content: { type: string; status: string; count: number }[]; new
 
 // What to try when people stop at a step of the journey.
 const ADVICE: Record<string, string> = {
-  'Signed up': 'Many visitors leave before signing up. Send them to the “last EMI” questions first, and share that link with students.',
   'Verified email': 'People sign up but do not confirm. Check that the email arrives and is not in spam.',
   'Added a loan': 'Verified people are not adding a loan. Ask a few students what stops them, and keep that form short.',
   'Saved a plan': 'Loans are added but plans are not saved. Make saving the plan the obvious next step.',
@@ -61,11 +60,12 @@ export default function AdminHome() {
   if (unverified) todo.push([`${unverified} accounts never confirmed their email.`, '/admin/users?show=unverified']);
   if (sum(week, 'errors')) todo.push([`${sum(week, 'errors')} errors in the last 7 days.`, '/admin/reports']);
 
-  // The step that loses the largest share of people. Steps with under 10 people say too little.
+  // The step after sign-up that loses the largest share. Most visitors always leave, so visits are left out,
+  // and steps with under 10 people say too little.
   const steps = report?.funnel.filter((f) => f.step !== 'Paid') ?? [];
   const drop = steps.slice(1)
     .map((f, i) => ({ step: f.step, from: steps[i].count, lost: steps[i].count ? 1 - f.count / steps[i].count : 0 }))
-    .filter((d) => d.from >= 10 && d.lost > 0)
+    .filter((d) => d.step !== 'Signed up' && d.from >= 10 && d.lost > 0)
     .sort((a, b) => b.lost - a.lost)[0];
   const most = Math.max(1, ...steps.map((s) => s.count));
 

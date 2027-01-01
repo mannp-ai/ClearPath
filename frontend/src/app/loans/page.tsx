@@ -60,15 +60,16 @@ export default function LoansPage() {
       .then((result) => {
         if (!active) return;
         setLoans(result);
-        // Figures carried over from the public calculator fill the form once. The person still saves them.
+        // Figures carried over from the calculator or /start fill the form once. The person still saves them.
         try {
           const carried = JSON.parse(localStorage.getItem(CARRY_KEY) ?? 'null');
           if (carried) {
+            if (carried.name) setName(carried.name);
             setBalance(String(carried.balance));
             setRate(String(carried.rate));
             setMinPay(String(carried.payment));
             setLoanCurrency(carried.currency || 'USD');
-            setSuccessNotice('Your calculator figures are in the Add a loan form. Give the loan a name and save it.');
+            setSuccessNotice(carried.name ? 'Your answers are in the Add a loan form. The balance and rate are rough, so correct them from your loan statement, then save.' : 'Your calculator figures are in the Add a loan form. Give the loan a name and save it.');
             localStorage.removeItem(CARRY_KEY);
           }
         } catch {}
