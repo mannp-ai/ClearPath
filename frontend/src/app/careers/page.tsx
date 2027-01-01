@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LOAD_FAILED, Notice, SitePage } from '@/components/site';
 import { listContent } from '@/lib/cms';
 
-export const metadata: Metadata = { title: 'Careers | ClearPath', description: 'Open roles at ClearPath.' };
+export const metadata: Metadata = { title: 'Careers | ClearPath', description: 'Open roles at ClearPath, a small team helping students in India understand and plan their education loan repayment.' };
 
 const WORK = [
   ['Start from the student', 'We begin with the questions borrowers actually ask.'],

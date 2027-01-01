@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { JsonLd } from '@/components/json-ld';
 import { LessonCheck } from '@/components/lesson-check';
 import { NextButton } from '@/components/learn-progress';
 import { LearnTool } from '@/components/learn-tools';
@@ -66,6 +67,7 @@ export default async function LessonPage({ params }: Props) {
     <SitePage title={lesson.title} intro={lesson.summary}>
       <article className="max-w-2xl space-y-6">
         <Breadcrumbs trail={[['Home', '/'], ['Learn', '/learn'], [lesson.title, `/learn/${lesson.slug}`]]} />
+        <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Article', headline: lesson.title, description: lesson.summary, dateModified: lesson.updatedAt, author: { '@type': 'Organization', name: 'ClearPath' }, mainEntityOfPage: `https://www.clearpath.cv/learn/${lesson.slug}` }} />
         <div>
           <p className="text-sm text-[#55606e]">
             <Link href="/learn" className="underline">Your path</Link>

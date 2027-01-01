@@ -49,6 +49,11 @@ How firm: [Akashvani News, the public broadcaster, 3 July 2025](https://www.news
 
 Source, official: [RBI circular of 15 April 2024](https://rbidocs.rbi.org.in/rdocs/notification/PDFs/CIRCULARKFS1504242AE2500BAF494C2A82442B0B642705C1.PDF). RBI has since withdrawn the circular and moved these rules into its [2025 Directions](https://rbidocs.rbi.org.in/rdocs/notification/PDFs/362MD26CA543937BA439A97E1BCFC08CF5808.PDF), which we have not read line by line.
 
+## Work out your own figures
+- [Education loan EMI calculator](/calculator)
+- [Should you pay interest during the moratorium?](/blog/pay-interest-during-moratorium)
+- [How to repay your education loan faster](/blog/how-to-repay-education-loan-faster)
+
 ## Found a mistake?
 Email feedback@clearpath.cv or use [Contact Us](/contact).`;
 

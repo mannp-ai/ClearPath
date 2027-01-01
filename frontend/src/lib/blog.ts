@@ -2,6 +2,7 @@ export type BlogArticle = {
   slug: string;
   title: string;
   summary: string;
+  description?: string;
   category: string;
   authorName: string;
   publishedAt: string;
@@ -19,6 +20,7 @@ export const BLOG_CATEGORIES = [
 export const STARTER_POSTS: BlogArticle[] = [
   {
     slug: 'how-education-loans-work-in-india',
+    description: 'How an education loan works in India: sanction, disbursement, moratorium and EMI, the words you will see and what to check before you sign.',
     title: 'How an education loan works in India',
     summary: 'Sanction, disbursement, moratorium and EMI in plain words.',
     category: 'Knowledge sharing',
@@ -44,6 +46,7 @@ Try your figures in the [loan calculator](/calculator). Terms differ between len
   },
   {
     slug: 'pay-interest-during-moratorium',
+    description: 'Should you pay interest during your education loan moratorium? A rupee example shows the EMI and total cost both ways, and when not to.',
     title: 'Should you pay interest during the moratorium?',
     summary: 'Paying while you study can lower every EMI that follows.',
     category: 'Knowledge sharing',
@@ -69,6 +72,7 @@ Use the months field in the [loan calculator](/calculator) to see your own figur
   },
   {
     slug: 'pm-vidyalaxmi-csis-interest-subsidy',
+    description: 'Who can get an education loan interest subsidy from PM Vidyalaxmi or CSIS: income limits, courses, loan cap, what rules you out and how to apply.',
     title: 'PM Vidyalaxmi and CSIS: who can get an interest subsidy',
     summary: 'Two central schemes can reduce moratorium interest. Check the conditions.',
     category: 'Knowledge sharing',
@@ -97,6 +101,7 @@ Rules and limits can change. Confirm them on the official portal before you plan
   },
   {
     slug: 'how-to-repay-education-loan-faster',
+    description: 'Repay your education loan faster: what to do first, what a small extra payment saves in rupees and what to ask your lender before prepaying.',
     title: 'How to repay your education loan faster',
     summary: 'A small extra payment each month can take years off the loan.',
     category: 'Articles',
@@ -122,6 +127,7 @@ With more than one loan, see [avalanche vs. snowball](/blog/avalanche-vs-snowbal
   },
   {
     slug: 'education-loan-prepayment-charges',
+    description: 'Can your lender charge you for paying an education loan early? What the RBI 2025 Directions say and what to ask before you prepay or foreclose.',
     title: 'Prepayment and foreclosure charges: what to ask your lender',
     summary: 'New RBI rules remove these charges for many floating rate loans.',
     category: 'Industry updates',
@@ -146,6 +152,7 @@ Check the current RBI text if your lender's answer differs.`,
   },
   {
     slug: 'first-emi-checklist',
+    description: 'A 30 day checklist before your first education loan EMI: confirm the date and amount, set up auto debit, check subsidies and avoid a late payment.',
     title: 'Your first EMI: a 30 day checklist',
     summary: 'What to do in the month before repayment starts.',
     category: 'Articles',
@@ -173,6 +180,7 @@ If you cannot pay, contact your lender before the due date. Asking early gives y
   },
   {
     slug: 'missed-emi-credit-score',
+    description: 'What a missed education loan EMI can do to your CIBIL score, how long it can stay on your report and what to do before and after you miss one.',
     title: 'What a missed EMI can do to your credit score',
     summary: 'Act early. A late payment can stay on your record for years.',
     category: 'Knowledge sharing',
@@ -264,6 +272,7 @@ List every payment you will owe each month, including the education loan EMI tha
   },
   {
     slug: 'moratorium-interest-what-studying-costs',
+    description: 'See how an education loan grows during the moratorium: a worked rupee example of the interest, the higher EMI and what paying early saves.',
     title: 'Your loan can grow while you study. Here is by how much',
     summary: 'A worked example of interest during the moratorium, and what paying it early can save.',
     category: 'Knowledge sharing',

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LOAD_FAILED, Notice, Picture, SitePage } from '@/components/site';
 import { listContent } from '@/lib/cms';
 
-export const metadata: Metadata = { title: 'Partners | ClearPath', description: 'Organisations working with ClearPath.' };
+export const metadata: Metadata = { title: 'Partners | ClearPath', description: 'For colleges, scholarship trusts and placement cells in India that want students to understand education loan repayment before the first EMI.' };
 
 const WHO = [
   ['Colleges and universities', 'Help final-year students understand repayment before the first EMI is due.'],

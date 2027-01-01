@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/json-ld';
 import { SitePage } from '@/components/site';
 import { Calculator } from './calculator';
 
-export const metadata: Metadata = { title: 'Education loan EMI calculator with moratorium | ClearPath', description: 'Work out your education loan EMI in rupees, including moratorium interest. No account needed.' };
+export const metadata: Metadata = { title: 'Education loan EMI calculator with moratorium | ClearPath', description: 'Free education loan EMI calculator in rupees with moratorium interest: see your monthly EMI, total interest and what paying extra saves. No account needed.' };
 
 export default function CalculatorPage() {
   return (
     <SitePage title="Education loan EMI calculator" intro="One loan, three numbers, no account. Nothing you type is sent to us.">
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Education loan EMI calculator', url: 'https://www.clearpath.cv/calculator', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' } }} />
       <Calculator />
       <section className="mt-12 space-y-3" aria-labelledby="how">
         <h2 id="how" className="font-head text-2xl font-semibold">How is an education loan EMI worked out?</h2>
