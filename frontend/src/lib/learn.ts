@@ -5,11 +5,10 @@ export const TOPICS = ['Student Loans 101', 'Understanding Interest & Debt', 'Fe
 export const MONEY_TOPICS = TOPICS.slice(5);
 
 export const STAGES = [
-  { title: 'Before college', intro: 'What college costs, how to pay for it and what to ask before you borrow.', next: 'When you have accepted aid, move on to managing money during college.' },
-  { title: 'During college', intro: 'Keep an eye on what you owe and build habits while the sums are small.', next: 'In your final year, get ready for what happens when you graduate.' },
-  { title: 'Graduation', intro: 'Your grace period is the time to get organised.', next: 'Before the first bill arrives, learn how repayment works.' },
-  { title: 'Repayment', intro: 'Pay in the way that suits you, and know what to do if money is tight.', next: 'With payments under control, build the rest of your finances.' },
-  { title: 'Financial independence', intro: 'Savings, credit and long-term goals alongside your loans.', next: 'Revisit any stage whenever your situation changes.' },
+  { title: 'Before college', intro: 'How the loan works and which subsidies to check before you borrow.', next: 'Once your loan is sanctioned, learn what happens while you study.' },
+  { title: 'During college', intro: 'Keep an eye on interest and your rate while the course runs.', next: 'In your final year, get ready for your first EMI.' },
+  { title: 'Graduation', intro: 'The moratorium is the time to get organised.', next: 'Before the first EMI, learn how to repay well.' },
+  { title: 'Repayment', intro: 'Pay on time, save where you can and know what to do if money is tight.', next: 'Revisit any stage whenever your situation changes.' },
 ];
 
 export const TOOL_NAMES: Record<string, string> = {
@@ -21,7 +20,7 @@ export const TOOL_NAMES: Record<string, string> = {
 export const TOPIC_LINKS: Record<string, [string, string][]> = {
   'Understanding Interest & Debt': [['/loans', 'Add your loans'], ['/repayment', 'Repayment planner']],
   'Federal vs Private Loans': [['/federal', 'Federal plan comparison']],
-  'Repayment & Loan Management': [['/repayment', 'Repayment planner'], ['/federal', 'Federal plan comparison']],
+  'Repayment & Loan Management': [['/repayment', 'Repayment planner']],
   'Refinancing & Consolidation': [['/refinancing', 'Refinancing check']],
   'Student Loans 101': [['/loans', 'Add your loans']],
 };

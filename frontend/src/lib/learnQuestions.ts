@@ -4,6 +4,14 @@ export type Question = { q: string; options: string[]; answer: number; why: stri
 const q = (text: string, options: string[], answer: number, why: string): Question => ({ q: text, options, answer, why });
 
 export const QUESTIONS: Record<string, Question> = {
+  'how-education-loans-work': q('Who is normally also responsible for repaying the loan?', ['Your college', 'Your co-applicant', 'Nobody else'], 1, 'A co-applicant is usually equally responsible.'),
+  'interest-subsidy-schemes': q('Up to what family income can a student get the 3% PM Vidyalaxmi subvention?', ['₹4.5 lakh', '₹8 lakh', 'Any income'], 1, 'It is limited to one lakh students a year.'),
+  'moratorium-interest': q('No EMI is due while you study. What about interest?', ['It stops', 'It is usually still charged', 'The college pays it'], 1, 'Unpaid interest is added to what you owe.'),
+  'floating-and-fixed-rates': q('A floating rate rises. What can happen?', ['Your EMI or term goes up', 'Nothing', 'The loan shrinks'], 0, 'Ask your lender which of the two changes.'),
+  'cibil-score': q('What helps your credit record most?', ['Paying every EMI on time', 'Taking more cards', 'Never checking your report'], 0, 'Late EMIs affect the co-applicant too.'),
+  'education-loan-tax-deduction': q('Which part of your EMI can be deducted, if you qualify?', ['Principal', 'Interest', 'The whole EMI'], 1, 'Only interest counts, and generally only under the old regime.'),
+  'prepaying-your-loan': q('A floating rate loan sanctioned in 2026: what is the charge for prepaying it?', ['2%', 'None for an individual non-business loan', 'One EMI'], 1, 'Older and fixed rate loans follow their own terms.'),
+  'emi-trouble': q('You may miss next month’s EMI. What first?', ['Wait', 'Write to your lender before the due date', 'Pay an agent'], 1, 'Early contact leaves time to discuss options.'),
   'what-college-costs': q('A year costs $28,000 and you get $10,000 in grants. What is your net price?', ['$28,000', '$18,000', '$38,000'], 1, 'Net price is the cost after money you do not repay.'),
   'paying-for-college': q('Which of these do you usually not have to repay?', ['A federal loan', 'A grant', 'A private loan'], 1, 'Grants and scholarships are usually yours to keep.'),
   'how-student-loan-interest-works': q('What does each federal loan payment cover first?', ['Interest', 'The amount you borrowed', 'A servicer fee'], 0, 'Interest is paid first, and the rest reduces what you owe.'),

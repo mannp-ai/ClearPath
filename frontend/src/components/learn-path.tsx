@@ -5,7 +5,7 @@ import { Progress, useLearned } from '@/components/learn-progress';
 
 export type PathLesson = { slug: string; title: string; minutes: number; stage: number };
 
-// One way through the lessons: a single next step, then the five stages in order.
+// One way through the lessons: a single next step, then the stages in order.
 export function LearnPath({ lessons, stages }: { lessons: PathLesson[]; stages: { title: string; intro: string }[] }) {
   const done = useLearned();
   const groups = [...stages, { title: 'More lessons', intro: 'Extra reading that fits any stage.' }]

@@ -5,12 +5,12 @@ import { LOAD_FAILED, Notice, SitePage } from '@/components/site';
 import { listContent } from '@/lib/cms';
 import { readingMinutes, STAGES } from '@/lib/learn';
 
-export const metadata: Metadata = { title: 'Your student money journey | ClearPath', description: 'Five stages from before college to financial independence, with short lessons for each.' };
+export const metadata: Metadata = { title: 'Your student money journey | ClearPath', description: 'Four stages from before college to repayment, with short lessons for each.' };
 
 export default async function RoadmapPage() {
   const all = await listContent('lesson');
   return (
-    <SitePage title="Your student money journey" intro="Five stages, in order. Start where you are now.">
+    <SitePage title="Your student money journey" intro="Four stages, in order. Start where you are now.">
       {all === null && <Notice>{LOAD_FAILED}</Notice>}
       <nav aria-label="Stages" className="mb-8 flex flex-wrap gap-2">{STAGES.map((s, i) => <a key={s.title} href={`#stage-${i + 1}`} className="cp-btn-secondary">{i + 1}. {s.title}</a>)}</nav>
       <ol className="space-y-12">

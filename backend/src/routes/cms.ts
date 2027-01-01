@@ -10,7 +10,7 @@ import { AuditLog } from '../models/AuditLog';
 import { sendEnquiryAlert } from '../services/mailer';
 import { Application, CONTENT_TYPES, Content, Enquiry, Media, type ContentType } from '../models/Cms';
 import type { Role } from '../models/User';
-import { STARTER_LESSONS } from '../services/learn/starter';
+import { RETIRED_SLUGS, STARTER_LESSONS } from '../services/learn/starter';
 import { ID_PARAM_ERROR, httpsUrl, mongoId } from './shared';
 
 const router = Router();
@@ -73,19 +73,23 @@ export const activePdf = (bytes: Buffer) => /\/(JavaScript|JS|Launch|EmbeddedFil
 // ---------- public: published content only
 const PUBLIC_FIELDS = 'type slug title summary body category image url location employmentType authorName rating order stage minutes takeaways related tool sources reviewedAt publishedAt updatedAt seoTitle seoDescription';
 const typeSchema = z.enum(CONTENT_TYPES);
+// The old lessons step aside only when all the new ones are live, so Learn is never left half empty.
+const retiredLessons = async () => (await Content.countDocuments({ type: 'lesson', status: 'published', slug: { $in: STARTER_LESSONS.map((l) => l.slug) } })) === STARTER_LESSONS.length ? RETIRED_SLUGS : [];
 
 router.get('/cms/public/content', asyncHandler(async (req, res) => {
   const type = typeSchema.safeParse(req.query.type);
   if (!type.success) return res.status(422).json({ error: 'Unknown content type' });
   const filter: Record<string, unknown> = { type: type.data, status: 'published' };
   if (typeof req.query.category === 'string' && req.query.category) filter.category = req.query.category;
+  if (type.data === 'lesson') filter.slug = { $nin: await retiredLessons() };
   const items = await Content.find(filter).select(PUBLIC_FIELDS).sort({ order: 1, publishedAt: -1 }).limit(200);
   return res.json({ items });
 }));
 
 router.get('/cms/public/content/:type/:slug', asyncHandler(async (req, res) => {
   const type = typeSchema.safeParse(req.params.type);
-  const item = type.success ? await Content.findOne({ type: type.data, slug: req.params.slug, status: 'published' }).select(PUBLIC_FIELDS) : null;
+  const hidden = type.data === 'lesson' && (await retiredLessons()).includes(req.params.slug);
+  const item = type.success && !hidden ? await Content.findOne({ type: type.data, slug: req.params.slug, status: 'published' }).select(PUBLIC_FIELDS) : null;
   return item ? res.json({ item }) : res.status(404).json(ID_PARAM_ERROR);
 }));
 

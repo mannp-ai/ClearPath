@@ -96,6 +96,19 @@ describe('CMS', () => {
     expect(drafts[0].rating).toBe(5);
     expect(drafts[0].status).toBe('draft');
   });
+
+  it_('hides the retired lessons only once every new lesson is published', async () => {
+    const { Content } = await import('../src/models/Cms');
+    const { STARTER_LESSONS, RETIRED_SLUGS } = await import('../src/services/learn/starter');
+    const old = RETIRED_SLUGS[0];
+    await Content.create({ type: 'lesson', title: 'Old', slug: old, status: 'published' });
+    await call('post', '/admin/learn/starter', 'CONTENT_ADMIN').expect(201);
+    await Content.updateMany({ type: 'lesson', slug: { $ne: STARTER_LESSONS[0].slug } }, { status: 'published' });
+    await call('get', `/public/content/lesson/${old}`).expect(200);
+    await Content.updateMany({ type: 'lesson' }, { status: 'published' });
+    await call('get', `/public/content/lesson/${old}`).expect(404);
+    expect((await call('get', '/public/content?type=lesson')).body.items).toHaveLength(STARTER_LESSONS.length);
+  });
 });
 
 describe('page text formatting', () => {
