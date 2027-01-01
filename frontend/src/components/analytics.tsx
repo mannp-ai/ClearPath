@@ -63,12 +63,21 @@ export function Analytics() {
 
   useEffect(() => {
     if (PRIVATE.some((p) => pathname.startsWith(p))) return;
+    // A browser that has opened the admin area belongs to the team, so it is not counted.
+    if (read(() => localStorage, 'cp-staff')) return;
     const first = !read(() => sessionStorage, 'cp-visit');
     const source = first ? sourceName() : null;
     write(() => sessionStorage, 'cp-visit', '1');
     // Remembered so a later signup can be traced to where the person first came from.
     if (source && !document.cookie.includes('cp_src=')) document.cookie = `cp_src=${encodeURIComponent(source)}; path=/; max-age=2592000; SameSite=Lax`;
     api.post('/api/v1/metrics/view', { path: pathname, first, source }).catch(() => {});
+    if (!first) return;
+    // How long the first page took to load, sent once it has.
+    const report = () => setTimeout(() => {
+      const speed = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.loadEventEnd;
+      if (speed) api.post('/api/v1/metrics/view', { speed }).catch(() => {});
+    });
+    if (document.readyState === 'complete') report(); else window.addEventListener('load', report, { once: true });
   }, [pathname]);
 
   useEffect(() => {

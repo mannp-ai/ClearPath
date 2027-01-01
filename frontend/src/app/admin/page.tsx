@@ -103,7 +103,7 @@ export default function AdminHome() {
                   <div key={s.step}><p className="flex justify-between text-sm"><span>{s.step}</span><span className="font-semibold tabular-nums">{s.count}</span></p><div aria-hidden="true" className="mt-1 h-2 rounded-full bg-[#eef0ec]"><div className="h-2 rounded-full bg-[#0f3d32]" style={{ width: `${(s.count / most) * 100}%` }} /></div></div>
                 ))}
                 <p className="rounded-lg bg-[#eef8dc] p-3 text-sm">{drop ? <><strong>Biggest drop: {Math.round(drop.lost * 100)}% do not reach “{drop.step}”.</strong> {ADVICE[drop.step]}</> : 'Not enough people yet to say where they stop. Share the site with a first group of students.'}</p>
-                <p className="text-sm text-[#55606e]">{report.feedback.length ? `${report.feedback.length} pieces of feedback, average ${report.averageRating} out of 5. ` : 'No feedback yet. '}<Link href="/admin/reports" className="font-semibold underline">See the full report</Link></p>
+                <p className="text-sm text-[#55606e]">{report.feedback.length ? `${report.feedback.length} pieces of feedback, average ${report.averageRating} out of 5. ` : 'No feedback yet. '}<Link href="/admin/reports" className="font-semibold underline">See detailed analytics</Link></p>
               </section>
             </>
           )}

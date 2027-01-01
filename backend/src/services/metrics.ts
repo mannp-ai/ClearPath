@@ -24,7 +24,20 @@ export const cleanSource = (source: unknown) => {
   return /^[a-z0-9._-]{1,60}$/.test(s) ? s : null;
 };
 
-export async function bump(kind: 'view' | 'visit' | 'error', key: string): Promise<void> {
+// Broad groups only, worked out from the browser's own description and then thrown away.
+export function describeAgent(ua: string) {
+  const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? 'Tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'Phone' : 'Computer';
+  const browser = /Instagram|FBAN|FBAV|WhatsApp|LinkedInApp/i.test(ua) ? 'Inside a social app' : /Edg/i.test(ua) ? 'Edge' : /SamsungBrowser/i.test(ua) ? 'Samsung Internet'
+    : /Firefox|FxiOS/i.test(ua) ? 'Firefox' : /Chrome|CriOS/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Other';
+  const system = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone or iPad' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Other';
+  return { device, browser, system };
+}
+export const isBot = (ua: string) => /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|curl|wget/i.test(ua);
+export const speedBucket = (ms: unknown) => (typeof ms !== 'number' || !(ms > 0) || ms > 120_000 ? null
+  : ms < 1000 ? 'Under 1 second' : ms < 2500 ? '1 to 2.5 seconds' : ms < 4000 ? '2.5 to 4 seconds' : 'Over 4 seconds');
+export const hourOf = (date = new Date()) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(date);
+
+export async function bump(kind: 'view' | 'visit' | 'error' | 'hour' | 'entry' | 'device' | 'browser' | 'system' | 'speed', key: string): Promise<void> {
   const day = dayOf();
   const added = await Metric.updateOne({ day, kind, key }, { $inc: { count: 1 } });
   if (added.matchedCount) return;
@@ -45,10 +58,23 @@ const percent = (part: number, whole: number) => (whole ? Math.round((part / who
 
 /** Traffic, signups and conversion for the last `days` days, in Indian time. Staff accounts are left out. */
 export async function buildReport(days: number, now = new Date()) {
-  const list = Array.from({ length: days }, (_, i) => dayOf(new Date(now.getTime() - i * 86400000)));
+  const dayList = (from: number) => Array.from({ length: days }, (_, i) => dayOf(new Date(now.getTime() - (from + i) * 86400000)));
+  const list = dayList(0);
+  const earlier = dayList(days);
   const since = new Date(`${list[days - 1]}T00:00:00+05:30`);
-  const [metrics, users, feedback] = await Promise.all([
-    Metric.find({ day: { $in: list } }).lean(),
+  const staff = (await User.find({ role: { $ne: 'USER' } }).select('_id').lean()).map((u) => u._id);
+  const students = { userId: { $nin: staff } };
+  const before = { role: 'USER' as const, createdAt: { $gte: new Date(`${earlier[days - 1]}T00:00:00+05:30`), $lt: since } };
+  const [loans, plans, allUsers, allVerified, allLoans, allPlans, signupsBefore, older, metrics, users, feedback] = await Promise.all([
+    Loan.find({ ...students, createdAt: { $gte: since } }).select('createdAt').lean(),
+    Scenario.find({ ...students, createdAt: { $gte: since } }).select('createdAt').lean(),
+    User.countDocuments({ role: 'USER' }),
+    User.countDocuments({ role: 'USER', emailVerified: true }),
+    Loan.countDocuments(students),
+    Scenario.countDocuments(students),
+    User.countDocuments(before),
+    Metric.find({ day: { $in: earlier }, kind: { $in: ['visit', 'view', 'error'] } }).select('kind count').lean(),
+    Metric.find({ day: { $in: list } }).select('day kind key count').lean(),
     User.find({ createdAt: { $gte: since }, role: 'USER' }).select('createdAt emailVerified signupSource razorpayOrders').lean(),
     Feedback.find({ createdAt: { $gte: since } }).sort({ createdAt: -1 }).limit(100).select('rating message page createdAt').lean(),
   ]);
@@ -75,14 +101,26 @@ export async function buildReport(days: number, now = new Date()) {
     { step: 'Paid', count: users.filter(paid).length },
   ];
 
+  const past = (kind: string) => older.filter((m) => m.kind === kind).reduce((sum, m) => sum + m.count, 0);
+  const on = (rows: { createdAt?: Date }[], day: string) => rows.filter((r) => r.createdAt && dayOf(r.createdAt) === day).length;
+  const hourly = metrics.filter((m) => m.kind === 'hour');
+
   return {
     days,
     funnel,
+    totals: { students: allUsers, verified: allVerified, loans: allLoans, plans: allPlans },
+    previous: { visits: past('visit'), views: past('view'), signups: signupsBefore, errors: past('error') },
+    hours: Array.from({ length: 24 }, (_, h) => hourly.filter((m) => Number(m.key) === h).reduce((sum, m) => sum + m.count, 0)),
+    entryPages: byKey('entry'),
+    devices: byKey('device'),
+    browsers: byKey('browser'),
+    systems: byKey('system'),
+    speed: byKey('speed'),
     signupRate: percent(users.length, visits),
     paidRate: percent(funnel[5].count, users.length),
     daily: list.map((day) => {
       const joined = users.filter((u) => dayOf(u.createdAt) === day);
-      return { day, visits: total('visit', day), views: total('view', day), signups: joined.length, verified: joined.filter((u) => u.emailVerified).length, addedLoan: joined.filter((u) => loaned.has(String(u._id))).length, paid: joined.filter(paid).length, errors: total('error', day) };
+      return { day, visits: total('visit', day), views: total('view', day), signups: joined.length, verified: joined.filter((u) => u.emailVerified).length, addedLoan: joined.filter((u) => loaned.has(String(u._id))).length, paid: joined.filter(paid).length, errors: total('error', day), loans: on(loans, day), plans: on(plans, day) };
     }),
     pages: byKey('view'),
     visitSources: byKey('visit'),

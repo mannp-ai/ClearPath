@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { Feedback } from '../models/Metric';
-import { bump, buildReport, cleanPath, cleanSource, dailyText, dayOf, recordError } from '../services/metrics';
+import { bump, buildReport, cleanPath, cleanSource, dailyText, dayOf, describeAgent, hourOf, isBot, recordError, speedBucket } from '../services/metrics';
 import { sendPlain } from '../services/mailer';
 import { secretsMatch } from '../services/notifications/service';
 
@@ -14,10 +14,18 @@ const router = Router();
 const limit = (max: number) => (process.env.NODE_ENV === 'test' ? [] : [rateLimit({ windowMs: 10 * 60 * 1000, max, standardHeaders: false, legacyHeaders: false })]);
 
 router.post('/metrics/view', ...limit(600), asyncHandler(async (req, res) => {
+  const ua = String(req.headers['user-agent'] ?? '');
+  if (isBot(ua)) return res.status(204).end();
+  const speed = speedBucket(req.body?.speed);
+  if (speed) await bump('speed', speed);
   const path = cleanPath(req.body?.path);
   if (path) {
-    await bump('view', path);
-    if (req.body?.first === true) await bump('visit', cleanSource(req.body?.source) ?? 'direct');
+    const counts = [bump('view', path), bump('hour', hourOf())];
+    if (req.body?.first === true) {
+      const { device, browser, system } = describeAgent(ua);
+      counts.push(bump('visit', cleanSource(req.body?.source) ?? 'direct'), bump('entry', path), bump('device', device), bump('browser', browser), bump('system', system));
+    }
+    await Promise.all(counts);
   }
   return res.status(204).end();
 }));

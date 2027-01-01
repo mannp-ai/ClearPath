@@ -3,7 +3,7 @@ import mongoose, { Schema } from 'mongoose';
 // Daily counters only: no person, IP address or cookie id is stored here.
 const MetricSchema = new Schema({
   day: { type: String, required: true }, // YYYY-MM-DD, Indian time
-  kind: { type: String, enum: ['view', 'visit', 'error'], required: true },
+  kind: { type: String, enum: ['view', 'visit', 'error', 'hour', 'entry', 'device', 'browser', 'system', 'speed'], required: true },
   key: { type: String, required: true },
   count: { type: Number, default: 0 },
 });

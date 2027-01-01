@@ -40,7 +40,7 @@ We use these providers, each only for its part of the service:
 Some of these providers store data outside India.
 
 ## 5. Cookies
-We use cookies that are needed to keep you signed in and protect your account. One small cookie, kept for 30 days, remembers which website or campaign you first came from. We do not use advertising cookies. Google Analytics cookies are set only if you choose Allow, and you can change that choice on this page. The Razorpay payment window may set its own cookies.
+We use cookies that are needed to keep you signed in and protect your account. One small cookie, kept for 30 days, remembers which website or campaign you first came from. We also keep our own anonymous daily counts, such as pages viewed, the type of device and browser, and how fast pages load. They are not linked to you. We do not use advertising cookies. Google Analytics cookies are set only if you choose Allow, and you can change that choice on this page. The Razorpay payment window may set its own cookies.
 
 ## 6. How long we keep it
 We keep your account and loan details while your account is open. You can delete your account in [Settings](/settings), which removes your account, loans, saved plans, reminders and feedback. Messages and job applications you sent us are removed when you ask. Payment and security records may be kept where the law or fraud prevention requires it.

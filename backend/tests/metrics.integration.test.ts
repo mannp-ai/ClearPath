@@ -1,7 +1,7 @@
 /** Real-MongoDB checks for tracking, reports and feedback; skipped unless MongoDB is reachable. */
 import mongoose from 'mongoose';
 import request from 'supertest';
-import { cleanPath, cleanSource, dayOf, scrub } from '../src/services/metrics';
+import { cleanPath, cleanSource, dayOf, describeAgent, isBot, scrub, speedBucket } from '../src/services/metrics';
 
 const URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017';
 const DB = 'clearpath_metrics_tmp';
@@ -44,6 +44,14 @@ describe('metrics', () => {
     expect(dayOf(new Date('2026-12-20T20:00:00Z'))).toBe('2026-12-21');
   });
 
+  it('groups browsers broadly and ignores bots and odd timings', () => {
+    expect(describeAgent('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36')).toEqual({ device: 'Phone', browser: 'Chrome', system: 'Android' });
+    expect(describeAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile Instagram 300.0')).toMatchObject({ browser: 'Inside a social app', system: 'iPhone or iPad' });
+    expect(isBot('Googlebot/2.1')).toBe(true);
+    expect(speedBucket(900)).toBe('Under 1 second');
+    expect(speedBucket('900')).toBeNull();
+  });
+
   it_('counts visits and reports the funnel to administrators only', async () => {
     await api().post('/api/v1/metrics/view').send({ path: '/', first: true, source: 'google.com' }).expect(204);
     await api().post('/api/v1/metrics/view').send({ path: '/calculator' }).expect(204);
@@ -59,6 +67,15 @@ describe('metrics', () => {
     expect(body.signupSources).toContainEqual({ key: 'instagram.com', count: 1 });
     expect(body.errors[0].key).toBe('web /loans | TypeError for [email]');
     expect(JSON.stringify(body)).not.toContain('@example.test');
+    expect(body.entryPages).toEqual([{ key: '/', count: 1 }]);
+    expect(body.devices).toEqual([{ key: 'Computer', count: 1 }]);
+    expect(body.hours.reduce((sum: number, n: number) => sum + n, 0)).toBe(2);
+    expect(body.totals).toEqual({ students: 2, verified: expect.any(Number), loans: 1, plans: 0 });
+    // Other staff roles do not get the numbers either.
+    const { User } = await import('../src/models/User');
+    const { signAccess } = await import('../src/middleware/auth');
+    const editor = await User.collection.insertOne({ email: 'editor@example.test', role: 'CONTENT_ADMIN', status: 'active', sessionVersion: 0 });
+    await api().get('/api/v1/admin/reports').set('Authorization', `Bearer ${signAccess(String(editor.insertedId), 0)}`).expect(403);
   });
 
   it_('stores feedback, linked to the person only when signed in', async () => {
