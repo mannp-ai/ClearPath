@@ -109,6 +109,22 @@ describe('CMS', () => {
     await call('get', `/public/content/lesson/${old}`).expect(404);
     expect((await call('get', '/public/content?type=lesson')).body.items).toHaveLength(STARTER_LESSONS.length);
   });
+
+  it_('removes only week-old unverified accounts that hold no loan', async () => {
+    const { User } = await import('../src/models/User');
+    const { Loan } = await import('../src/models/Loan');
+    const { removeUnverifiedAccounts } = await import('../src/routes/auth');
+    const old = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000);
+    const make = (email: string, extra: object = {}) => User.collection.insertOne({ email, role: 'USER', status: 'active', emailVerified: false, createdAt: old, ...extra });
+    await make('stale@example.test');
+    await make('recent@example.test', { createdAt: new Date() });
+    await make('verified@example.test', { emailVerified: true });
+    const holder = await make('holder@example.test');
+    await Loan.collection.insertOne({ userId: holder.insertedId });
+    await removeUnverifiedAccounts();
+    const left = (await User.find({ email: /^(stale|recent|verified|holder)@/ }).select('email')).map((u) => u.email).sort();
+    expect(left).toEqual(['holder@example.test', 'recent@example.test', 'verified@example.test']);
+  });
 });
 
 describe('page text formatting', () => {

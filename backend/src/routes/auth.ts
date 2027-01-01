@@ -1,6 +1,8 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { User } from '../models/User';
+import { Loan } from '../models/Loan';
+import { acceptableEmail } from '../utils/signupEmail';
 import { RefreshToken } from '../models/RefreshToken';
 import { EmailVerificationToken, PasswordResetToken } from '../models/Token';
 import {
@@ -130,10 +132,25 @@ const registerSchema = z.object({
   name: z.string().min(1).max(100).optional(),
 });
 
+// Addresses nobody confirmed are not kept: they may belong to someone else. Accounts holding a loan are left alone.
+export async function removeUnverifiedAccounts() {
+  const week = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const stale = await User.find({ emailVerified: false, role: 'USER', createdAt: { $lt: week } }).select('_id').limit(100);
+  if (!stale.length) return;
+  const ids = stale.map((u) => u._id);
+  const keep = new Set((await Loan.distinct('userId', { userId: { $in: ids } })).map(String));
+  const gone = ids.filter((id) => !keep.has(String(id)));
+  await EmailVerificationToken.deleteMany({ userId: { $in: gone } });
+  await User.deleteMany({ _id: { $in: gone }, emailVerified: false });
+}
+
 router.post('/auth/register', authLimiter, emailSendLimiter, asyncHandler(async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(422).json({ error: 'Validation failed', details: parsed.error.flatten() });
   const { email, password, name } = parsed.data;
+  // Tests use made-up domains, so the DNS check is off there; it has its own test.
+  if (process.env.NODE_ENV !== 'test' && !(await acceptableEmail(email))) return res.status(422).json({ error: 'Use a real email address that can receive mail.' });
+  await removeUnverifiedAccounts().catch((error) => console.error('Unverified account cleanup failed', error));
   const exists = await User.findOne({ email });
   if (exists) return res.status(409).json({ error: 'Email already registered' });
   const passwordHash = await hashPassword(password);

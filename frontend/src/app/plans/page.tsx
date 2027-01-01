@@ -6,8 +6,10 @@ import { deleteScenario, fetchScenarios, getApiErrorMessage, type ScenarioRecord
 import { federal, savedPlans, type CompareRow, type SavedRow } from '@/lib/modules';
 import { EmptyState } from '@/components/empty-state';
 import { RemindersPanel } from '@/components/reminders-panel';
+import { formatMoney } from '@/lib/currency';
+import { usePreferences } from '@/lib/preferences';
 import { STRATEGY_NAMES } from '@/lib/strategy';
-import { ErrorBox, Loading, Notice, PageHeader, day, usd, years } from '@/components/module-ui';
+import { ErrorBox, Loading, Notice, PageHeader, day, years } from '@/components/module-ui';
 
 export default function PlansPage() {
   const [scenarios, setScenarios] = useState<ScenarioRecord[]>([]);
@@ -20,6 +22,10 @@ export default function PlansPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState('');
   const [tab, setTab] = useState(() => (typeof window === 'undefined' ? '' : window.location.hash.slice(1)) || 'repayment-plans');
+
+  const { locale } = usePreferences();
+  // Each saved plan is shown in the currency its loans were saved with (older ones are USD).
+  const money = (id: string, v: number | null) => formatMoney(v, scenarios.find((s) => s._id === id)?.loanSnapshot?.[0]?.currency ?? 'USD', locale, 2);
 
   useEffect(() => {
     let active = true;
@@ -56,7 +62,7 @@ export default function PlansPage() {
     setMessage('Comparison deleted.');
   });
 
-  const nav = [['repayment-plans', 'Repayment plans'], ['federal-saved', 'Federal comparisons'], ['reminders', 'Reminders and alerts']] as const;
+  const nav = [['repayment-plans', 'Repayment plans'], ...(analyses.length ? [['federal-saved', 'Federal comparisons']] : []), ['reminders', 'Reminders and alerts']];
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-8">
@@ -82,7 +88,7 @@ export default function PlansPage() {
                         <input type="checkbox" className="h-6 w-6" checked={picked.includes(s._id)} onChange={() => toggle(s._id)} disabled={!picked.includes(s._id) && picked.length >= 4} aria-label={`Compare ${s.name}`} />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{s.name}</p>
-                          <p className="text-xs text-[#55606e]">{STRATEGY_NAMES[s.strategy] ?? s.strategy} · {s.loanSnapshot?.length ?? 0} {s.loanSnapshot?.length === 1 ? 'loan' : 'loans'} · {usd(s.extraPayment)} a month extra</p>
+                          <p className="text-xs text-[#55606e]">{STRATEGY_NAMES[s.strategy] ?? s.strategy} · {s.loanSnapshot?.length ?? 0} {s.loanSnapshot?.length === 1 ? 'loan' : 'loans'} · {money(s._id, s.extraPayment)} a month extra</p>
                         </div>
                         <div className="flex gap-2">
                           <button type="button" className="cp-btn-secondary" disabled={!!busy} onClick={() => guarded(`pdf-${s._id}`, () => savedPlans.download('scenarios', s._id))}>{busy === `pdf-${s._id}` ? 'Preparing…' : 'Download PDF'}</button>
@@ -105,12 +111,12 @@ export default function PlansPage() {
                         <tbody>
                           {([
                             ['Extra goes to', (r: CompareRow) => STRATEGY_NAMES[r.strategy] ?? r.strategy],
-                            ['Extra each month', (r: CompareRow) => usd(r.extraPayment)],
-                            ['Total owed when saved', (r: CompareRow) => usd(r.totalDebt)],
+                            ['Extra each month', (r: CompareRow) => money(r.id, r.extraPayment)],
+                            ['Total owed when saved', (r: CompareRow) => money(r.id, r.totalDebt)],
                             ['Debt-free', (r: CompareRow) => (r.amortizing ? `${r.debtFreeDate ?? 'n/a'} (${years(r.payoffMonths)})` : 'Payments do not cover the interest')],
-                            ['Interest you pay', (r: CompareRow) => usd(r.totalInterest)],
-                            ['Total you repay', (r: CompareRow) => usd(r.totalRepaid)],
-                            ['Interest saved vs minimums', (r: CompareRow) => (r.interestSavedVsMinimums === null ? '-' : usd(r.interestSavedVsMinimums))],
+                            ['Interest you pay', (r: CompareRow) => money(r.id, r.totalInterest)],
+                            ['Total you repay', (r: CompareRow) => money(r.id, r.totalRepaid)],
+                            ['Interest saved vs minimums', (r: CompareRow) => (r.interestSavedVsMinimums === null ? '-' : money(r.id, r.interestSavedVsMinimums))],
                             ['Saved on', (r: CompareRow) => day(r.savedOn)],
                           ] as const).map(([label, get]) => (
                             <tr key={label} className="border-t border-[#eef0ec]"><th scope="row" className="p-2 text-left font-normal text-[#55606e]">{label}</th>{rows.map((r) => <td key={r.id} className="p-2 font-mono">{get(r)}</td>)}</tr>
@@ -126,11 +132,6 @@ export default function PlansPage() {
 
                       <section id="federal-saved" hidden={tab !== 'federal-saved'} aria-labelledby="fs-h" className="scroll-mt-20 space-y-4">
               <h2 id="fs-h" className="font-head text-xl font-semibold">Federal comparisons</h2>
-              {analyses.length === 0 ? (
-                <EmptyState id="fs-empty" title="No saved federal comparisons" actions={<Link href="/federal" className="cp-btn-primary">Compare federal plans</Link>}>
-                  <p>Compare the federal repayment plans for your loans and choose Save. You can then download it as a PDF.</p>
-                </EmptyState>
-              ) : (
                 <ul className="cp-card divide-y divide-[#eef0ec]">
                   {analyses.map((a) => (
                     <li key={a._id} className="flex flex-wrap items-center gap-3 p-4">
@@ -142,7 +143,6 @@ export default function PlansPage() {
                     </li>
                   ))}
                 </ul>
-              )}
             </section>
 
                       <section id="reminders" hidden={tab !== 'reminders'} aria-labelledby="rm-h" className="scroll-mt-20 space-y-4">

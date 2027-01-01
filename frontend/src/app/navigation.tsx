@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, Landmark, BookmarkCheck, GraduationCap, CalendarClock } from 'lucide-react';
+import { Menu, X, ShieldCheck, LogOut, LayoutGrid, Layers, ChartColumn, RefreshCw, Settings, BookmarkCheck, GraduationCap, CalendarClock } from 'lucide-react';
 import { getApiErrorMessage, logout } from '@/lib/api';
 import { usePreferences } from '@/lib/preferences';
 import { Logo } from '@/components/logo';
@@ -20,9 +20,8 @@ const APP_LINKS: AppLink[] = [
   { href: '/learn', label: 'Learn', icon: GraduationCap },
 ];
 const MORE_LINKS: AppLink[] = [
-  { href: '/federal', label: 'Federal plans', icon: Landmark },
-  { href: '/refinancing', label: 'Refinance check', icon: RefreshCw },
-  { href: '/planner', label: 'Before you graduate', icon: CalendarClock },
+  { href: '/refinancing', label: 'Balance transfer', icon: RefreshCw },
+  { href: '/planner', label: 'Before your first EMI', icon: CalendarClock },
   { href: '/plans', label: 'Saved and reminders', icon: BookmarkCheck },
 ];
 

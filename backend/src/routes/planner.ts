@@ -14,7 +14,7 @@ const MAX_SAVED = 50;
 
 const loan = z.object({
   name: z.string().trim().min(1).max(100),
-  principal: z.number().positive().max(1_000_000),
+  principal: z.number().positive().max(100_000_000), // rupee loans run to crores
   rate: z.number().min(0).max(100),
   subsidized: z.boolean(),
   disbursedOn: isoDate,

@@ -88,7 +88,7 @@ export default function RefinancingPage() {
   }, [loans, totalBalance]);
 
   const hasFederalLoans = useMemo(() => {
-    return loans.some((l) => l.type === 'Federal');
+    return loans.some((l) => l.type === 'Federal' && (l.currency ?? 'USD') === 'USD');
   }, [loans]);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -127,10 +127,10 @@ export default function RefinancingPage() {
       {/* Page Header */}
       <div className="cp-masthead">
         <h1 className="font-head">
-          Refinance check
+          Balance transfer check
         </h1>
         <p className="mt-1 text-sm text-[#55606e]">
-          Enter a rate you have been quoted and compare it with keeping your current loans.
+          Another lender offered a lower rate? Compare moving your loan with keeping it.
         </p>
       </div>
 
@@ -147,6 +147,18 @@ export default function RefinancingPage() {
             <li>Public Service Loan Forgiveness</li>
             <li>Federal deferment and forbearance</li>
             <li>Total and permanent disability discharge</li>
+          </ul>
+        </section>
+      )}
+
+      {cur === 'INR' && (
+        <section aria-label="Before you move a loan" className="rounded-xl border border-[#f2d58a] bg-[#fffbeb] p-5 text-sm text-[#6b4300]">
+          <h2 className="text-base font-semibold">Before you move a loan</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Ask your current lender in writing about any prepayment or foreclosure charge.</li>
+            <li>Ask the new lender for its processing fee and Key Facts Statement.</li>
+            <li>Check whether you would lose an interest subsidy or a concession you get now.</li>
+            <li>Confirm how your collateral documents and co-applicant carry over.</li>
           </ul>
         </section>
       )}
@@ -171,18 +183,17 @@ export default function RefinancingPage() {
         <div role="status" className="cp-card p-8 text-center">
           <h3 className="font-head text-lg font-semibold text-[#0b0f1a]">Your loans use more than one currency</h3>
           <p className="mx-auto mt-2 max-w-lg text-sm text-[#2b3140]">
-            ClearPath does not convert currencies, so it cannot evaluate a refinance across them. Review each loan&apos;s currency in your portfolio.
+            ClearPath does not convert currencies, so it cannot compare a transfer across them. Review each loan&apos;s currency in your portfolio.
           </p>
           <Link href="/loans" className="cp-btn-secondary mt-4 inline-flex">Review loan currencies</Link>
         </div>
       ) : loans.length === 0 ? (
         error ? null : <EmptyState
           id="refinance-empty-title"
-          title="Check a refinance offer before you take it"
+          title="Check a balance transfer offer before you take it"
           actions={<Link href="/loans#add-loan" className="cp-btn-primary">Add your loans</Link>}
         >
           <p>If a lender has quoted you a rate, type it in here. ClearPath shows the new monthly payment, the total you would repay, and what keeping your current loans would cost at the same monthly payment.</p>
-          <p className="rounded-lg border border-[#f2d58a] bg-[#fffbeb] p-3 text-sm text-[#6b4300]">Refinancing federal loans with a private lender permanently removes their federal protections. ClearPath warns you before it shows any saving.</p>
           <p className="text-sm text-[#55606e]">To start, add your current loans.</p>
         </EmptyState>
       ) : (
@@ -285,10 +296,10 @@ export default function RefinancingPage() {
                 </span>
               </div>
 
-              {/* Origination Fees */}
+              {/* Processing fee */}
               <div>
                 <label htmlFor="refinancing-field-2" className="block text-xs font-medium text-[#2b3140] mb-1.5">
-                  Fees ({symbol})
+                  Processing fee ({symbol})
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#55606e] select-none pointer-events-none">{symbol}</span>
@@ -457,12 +468,12 @@ export default function RefinancingPage() {
                     <h3 className="font-display text-sm font-bold text-[#0b0f1a]">
                       Breakdown
                     </h3>
-                    <span className="text-xs text-[#55606e]">Current vs. Refinanced</span>
+                    <span className="text-xs text-[#55606e]">Current vs. new loan</span>
                   </div>
 
                   <div className="divide-y divide-[#eef0ec] text-xs sm:text-sm">
                     <div className="py-3 px-5 flex justify-between items-center">
-                      <span className="text-[#55606e]">Amount refinanced</span>
+                      <span className="text-[#55606e]">Amount moved</span>
                       <span className="font-display font-semibold tabular-nums text-[#0b0f1a]">
                         {money(totalBalance)}
                       </span>

@@ -6,7 +6,7 @@ import type { PlanResult, RulesInfo } from '@/lib/modules';
 
 export const usd = (v: number | null | undefined) => (v === null || v === undefined ? 'n/a' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v));
 export const years = (months: number | null) => (months === null ? 'n/a' : months < 12 ? `${months} months` : `${Math.floor(months / 12)} yr ${months % 12} mo`);
-export const day = (iso?: string | null) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
+export const day = (iso?: string | null) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '');
 
 export function PageHeader({ title, children }: { title: string; children: ReactNode }) {
   return (

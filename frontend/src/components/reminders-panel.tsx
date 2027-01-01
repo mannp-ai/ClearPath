@@ -28,7 +28,7 @@ export function RemindersPanel() {
   const [note, setNote] = useState('');
   const [at, setAt] = useState('');
   const [repeat, setRepeat] = useState<'none' | 'monthly' | 'yearly'>('none');
-  const [kind, setKind] = useState<'recertification' | 'deadline' | 'custom'>('recertification');
+  const [kind, setKind] = useState<'deadline' | 'custom'>('deadline');
 
   const fetchAll = () => Promise.all([notifications.list(), reminders.list().catch((e: unknown) => { if ((e as { response?: { status?: number } }).response?.status !== 402) throw e; return []; }), notifications.prefs()]);
   const apply = ([n, r, p]: Awaited<ReturnType<typeof fetchAll>>) => { setInbox(n.notifications); setUnread(n.unread); setList(r); setPrefs(p); };
@@ -65,7 +65,7 @@ export function RemindersPanel() {
               <h2 id="inbox-h" className="font-head text-base font-semibold">Notices {unread > 0 && <span className="ml-1 rounded-full bg-[#0f3d32] px-2 py-0.5 text-xs text-white">{unread} new</span>}</h2>
               {unread > 0 && <button type="button" className="cp-btn-secondary" disabled={busy} onClick={() => guarded(async () => { await notifications.readAll(); await load(); })}>Mark all read</button>}
             </div>
-            {inbox.length === 0 ? <p className="mt-3 text-sm text-[#55606e]">Nothing yet. When a reminder is due, or when ClearPath publishes a verified change to the federal rules that affects something you saved, it will show up here.</p> : (
+            {inbox.length === 0 ? <p className="mt-3 text-sm text-[#55606e]">Nothing yet. When a reminder is due, or when ClearPath publishes a verified rule change that affects something you saved, it will show up here.</p> : (
               <ul className="mt-3 divide-y divide-[#eef0ec]">
                 {inbox.map((n) => (
                   <li key={n._id} className="space-y-1 py-3">
@@ -86,9 +86,9 @@ export function RemindersPanel() {
 
           <section className="cp-card space-y-4 p-5" aria-labelledby="new-h">
             <h2 id="new-h" className="font-head text-base font-semibold">New reminder</h2>
-            <p className="text-xs text-[#55606e]">Use the date your servicer or StudentAid.gov gives you. ClearPath cannot know your official deadline.</p>
+            <p className="text-xs text-[#55606e]">Use the date your lender or the scheme portal gives you. ClearPath cannot know your official deadline.</p>
             <form onSubmit={add} className="grid gap-4 sm:grid-cols-2" aria-label="New reminder">
-              <Field id="rem-kind" label="What kind of date?"><select id="rem-kind" className="cp-input" value={kind} onChange={(e) => { const k = e.target.value as typeof kind; setKind(k); if (k === 'recertification') setRepeat('yearly'); }}><option value="recertification">Income-driven plan recertification</option><option value="deadline">A servicer or program deadline</option><option value="custom">Something else</option></select></Field>
+              <Field id="rem-kind" label="What kind of date?"><select id="rem-kind" className="cp-input" value={kind} onChange={(e) => { const k = e.target.value as typeof kind; setKind(k); }}><option value="deadline">A lender or subsidy deadline</option><option value="custom">Something else</option></select></Field>
               <Field id="rem-title" label="What should we remind you about?"><input id="rem-title" className="cp-input" maxLength={200} required value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
               <Field id="rem-at" label="When (your local time)"><input id="rem-at" className="cp-input" type="datetime-local" required value={at} onChange={(e) => setAt(e.target.value)} /></Field>
               <Field id="rem-note" label="Note (optional)"><input id="rem-note" className="cp-input" maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
@@ -100,7 +100,7 @@ export function RemindersPanel() {
           <section className="cp-card p-5" aria-labelledby="mine-h">
             <h2 id="mine-h" className="font-head text-base font-semibold">Your reminders</h2>
             {list.length === 0 ? (
-              <EmptyState id="rem-empty" title="No reminders yet" className="mt-3 border-0 p-0 sm:p-0"><p>Add one above, for example the day your grace period ends or a date you want to review your plan.</p></EmptyState>
+              <EmptyState id="rem-empty" title="No reminders yet" className="mt-3 border-0 p-0 sm:p-0"><p>Add one above, for example the day your moratorium ends or a date you want to review your plan.</p></EmptyState>
             ) : (
               <ul className="mt-3 divide-y divide-[#eef0ec]">
                 {list.map((r) => (
